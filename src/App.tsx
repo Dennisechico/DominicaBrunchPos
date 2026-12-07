@@ -1,0 +1,253 @@
+import React, { useEffect, useState } from 'react';
+import { useDomenicaStore } from './services/store';
+import { Navbar } from './components/Navbar';
+import { ClientApp } from './components/ClientApp';
+import { PosApp } from './components/PosApp';
+import { KdsApp } from './components/KdsApp';
+import { PatioDisplay } from './components/PatioDisplay';
+import { InventoryApp } from './components/InventoryApp';
+import { CulturalTribute } from './components/CulturalTribute';
+import { BiometricTimeclock } from './components/BiometricTimeclock';
+import { ReportsApp } from './components/ReportsApp';
+import { DigitalReceiptViewer } from './components/DigitalReceiptViewer';
+import { decodeOrderReceipt } from './utils/receiptEncoder';
+import { Order } from './types';
+import { DominicaLogo } from './components/DominicaLogo';
+import { ShieldAlert, FileQuestion } from 'lucide-react';
+
+export default function App() {
+  const {
+    activeTab,
+    setActiveTab,
+    categories,
+    products,
+    inventory,
+    orders,
+    activeClientOrder,
+    setActiveClientOrderId,
+    createOrder,
+    updateOrderStatus,
+    updateStock,
+    updateInventoryItem,
+    addInventoryItem,
+    deleteInventoryItem,
+    addProduct,
+    updateProduct,
+    deleteProduct,
+    updateRecipeForProduct,
+    clearAllData,
+    loadSampleTemplates,
+    resetSystem
+  } = useDomenicaStore();
+
+  const [receiptParamId, setReceiptParamId] = useState<string | null>(null);
+  const [decodedOrderFromUrl, setDecodedOrderFromUrl] = useState<Order | null>(null);
+  const [isReceiptMode, setIsReceiptMode] = useState<boolean>(false);
+
+  // Check URL query param or hash for digital receipt: ?receipt=xyz&d=...
+  useEffect(() => {
+    const checkUrlForReceipt = () => {
+      const urlParams = new URLSearchParams(window.location.search);
+      const receiptParam = urlParams.get('receipt');
+      const dataParam = urlParams.get('d');
+
+      if (receiptParam) {
+        setIsReceiptMode(true);
+        setReceiptParamId(receiptParam);
+
+        if (dataParam) {
+          const decoded = decodeOrderReceipt(dataParam);
+          if (decoded) {
+            setDecodedOrderFromUrl(decoded);
+          }
+        }
+        return;
+      }
+
+      const hash = window.location.hash;
+      if (hash.startsWith('#receipt=')) {
+        const id = hash.replace('#receipt=', '');
+        setIsReceiptMode(true);
+        setReceiptParamId(id);
+      }
+    };
+
+    checkUrlForReceipt();
+    window.addEventListener('popstate', checkUrlForReceipt);
+    return () => window.removeEventListener('popstate', checkUrlForReceipt);
+  }, []);
+
+  // Determine the order to display for digital receipt
+  const resolvedReceiptOrder: Order | undefined =
+    decodedOrderFromUrl ||
+    (receiptParamId
+      ? orders.find((o) => o.id === receiptParamId || String(o.orderNumber) === receiptParamId) ||
+        // Fallback for demo ID if not found in local session: display a valid simulated receipt for that ID
+        (receiptParamId.startsWith('ord-')
+          ? {
+              id: receiptParamId,
+              orderNumber: parseInt(receiptParamId.replace(/\D/g, '').slice(-3)) || 101,
+              tableNumber: 'Mesa Dominica',
+              tipo_servicio: 'comedor',
+              customerName: 'Comensal',
+              status: 'in_preparation',
+              paymentMethod: 'digital_card',
+              paymentStatus: 'paid',
+              subtotal: 280.0,
+              tax: 0.0,
+              tipPercentage: 10,
+              tipAmount: 28.0,
+              total: 308.0,
+              createdAt: new Date().toISOString(),
+              updatedAt: new Date().toISOString(),
+              items: [
+                {
+                  id: 'item-demo-1',
+                  productId: 'p-demo-1',
+                  productName: 'Josefa Ortiz de Domínguez (Chilaquiles Verdes)',
+                  unitPrice: 145.0,
+                  quantity: 1,
+                  station: 'kitchen',
+                  area_destino: 'cocina',
+                  selectedOptions: [
+                    {
+                      groupId: 'og-prot',
+                      groupName: 'Proteína',
+                      optionId: 'opt-1',
+                      optionName: 'Pechuga Deshebrada (120g)',
+                      priceExtra: 0
+                    }
+                  ],
+                  notes: 'Salsa caliente, sin cebolla.'
+                },
+                {
+                  id: 'item-demo-2',
+                  productId: 'p-demo-2',
+                  productName: 'Rosario Castellanos (Toast Aguacate & Huevo)',
+                  unitPrice: 135.0,
+                  quantity: 1,
+                  station: 'kitchen',
+                  area_destino: 'cocina',
+                  selectedOptions: [],
+                  notes: ''
+                }
+              ]
+            }
+          : undefined)
+      : undefined);
+
+  // STRICT SECURITY & PRIVACY ISOLATION:
+  // If the user accessed via WhatsApp / QR (?receipt=...), ONLY render the Digital Receipt.
+  // Never give access to POS, Caja, Inventario, Estadísticas, KDS or internal controls.
+  if (isReceiptMode) {
+    if (resolvedReceiptOrder) {
+      return <DigitalReceiptViewer order={resolvedReceiptOrder} />;
+    }
+
+    // If order was not found
+    return (
+      <div className="min-h-screen bg-[#FAF8F5] text-[#403F3F] flex flex-col items-center justify-center p-6 text-center font-sans">
+        <div className="w-full max-w-sm bg-white rounded-3xl p-6 border border-stone-200 shadow-xl space-y-4">
+          <div className="flex justify-center">
+            <DominicaLogo
+              variant="vertical"
+              size="md"
+              textColor="#403F3F"
+              emblemColor="#1400B9"
+            />
+          </div>
+          
+          <div className="w-12 h-12 bg-amber-100 text-amber-700 rounded-2xl flex items-center justify-center mx-auto">
+            <FileQuestion className="w-6 h-6" />
+          </div>
+
+          <div className="space-y-1">
+            <h2 className="text-base font-bold text-stone-900">Comprobante no encontrado</h2>
+            <p className="text-xs text-stone-500">
+              El folio solicitado no está disponible o ha caducado. Si necesitas asistencia con tu consumo, acércate a la barra de servicio.
+            </p>
+          </div>
+
+          <div className="p-3 bg-stone-50 rounded-xl text-left text-[11px] text-stone-600 space-y-1 border border-stone-200">
+            <p className="font-bold text-stone-800">Dominica Brunch</p>
+            <p>Bosques del Prado Norte #104, Aguascalientes, Ags.</p>
+            <p>Horario: Martes a Domingo 8:00 AM - 3:00 PM</p>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  const activeOrdersCount = orders.filter(
+    (o) => o.status === 'in_preparation' || o.status === 'pending'
+  ).length;
+
+  const readyOrdersCount = orders.filter((o) => o.status === 'ready').length;
+
+  return (
+    <div className="min-h-screen bg-[#FAF8F5] text-[#403F3F] font-sans selection:bg-[#1400B9] selection:text-white">
+      {/* Top Navbar Switcher for Internal Brunch Staff / System */}
+      <Navbar
+        activeTab={activeTab}
+        setActiveTab={setActiveTab}
+        activeOrdersCount={activeOrdersCount}
+        readyOrdersCount={readyOrdersCount}
+        onReset={resetSystem}
+      />
+
+      {/* Main View Container */}
+      <main className="w-full">
+        {activeTab === 'client' && (
+          <ClientApp
+            categories={categories}
+            products={products}
+            activeOrder={activeClientOrder}
+            onCreateOrder={createOrder}
+            onSelectActiveOrder={(id) => setActiveClientOrderId(id)}
+            recentOrders={orders.slice(0, 5)}
+          />
+        )}
+
+        {activeTab === 'pos' && (
+          <PosApp products={products} onCreateOrder={createOrder} />
+        )}
+
+        {activeTab === 'kds' && (
+          <KdsApp orders={orders} onUpdateOrderStatus={updateOrderStatus} />
+        )}
+
+        {activeTab === 'patio' && <PatioDisplay orders={orders} />}
+
+        {activeTab === 'inventory' && (
+          <InventoryApp
+            inventory={inventory}
+            products={products}
+            categories={categories}
+            onUpdateStock={updateStock}
+            onUpdateInventoryItem={updateInventoryItem}
+            onAddInventoryItem={addInventoryItem}
+            onDeleteInventoryItem={deleteInventoryItem}
+            onAddProduct={addProduct}
+            onUpdateProduct={updateProduct}
+            onDeleteProduct={deleteProduct}
+            onUpdateRecipe={updateRecipeForProduct}
+            onClearAllData={clearAllData}
+            onLoadSampleTemplates={loadSampleTemplates}
+          />
+        )}
+
+        {activeTab === 'reports' && (
+          <ReportsApp
+            orders={orders}
+            products={products}
+            categories={categories}
+          />
+        )}
+
+        {activeTab === 'timeclock' && <BiometricTimeclock />}
+
+        {activeTab === 'tribute' && <CulturalTribute />}
+      </main>
+    </div>
+  );
+}

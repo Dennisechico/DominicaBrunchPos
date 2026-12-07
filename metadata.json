@@ -1,0 +1,6 @@
+{
+  "name": "Dominica Brunch",
+  "description": "Sistema integral de auto-servicio sin meseros para Dominica Brunch en Aguascalientes (#1400B9 / #403F3F): Web App Cliente con Buzzer Virtual, POS para Caja, KDS Cocina/Barra, Pantalla Turnero de Patio y Control de Inventarios con Costeo BOM.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

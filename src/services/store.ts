@@ -1,0 +1,653 @@
+import { useState, useEffect, useCallback } from 'react';
+import {
+  Order,
+  OrderStatus,
+  Product,
+  InventoryItem,
+  OrderItem,
+  PaymentMethod,
+  LuckyReward,
+  RecipeItem
+} from '../types';
+import {
+  INITIAL_CATEGORIES,
+  INITIAL_PRODUCTS,
+  INITIAL_INVENTORY,
+  INITIAL_RECIPES
+} from '../data/initialData';
+import { SoundService } from '../utils/audio';
+import { calculateDishCostSummary } from '../utils/costingCalculator';
+
+const STORAGE_KEYS = {
+  ORDERS: 'domenica_real_orders_v3',
+  PRODUCTS: 'domenica_real_products_v3',
+  INVENTORY: 'domenica_real_inventory_v3',
+  ACTIVE_CLIENT_ORDER_ID: 'domenica_active_order_id_v3',
+  TICKET_COUNTER: 'domenica_ticket_counter_v3',
+  LUCKY_TARGET_IN_CYCLE: 'domenica_lucky_target_in_cycle_v3',
+  CLEAN_INITIALIZED: 'domenica_clean_slate_initialized_v3'
+};
+
+// Check if old mock data needs to be cleared for fresh real start
+function ensureCleanSlate() {
+  try {
+    if (typeof window === 'undefined') return;
+    if (!localStorage.getItem(STORAGE_KEYS.CLEAN_INITIALIZED)) {
+      // Clear legacy sample keys
+      Object.keys(localStorage).forEach((key) => {
+        if (key.startsWith('domenica_')) {
+          localStorage.removeItem(key);
+        }
+      });
+      localStorage.setItem(STORAGE_KEYS.CLEAN_INITIALIZED, 'true');
+    }
+  } catch (err) {
+    console.warn('Clean slate initialization notice:', err);
+  }
+}
+
+ensureCleanSlate();
+
+/**
+ * Calculates whether this ticket wins the random 50-ticket lottery reward
+ * Every batch of 50 tickets (1-50, 51-100, etc.) randomly awards a 10%, 15% or 20% discount coupon
+ */
+export function generateLuckyRewardIfWinner(forceWin = false): LuckyReward | undefined {
+  try {
+    let count = parseInt(localStorage.getItem(STORAGE_KEYS.TICKET_COUNTER) || '0', 10);
+    count += 1;
+    localStorage.setItem(STORAGE_KEYS.TICKET_COUNTER, count.toString());
+
+    // Position in cycle of 50 (1 to 50)
+    const positionInCycle = ((count - 1) % 50) + 1;
+
+    // Retrieve or establish random target ticket in current 50 cycle
+    let target = parseInt(localStorage.getItem(STORAGE_KEYS.LUCKY_TARGET_IN_CYCLE) || '0', 10);
+    if (!target || target < 1 || target > 50) {
+      target = Math.floor(Math.random() * 50) + 1;
+      localStorage.setItem(STORAGE_KEYS.LUCKY_TARGET_IN_CYCLE, target.toString());
+    }
+
+    const isWinner = forceWin || positionInCycle === target;
+
+    if (isWinner) {
+      // Pick random discount percentage: 10, 15, or 20
+      const discountOptions: Array<10 | 15 | 20> = [10, 15, 20];
+      const discountPercentage = discountOptions[Math.floor(Math.random() * discountOptions.length)];
+      const randomCode = Math.floor(1000 + Math.random() * 9000);
+      const couponCode = `DOMINICA-LUCKY-${discountPercentage}-${randomCode}`;
+
+      // Reset random target for next 50-ticket cycle
+      const nextTarget = Math.floor(Math.random() * 50) + 1;
+      localStorage.setItem(STORAGE_KEYS.LUCKY_TARGET_IN_CYCLE, nextTarget.toString());
+
+      const expDate = new Date();
+      expDate.setDate(expDate.getDate() + 30);
+
+      return {
+        isWinner: true,
+        ticketMilestone: positionInCycle,
+        discountPercentage,
+        couponCode,
+        expiresAt: expDate.toLocaleDateString('es-MX', { day: '2-digit', month: 'short', year: 'numeric' })
+      };
+    }
+  } catch (err) {
+    console.warn('Lucky reward error:', err);
+  }
+  return undefined;
+}
+
+const broadcastChannel = typeof window !== 'undefined' && 'BroadcastChannel' in window
+  ? new BroadcastChannel('domenica_brunch_channel')
+  : null;
+
+// Initial sample orders so KDS & Turnero start with active orders
+const SAMPLE_INITIAL_ORDERS: Order[] = [
+  {
+    id: 'ord-101',
+    orderNumber: 101,
+    tableNumber: 'Mesa 4',
+    tipo_servicio: 'comedor',
+    customerName: 'Valeria M.',
+    status: 'in_preparation',
+    paymentMethod: 'digital_card',
+    paymentStatus: 'paid',
+    subtotal: 280.00,
+    tax: 0.00,
+    total: 280.00,
+    luckyReward: {
+      isWinner: true,
+      ticketMilestone: 50,
+      discountPercentage: 15,
+      couponCode: 'DOMINICA-LUCKY-15-7842',
+      expiresAt: '20 Sep 2026'
+    },
+    createdAt: new Date(Date.now() - 6 * 60 * 1000).toISOString(), // 6 mins ago
+    updatedAt: new Date(Date.now() - 6 * 60 * 1000).toISOString(),
+    items: [
+      {
+        id: 'item-101-1',
+        productId: 'p-josefa-ortiz',
+        productName: 'Josefa Ortiz de Domínguez (Chilaquiles Verdes)',
+        unitPrice: 145.00,
+        quantity: 1,
+        station: 'kitchen',
+        area_destino: 'cocina',
+        selectedOptions: [
+          { groupId: 'og-proteina', groupName: 'Elige tu Proteína', optionId: 'opt-pollo', optionName: 'Pechuga de Pollo Deshebrada (120g)', priceExtra: 0 }
+        ],
+        notes: 'Salsa bien caliente y sin cebolla, por favor.'
+      },
+      {
+        id: 'item-101-2',
+        productId: 'p-rosario-castellanos',
+        productName: 'Rosario Castellanos (Toast Aguacate & Huevo Poché)',
+        unitPrice: 135.00,
+        quantity: 1,
+        station: 'kitchen',
+        area_destino: 'cocina',
+        selectedOptions: [
+          { groupId: 'og-huevo-poche', groupName: 'Término del Pochado', optionId: 'opt-tierno', optionName: 'Poché Tierno (Yema cremosa)', priceExtra: 0 }
+        ]
+      }
+    ]
+  },
+  {
+    id: 'ord-102',
+    orderNumber: 102,
+    tableNumber: 'Mesa 2',
+    tipo_servicio: 'comedor',
+    customerName: 'Santiago G.',
+    status: 'in_preparation',
+    paymentMethod: 'pos_card',
+    paymentStatus: 'paid',
+    subtotal: 225.00,
+    tax: 0.00,
+    total: 225.00,
+    createdAt: new Date(Date.now() - 11 * 60 * 1000).toISOString(), // 11 mins ago (Yellow warning)
+    updatedAt: new Date(Date.now() - 11 * 60 * 1000).toISOString(),
+    items: [
+      {
+        id: 'item-102-1',
+        productId: 'p-frida-kahlo',
+        productName: 'Frida Kahlo (Sandwich Serrano & Manchego)',
+        unitPrice: 165.00,
+        quantity: 1,
+        station: 'kitchen',
+        area_destino: 'cocina',
+        selectedOptions: [],
+        notes: 'Pan bien dorado en la plancha.'
+      },
+      {
+        id: 'item-102-2',
+        productId: 'p-cappuccino',
+        productName: 'Cappuccino de Especialidad',
+        unitPrice: 60.00,
+        quantity: 1,
+        station: 'bar',
+        area_destino: 'barra',
+        selectedOptions: []
+      }
+    ]
+  },
+  {
+    id: 'ord-103',
+    orderNumber: 103,
+    tableNumber: 'Para Llevar',
+    tipo_servicio: 'para_llevar',
+    customerName: 'Ana Paula',
+    status: 'ready',
+    paymentMethod: 'cash',
+    paymentStatus: 'paid',
+    subtotal: 160.00,
+    tax: 0.00,
+    total: 160.00,
+    createdAt: new Date(Date.now() - 14 * 60 * 1000).toISOString(),
+    updatedAt: new Date(Date.now() - 2 * 60 * 1000).toISOString(),
+    readyAt: new Date(Date.now() - 2 * 60 * 1000).toISOString(),
+    items: [
+      {
+        id: 'item-103-1',
+        productId: 'p-carlota-belgica',
+        productName: 'Carlota de Bélgica (Baguette Serrano & Manchego)',
+        unitPrice: 160.00,
+        quantity: 1,
+        station: 'kitchen',
+        area_destino: 'cocina',
+        selectedOptions: []
+      }
+    ]
+  }
+];
+
+export function useDomenicaStore() {
+  // Navigation mode
+  const [activeTab, setActiveTab] = useState<'client' | 'pos' | 'kds' | 'patio' | 'inventory' | 'reports' | 'timeclock' | 'tribute'>('client');
+
+  // Orders State (Empty for real production orders)
+  const [orders, setOrders] = useState<Order[]>(() => {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEYS.ORDERS);
+      return saved ? JSON.parse(saved) : [];
+    } catch {
+      return [];
+    }
+  });
+
+  // Active Client Order ID
+  const [activeClientOrderId, setActiveClientOrderId] = useState<string | null>(() => {
+    try {
+      return localStorage.getItem(STORAGE_KEYS.ACTIVE_CLIENT_ORDER_ID) || null;
+    } catch {
+      return null;
+    }
+  });
+
+  // Products State (Clean slate for real menu)
+  const [products, setProducts] = useState<Product[]>(() => {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEYS.PRODUCTS);
+      return saved ? JSON.parse(saved) : [];
+    } catch {
+      return [];
+    }
+  });
+
+  // Persist Products
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_KEYS.PRODUCTS, JSON.stringify(products));
+    } catch (e) {
+      console.warn('LocalStorage products save error:', e);
+    }
+  }, [products]);
+
+  // Inventory State (Clean slate for real raw materials)
+  const [inventory, setInventory] = useState<InventoryItem[]>(() => {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEYS.INVENTORY);
+      return saved ? JSON.parse(saved) : [];
+    } catch {
+      return [];
+    }
+  });
+
+  // Persist Orders
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_KEYS.ORDERS, JSON.stringify(orders));
+    } catch (e) {
+      console.warn('LocalStorage save error:', e);
+    }
+  }, [orders]);
+
+  // Persist Active Client Order ID
+  useEffect(() => {
+    try {
+      if (activeClientOrderId) {
+        localStorage.setItem(STORAGE_KEYS.ACTIVE_CLIENT_ORDER_ID, activeClientOrderId);
+      } else {
+        localStorage.removeItem(STORAGE_KEYS.ACTIVE_CLIENT_ORDER_ID);
+      }
+    } catch (e) {
+      console.warn('LocalStorage active order save error:', e);
+    }
+  }, [activeClientOrderId]);
+
+  // Persist Inventory
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_KEYS.INVENTORY, JSON.stringify(inventory));
+    } catch (e) {
+      console.warn('LocalStorage inventory save error:', e);
+    }
+  }, [inventory]);
+
+  // Deduct Inventory automatically on order placement
+  const deductInventoryForOrder = useCallback((orderItems: OrderItem[]) => {
+    setInventory((prevInv) => {
+      const updatedInv = [...prevInv];
+      orderItems.forEach((item) => {
+        // Find BOM recipes for this product
+        const boms = INITIAL_RECIPES.filter((r) => r.productId === item.productId);
+        boms.forEach((bom) => {
+          const invIdx = updatedInv.findIndex((i) => i.id === bom.inventoryItemId);
+          if (invIdx !== -1) {
+            const current = updatedInv[invIdx];
+            const required = bom.quantityRequired * item.quantity;
+            updatedInv[invIdx] = {
+              ...current,
+              currentStock: Math.max(0, Number((current.currentStock - required).toFixed(3)))
+            };
+          }
+        });
+      });
+      return updatedInv;
+    });
+  }, []);
+
+  // Sync across tabs via BroadcastChannel
+  useEffect(() => {
+    if (!broadcastChannel) return;
+
+    const handleMessage = (event: MessageEvent) => {
+      if (event.data?.type === 'SYNC_ORDERS') {
+        setOrders(event.data.orders);
+      } else if (event.data?.type === 'ORDER_READY') {
+        SoundService.playBuzzerAlert();
+      }
+    };
+
+    broadcastChannel.addEventListener('message', handleMessage);
+    return () => {
+      broadcastChannel.removeEventListener('message', handleMessage);
+    };
+  }, []);
+
+  const broadcastSync = (newOrders: Order[]) => {
+    if (broadcastChannel) {
+      broadcastChannel.postMessage({ type: 'SYNC_ORDERS', orders: newOrders });
+    }
+  };
+
+  // Add new Order (Client or POS)
+  const createOrder = useCallback(
+    (
+      tableNumber: string,
+      items: OrderItem[],
+      paymentMethod: PaymentMethod,
+      customerName?: string,
+      tipPercentage: number = 0,
+      tipAmount: number = 0,
+      splitBill?: any
+    ): Order => {
+      const nextNum = orders.length > 0 ? Math.max(...orders.map((o) => o.orderNumber)) + 1 : 101;
+      const subtotal = items.reduce((acc, i) => acc + i.unitPrice * i.quantity, 0);
+      const finalTotal = subtotal + tipAmount;
+
+      const luckyReward = generateLuckyRewardIfWinner();
+
+      const newOrder: Order = {
+        id: `ord-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+        orderNumber: nextNum,
+        tableNumber: tableNumber || 'Mesa 1',
+        customerName: customerName || 'Comensal',
+        status: 'in_preparation',
+        items,
+        subtotal,
+        tipPercentage,
+        tipAmount,
+        tax: 0,
+        total: finalTotal,
+        splitBill,
+        luckyReward,
+        paymentMethod,
+        paymentStatus: 'paid',
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString()
+      };
+
+      const updated = [newOrder, ...orders];
+      setOrders(updated);
+      setActiveClientOrderId(newOrder.id);
+      deductInventoryForOrder(items);
+      broadcastSync(updated);
+
+      return newOrder;
+    },
+    [orders, deductInventoryForOrder]
+  );
+
+  // Update order status (KDS or Admin)
+  const updateOrderStatus = useCallback((orderId: string, newStatus: OrderStatus) => {
+    setOrders((prev) => {
+      const updated = prev.map((ord) => {
+        if (ord.id === orderId) {
+          const isReadyNow = newStatus === 'ready' && ord.status !== 'ready';
+          if (isReadyNow) {
+            SoundService.playBuzzerAlert();
+            if (broadcastChannel) {
+              broadcastChannel.postMessage({ type: 'ORDER_READY', orderId });
+            }
+          }
+          return {
+            ...ord,
+            status: newStatus,
+            updatedAt: new Date().toISOString(),
+            readyAt: newStatus === 'ready' ? new Date().toISOString() : ord.readyAt
+          };
+        }
+        return ord;
+      });
+      broadcastSync(updated);
+      return updated;
+    });
+  }, []);
+
+  // Update Inventory item stock manually
+  const updateStock = useCallback((inventoryId: string, newStock: number) => {
+    setInventory((prev) =>
+      prev.map((item) => (item.id === inventoryId ? { ...item, currentStock: Math.max(0, newStock) } : item))
+    );
+  }, []);
+
+  // Update Inventory item details (e.g. price, package cost, yield, content)
+  // and automatically recalculate costs on all affected products
+  const updateInventoryItem = useCallback((id: string, updatedFields: Partial<InventoryItem>) => {
+    setInventory((prevInv) => {
+      const updatedInv = prevInv.map((item) => {
+        if (item.id === id) {
+          const merged = { ...item, ...updatedFields };
+          // If package cost & content provided, update costPerUnit
+          if (merged.packageCost && merged.packageContent && merged.packageContent > 0) {
+            merged.costPerUnit = Number((merged.packageCost / merged.packageContent).toFixed(4));
+          }
+          if (merged.yieldPercent && merged.yieldPercent > 0) {
+            merged.realCostPerUnit = Number((merged.costPerUnit / (merged.yieldPercent / 100)).toFixed(4));
+          }
+          return merged;
+        }
+        return item;
+      });
+
+      // Recalculate product costs that depend on this inventory item
+      setProducts((prevProds) =>
+        prevProds.map((prod) => {
+          if (!prod.recipe || prod.recipe.length === 0) return prod;
+          const usesItem = prod.recipe.some((r) => r.inventoryItemId === id);
+          if (!usesItem) return prod;
+
+          const summary = calculateDishCostSummary(
+            prod.recipe,
+            updatedInv,
+            prod.price,
+            prod.packagingCost || 3.50,
+            prod.indirectCostPercent || 5.0
+          );
+          return {
+            ...prod,
+            cost: summary.foodCost
+          };
+        })
+      );
+
+      return updatedInv;
+    });
+  }, []);
+
+  // Add new inventory item
+  const addInventoryItem = useCallback((newItem: Omit<InventoryItem, 'id'> & { id?: string }) => {
+    const item: InventoryItem = {
+      ...newItem,
+      id: newItem.id || `inv-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+      currentStock: newItem.currentStock !== undefined ? newItem.currentStock : 10,
+      minStock: newItem.minStock !== undefined ? newItem.minStock : 2,
+      costPerUnit: newItem.costPerUnit || (newItem.packageCost && newItem.packageContent ? newItem.packageCost / newItem.packageContent : 10),
+      yieldPercent: newItem.yieldPercent || 100
+    };
+    if (item.yieldPercent && item.yieldPercent > 0) {
+      item.realCostPerUnit = Number((item.costPerUnit / (item.yieldPercent / 100)).toFixed(4));
+    }
+    setInventory((prev) => [item, ...prev]);
+    return item;
+  }, []);
+
+  // Delete inventory item
+  const deleteInventoryItem = useCallback((id: string) => {
+    setInventory((prev) => prev.filter((i) => i.id !== id));
+  }, []);
+
+  // Add a new product to menu
+  const addProduct = useCallback((newProd: Omit<Product, 'id'> & { id?: string }) => {
+    const prod: Product = {
+      ...newProd,
+      id: newProd.id || `prod-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+      isActive: newProd.isActive !== undefined ? newProd.isActive : true,
+      cost: newProd.cost || 30.0,
+      packagingCost: newProd.packagingCost !== undefined ? newProd.packagingCost : 3.50,
+      indirectCostPercent: newProd.indirectCostPercent !== undefined ? newProd.indirectCostPercent : 5.0,
+      recipe: newProd.recipe || [],
+      originalRecipe: newProd.originalRecipe || newProd.recipe || []
+    };
+    setProducts((prev) => [prod, ...prev]);
+    return prod;
+  }, []);
+
+  // Update existing product
+  const updateProduct = useCallback((id: string, updatedFields: Partial<Product>) => {
+    setProducts((prev) =>
+      prev.map((p) => {
+        if (p.id === id) {
+          const merged = { ...p, ...updatedFields };
+          // If recipe was updated, recalculate cost automatically
+          if (updatedFields.recipe && updatedFields.recipe.length > 0) {
+            const portions = merged.recipeYieldPortions || 1;
+            const summary = calculateDishCostSummary(
+              updatedFields.recipe,
+              inventory,
+              merged.price,
+              merged.packagingCost || 3.50,
+              merged.indirectCostPercent || 5.0,
+              portions
+            );
+            merged.cost = summary.foodCost;
+          }
+          return merged;
+        }
+        return p;
+      })
+    );
+  }, [inventory]);
+
+  // Update Recipe (Active or Original) for a product with batch yield portions
+  const updateRecipeForProduct = useCallback((
+    productId: string,
+    newRecipe: RecipeItem[],
+    isOriginal: boolean = false,
+    recipeYieldPortions?: number
+  ) => {
+    setProducts((prevProds) =>
+      prevProds.map((prod) => {
+        if (prod.id !== productId) return prod;
+
+        if (isOriginal) {
+          const portions = recipeYieldPortions ?? (prod.originalRecipeYieldPortions || 1);
+          const summary = calculateDishCostSummary(
+            newRecipe,
+            inventory,
+            prod.price,
+            prod.packagingCost || 3.50,
+            prod.indirectCostPercent || 5.0,
+            portions
+          );
+          return {
+            ...prod,
+            originalRecipe: newRecipe,
+            originalRecipeYieldPortions: portions,
+            originalCost: summary.foodCost
+          };
+        } else {
+          const portions = recipeYieldPortions ?? (prod.recipeYieldPortions || 1);
+          const summary = calculateDishCostSummary(
+            newRecipe,
+            inventory,
+            prod.price,
+            prod.packagingCost || 3.50,
+            prod.indirectCostPercent || 5.0,
+            portions
+          );
+          return {
+            ...prod,
+            recipe: newRecipe,
+            recipeYieldPortions: portions,
+            cost: summary.foodCost
+          };
+        }
+      })
+    );
+  }, [inventory]);
+
+  // Delete product
+  const deleteProduct = useCallback((id: string) => {
+    setProducts((prev) => prev.filter((p) => p.id !== id));
+  }, []);
+
+  // Completely clear all data to start from scratch with real data
+  const clearAllData = useCallback(() => {
+    setOrders([]);
+    setInventory([]);
+    setProducts([]);
+    setActiveClientOrderId(null);
+    localStorage.removeItem(STORAGE_KEYS.ORDERS);
+    localStorage.removeItem(STORAGE_KEYS.INVENTORY);
+    localStorage.removeItem(STORAGE_KEYS.PRODUCTS);
+    localStorage.removeItem(STORAGE_KEYS.ACTIVE_CLIENT_ORDER_ID);
+    localStorage.removeItem(STORAGE_KEYS.TICKET_COUNTER);
+    if (broadcastChannel) {
+      broadcastChannel.postMessage({ type: 'SYNC_ORDERS', orders: [] });
+    }
+  }, []);
+
+  // Optional: Load sample templates for reference
+  const loadSampleTemplates = useCallback(() => {
+    setOrders([]);
+    setProducts(INITIAL_PRODUCTS);
+    setInventory(INITIAL_INVENTORY);
+    setActiveClientOrderId(null);
+    localStorage.setItem(STORAGE_KEYS.PRODUCTS, JSON.stringify(INITIAL_PRODUCTS));
+    localStorage.setItem(STORAGE_KEYS.INVENTORY, JSON.stringify(INITIAL_INVENTORY));
+  }, []);
+
+  // Reset system clears everything for real production
+  const resetSystem = useCallback(() => {
+    clearAllData();
+  }, [clearAllData]);
+
+  const activeClientOrder = orders.find((o) => o.id === activeClientOrderId) || null;
+
+  return {
+    activeTab,
+    setActiveTab,
+    categories: INITIAL_CATEGORIES,
+    products,
+    inventory,
+    orders,
+    activeClientOrderId,
+    setActiveClientOrderId,
+    activeClientOrder,
+    createOrder,
+    updateOrderStatus,
+    updateStock,
+    updateInventoryItem,
+    addInventoryItem,
+    deleteInventoryItem,
+    addProduct,
+    updateProduct,
+    deleteProduct,
+    updateRecipeForProduct,
+    clearAllData,
+    loadSampleTemplates,
+    resetSystem
+  };
+}
