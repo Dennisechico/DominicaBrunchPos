@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useDomenicaStore } from './services/store';
 import { Navbar } from './components/Navbar';
 import { ClientApp } from './components/ClientApp';
@@ -14,7 +14,8 @@ import { decodeOrderReceipt } from './utils/receiptEncoder';
 import { Order } from './types';
 import { DominicaLogo } from './components/DominicaLogo';
 import { ShieldAlert, FileQuestion } from 'lucide-react';
-import { StaffLogin, hasStaffSession, clearStaffSession } from './components/StaffLogin';
+import { StaffLogin, fetchStaffSession, logoutStaff } from './components/StaffLogin';
+import { PublicMenu } from './components/PublicMenu';
 
 // Ruta privada del personal. Acepta /delpuntodeventa y #/delpuntodeventa
 // (por si el hosting no redirige rutas a index.html).
@@ -45,14 +46,72 @@ export default function App() {
     updateRecipeForProduct,
     clearAllData,
     loadSampleTemplates,
-    resetSystem
+    resetSystem,
+    replaceProducts
   } = useDomenicaStore();
 
   const [receiptParamId, setReceiptParamId] = useState<string | null>(null);
   const [decodedOrderFromUrl, setDecodedOrderFromUrl] = useState<Order | null>(null);
   const [isReceiptMode, setIsReceiptMode] = useState<boolean>(false);
   const [staffRoute, setStaffRoute] = useState<boolean>(isStaffRoute);
-  const [staffAuthed, setStaffAuthed] = useState<boolean>(hasStaffSession);
+  // null = todavía preguntando al servidor si hay sesión
+  const [staffAuthed, setStaffAuthed] = useState<boolean | null>(null);
+  const menuSyncReady = useRef(false);
+
+  useEffect(() => {
+    if (staffRoute) fetchStaffSession().then(setStaffAuthed);
+  }, [staffRoute]);
+
+  // Al entrar: si este dispositivo no tiene platillos, traer el menú guardado en el servidor.
+  useEffect(() => {
+    if (!staffRoute || !staffAuthed) {
+      menuSyncReady.current = false;
+      return;
+    }
+    let cancelled = false;
+    (async () => {
+      try {
+        const res = await fetch('/api/pos/menu', { credentials: 'same-origin' });
+        if (res.status === 401) {
+          if (!cancelled) setStaffAuthed(false);
+          return;
+        }
+        const data = await res.json();
+        if (!cancelled && products.length === 0 && Array.isArray(data?.products) && data.products.length > 0) {
+          replaceProducts(data.products);
+        }
+      } catch {
+        /* sin conexión: se sigue con el menú local */
+      } finally {
+        if (!cancelled) menuSyncReady.current = true;
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [staffRoute, staffAuthed]);
+
+  // Cada cambio de platillos en el punto de venta se publica al menú público.
+  useEffect(() => {
+    if (!staffRoute || !staffAuthed || !menuSyncReady.current) return;
+    if (products.length === 0) return; // no borrar el menú público por un dispositivo vacío
+    const t = setTimeout(() => {
+      fetch('/api/pos/menu', {
+        method: 'PUT',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ products })
+      })
+        .then((res) => {
+          if (res.status === 401) setStaffAuthed(false);
+        })
+        .catch(() => {
+          /* se reintenta con el siguiente cambio */
+        });
+    }, 800);
+    return () => clearTimeout(t);
+  }, [products, staffRoute, staffAuthed]);
 
   useEffect(() => {
     const onNav = () => setStaffRoute(isStaffRoute());
@@ -70,8 +129,8 @@ export default function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [staffRoute, staffAuthed]);
 
-  const handleLogout = () => {
-    clearStaffSession();
+  const handleLogout = async () => {
+    await logoutStaff();
     setStaffAuthed(false);
   };
 
@@ -215,37 +274,20 @@ export default function App() {
 
   const readyOrdersCount = orders.filter((o) => o.status === 'ready').length;
 
-  // VISTA PÚBLICA: cualquier persona solo ve el menú del cliente.
+  // VISTA PÚBLICA: cualquier persona solo ve el menú (sin pedidos ni datos de ventas).
   if (!staffRoute) {
+    return <PublicMenu />;
+  }
+
+  // PUNTO DE VENTA: pide usuario y contraseña.
+  if (staffAuthed === null) {
     return (
-      <div className="min-h-screen bg-[#FAF8F5] text-[#403F3F] font-sans selection:bg-[#1400B9] selection:text-white">
-        <header className="sticky top-0 z-40 bg-[#FAF8F5]/95 backdrop-blur-md border-b border-stone-200">
-          <div className="h-1.5 w-full bg-[#1400B9]" />
-          <div className="max-w-7xl mx-auto px-4 py-3 flex items-center justify-center">
-            <DominicaLogo
-              variant="horizontal"
-              size="md"
-              textColor="#403F3F"
-              emblemColor="#1400B9"
-              showSubtitle={false}
-            />
-          </div>
-        </header>
-        <main className="w-full">
-          <ClientApp
-            categories={categories}
-            products={products}
-            activeOrder={activeClientOrder}
-            onCreateOrder={createOrder}
-            onSelectActiveOrder={(id) => setActiveClientOrderId(id)}
-            recentOrders={orders.slice(0, 5)}
-          />
-        </main>
+      <div className="min-h-screen bg-[#FAF8F5] flex items-center justify-center text-sm text-stone-500">
+        Cargando…
       </div>
     );
   }
 
-  // PUNTO DE VENTA: pide usuario y contraseña.
   if (!staffAuthed) {
     return <StaffLogin onSuccess={() => setStaffAuthed(true)} />;
   }

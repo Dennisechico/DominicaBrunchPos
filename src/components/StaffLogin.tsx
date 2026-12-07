@@ -1,40 +1,26 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Lock, LogIn, AlertTriangle } from 'lucide-react';
 import { DominicaLogo } from './DominicaLogo';
 
-// Acceso al punto de venta (/delpuntodeventa).
-// Se guarda solo el hash SHA-256 de "usuario:contraseña", no la contraseña.
-// Para cambiarla, genera el nuevo hash (ver README) y reemplaza este valor.
-const STAFF_CREDENTIAL_HASH =
-  '7af24a718f0675fd664cfc267c580b060c7928424e905fae7aca0e9f5cda3b87';
+// El usuario y la contraseña se revisan en el servidor (/api/login).
+// Aquí no se guarda ninguna credencial.
 
-const SESSION_KEY = 'domenica_staff_session';
-const SESSION_HOURS = 12;
-const MAX_ATTEMPTS = 5;
-const LOCK_SECONDS = 60;
-
-async function sha256(text: string): Promise<string> {
-  const data = new TextEncoder().encode(text);
-  const digest = await crypto.subtle.digest('SHA-256', data);
-  return Array.from(new Uint8Array(digest))
-    .map((b) => b.toString(16).padStart(2, '0'))
-    .join('');
-}
-
-export function hasStaffSession(): boolean {
+export async function fetchStaffSession(): Promise<boolean> {
   try {
-    const expires = Number(sessionStorage.getItem(SESSION_KEY) || '0');
-    return expires > Date.now();
+    const res = await fetch('/api/session', { credentials: 'same-origin' });
+    if (!res.ok) return false;
+    const data = await res.json();
+    return data?.authenticated === true;
   } catch {
     return false;
   }
 }
 
-export function clearStaffSession(): void {
+export async function logoutStaff(): Promise<void> {
   try {
-    sessionStorage.removeItem(SESSION_KEY);
+    await fetch('/api/logout', { method: 'POST', credentials: 'same-origin' });
   } catch {
-    /* sin acceso a sessionStorage */
+    /* sin conexión: la sesión vence sola */
   }
 }
 
@@ -46,43 +32,46 @@ export const StaffLogin: React.FC<StaffLoginProps> = ({ onSuccess }) => {
   const [user, setUser] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
-  const [attempts, setAttempts] = useState(0);
-  const [lockedUntil, setLockedUntil] = useState(0);
   const [checking, setChecking] = useState(false);
+  const [lockedSeconds, setLockedSeconds] = useState(0);
+
+  // Cuenta regresiva cuando el servidor bloquea por demasiados intentos.
+  useEffect(() => {
+    if (lockedSeconds <= 0) return;
+    const t = setTimeout(() => setLockedSeconds((s) => s - 1), 1000);
+    return () => clearTimeout(t);
+  }, [lockedSeconds]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (Date.now() < lockedUntil) {
-      const secs = Math.ceil((lockedUntil - Date.now()) / 1000);
-      setError(`Demasiados intentos. Espera ${secs} segundos.`);
-      return;
-    }
-
+    if (checking || lockedSeconds > 0) return;
     setChecking(true);
-    const hash = await sha256(`${user.trim().toLowerCase()}:${password}`);
-    setChecking(false);
-
-    if (hash === STAFF_CREDENTIAL_HASH) {
-      sessionStorage.setItem(
-        SESSION_KEY,
-        String(Date.now() + SESSION_HOURS * 60 * 60 * 1000)
-      );
-      setError(null);
-      onSuccess();
-      return;
-    }
-
-    const next = attempts + 1;
-    setPassword('');
-    if (next >= MAX_ATTEMPTS) {
-      setAttempts(0);
-      setLockedUntil(Date.now() + LOCK_SECONDS * 1000);
-      setError(`Demasiados intentos. Espera ${LOCK_SECONDS} segundos.`);
-    } else {
-      setAttempts(next);
-      setError('Usuario o contraseña incorrectos.');
+    setError(null);
+    try {
+      const res = await fetch('/api/login', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ user, password })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok) {
+        onSuccess();
+        return;
+      }
+      setPassword('');
+      if (res.status === 429) {
+        setLockedSeconds(Number(data?.retryAfter) || 60);
+      }
+      setError(data?.error || 'No se pudo iniciar sesión.');
+    } catch {
+      setError('Sin conexión con el servidor. Intenta de nuevo.');
+    } finally {
+      setChecking(false);
     }
   };
+
+  const locked = lockedSeconds > 0;
 
   return (
     <div className="min-h-screen bg-[#FAF8F5] text-[#403F3F] flex items-center justify-center p-6 font-sans">
@@ -130,17 +119,17 @@ export const StaffLogin: React.FC<StaffLoginProps> = ({ onSuccess }) => {
         {error && (
           <div className="flex items-center gap-2 text-xs font-medium text-red-700 bg-red-50 border border-red-200 rounded-xl p-2.5">
             <AlertTriangle className="w-4 h-4 shrink-0" />
-            <span>{error}</span>
+            <span>{locked ? `Demasiados intentos. Espera ${lockedSeconds} segundos.` : error}</span>
           </div>
         )}
 
         <button
           type="submit"
-          disabled={checking}
+          disabled={checking || locked}
           className="w-full flex items-center justify-center gap-2 bg-[#1400B9] text-white text-sm font-bold py-3 rounded-xl hover:opacity-90 transition disabled:opacity-60"
         >
           <LogIn className="w-4 h-4" />
-          <span>Entrar</span>
+          <span>{checking ? 'Revisando…' : 'Entrar'}</span>
         </button>
 
         <a href="/" className="block text-center text-xs text-stone-500 hover:text-[#1400B9]">

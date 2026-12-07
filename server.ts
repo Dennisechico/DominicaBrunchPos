@@ -1,0 +1,299 @@
+// Servidor de Dominica Brunch.
+// - "/"                -> menú público (la app de React)
+// - "/delpuntodeventa" -> la misma app; el punto de venta exige sesión
+// - "/api/menu"        -> menú público (sin costos ni recetas)
+// - "/api/login", "/api/logout", "/api/session" -> acceso del personal
+// - "/api/pos/*"       -> rutas del punto de venta, solo con sesión válida
+//
+// Credenciales: variables de entorno POS_USER y POS_PASSWORD (secretos de AI Studio).
+import 'dotenv/config';
+import express, { type NextFunction, type Request, type Response } from 'express';
+import crypto from 'node:crypto';
+import fs from 'node:fs';
+import path from 'node:path';
+import { INITIAL_CATEGORIES, INITIAL_PRODUCTS } from './src/data/initialData';
+import type { Product } from './src/types';
+
+const PORT = Number(process.env.PORT) || 3000;
+const IS_PROD = process.env.NODE_ENV === 'production';
+const ROOT = process.cwd();
+const DATA_DIR = process.env.DATA_DIR || path.join(ROOT, 'data');
+const MENU_FILE = path.join(DATA_DIR, 'menu.json');
+
+const COOKIE_NAME = 'dominica_pos';
+const SESSION_SECONDS = 12 * 60 * 60;
+const MAX_FAILED_LOGINS = 5;
+const LOCK_MS = 60 * 1000;
+
+// ---------- Credenciales y sesión ----------
+
+function credentials() {
+  const user = process.env.POS_USER?.trim();
+  const password = process.env.POS_PASSWORD;
+  return user && password ? { user, password } : null;
+}
+
+// La llave para firmar la sesión sale de SESSION_SECRET o, si no existe, de las
+// credenciales: al cambiar la contraseña se cierran todas las sesiones abiertas.
+function sessionKey(): Buffer | null {
+  const creds = credentials();
+  if (!creds) return null;
+  const base = process.env.SESSION_SECRET || `${creds.user}\n${creds.password}`;
+  return crypto.createHash('sha256').update(`dominica-session:${base}`).digest();
+}
+
+function sign(payload: string, key: Buffer) {
+  return crypto.createHmac('sha256', key).update(payload).digest('base64url');
+}
+
+function safeEqual(a: string, b: string) {
+  const ha = crypto.createHash('sha256').update(a).digest();
+  const hb = crypto.createHash('sha256').update(b).digest();
+  return crypto.timingSafeEqual(ha, hb);
+}
+
+function readCookie(req: Request, name: string): string | null {
+  const header = req.headers.cookie;
+  if (!header) return null;
+  for (const part of header.split(';')) {
+    const idx = part.indexOf('=');
+    if (idx > -1 && part.slice(0, idx).trim() === name) {
+      return decodeURIComponent(part.slice(idx + 1).trim());
+    }
+  }
+  return null;
+}
+
+function hasValidSession(req: Request): boolean {
+  const key = sessionKey();
+  const token = readCookie(req, COOKIE_NAME);
+  if (!key || !token) return false;
+  const [exp, sig] = token.split('.');
+  if (!exp || !sig || !safeEqual(sig, sign(exp, key))) return false;
+  return Number(exp) > Date.now();
+}
+
+// AI Studio muestra la app dentro de un iframe; en https la cookie necesita
+// SameSite=None para viajar ahí. En http local se usa Lax.
+function cookieOptions(req: Request) {
+  const secure = req.secure;
+  return {
+    httpOnly: true,
+    secure,
+    sameSite: secure ? ('none' as const) : ('lax' as const),
+    path: '/'
+  };
+}
+
+// ---------- Límite de intentos (5 fallos -> esperar 1 minuto) ----------
+
+const failedLogins = new Map<string, { count: number; lockedUntil: number }>();
+
+function clientId(req: Request) {
+  return req.ip || req.socket.remoteAddress || 'desconocido';
+}
+
+// ---------- Menú ----------
+
+type PublicProduct = Pick<
+  Product,
+  'id' | 'categoryId' | 'name' | 'description' | 'price' | 'imageUrl' | 'isActive'
+>;
+
+function loadSavedProducts(): Product[] | null {
+  try {
+    const parsed = JSON.parse(fs.readFileSync(MENU_FILE, 'utf8'));
+    return Array.isArray(parsed?.products) ? parsed.products : null;
+  } catch {
+    return null;
+  }
+}
+
+let posProducts: Product[] | null = loadSavedProducts();
+
+function saveProducts(products: Product[]) {
+  posProducts = products;
+  try {
+    fs.mkdirSync(DATA_DIR, { recursive: true });
+    fs.writeFileSync(
+      MENU_FILE,
+      JSON.stringify({ updatedAt: new Date().toISOString(), products })
+    );
+  } catch (err) {
+    console.warn('No se pudo guardar el menú en disco:', err);
+  }
+}
+
+// Para el público: nunca se envían costos, recetas ni datos de rentabilidad.
+function toPublic(p: Product): PublicProduct {
+  return {
+    id: String(p.id),
+    categoryId: String(p.categoryId),
+    name: String(p.name ?? ''),
+    description: String(p.description ?? ''),
+    price: Number(p.price) || 0,
+    imageUrl: String(p.imageUrl ?? ''),
+    isActive: p.isActive !== false
+  };
+}
+
+function isValidProduct(p: unknown): p is Product {
+  const x = p as Product;
+  return (
+    !!x &&
+    typeof x === 'object' &&
+    typeof x.id === 'string' &&
+    typeof x.categoryId === 'string' &&
+    typeof x.name === 'string' &&
+    typeof x.price === 'number'
+  );
+}
+
+// ---------- App ----------
+
+const app = express();
+app.set('trust proxy', true);
+app.disable('x-powered-by');
+app.use(express.json({ limit: '5mb' }));
+
+// Las peticiones que cambian datos deben ser JSON: un formulario de otro sitio no
+// puede enviar JSON sin permiso (CORS), así se evita que usen la sesión desde fuera.
+function requireJson(req: Request, res: Response, next: NextFunction) {
+  if (!req.is('application/json')) {
+    res.status(415).json({ error: 'Se esperaba JSON.' });
+    return;
+  }
+  next();
+}
+
+function requireSession(req: Request, res: Response, next: NextFunction) {
+  if (!hasValidSession(req)) {
+    res.status(401).json({ error: 'Sesión no válida. Inicia sesión de nuevo.' });
+    return;
+  }
+  next();
+}
+
+app.post('/api/login', requireJson, (req, res) => {
+  const creds = credentials();
+  if (!creds) {
+    res.status(503).json({
+      error: 'El acceso no está configurado. Agrega POS_USER y POS_PASSWORD en los secretos.'
+    });
+    return;
+  }
+
+  const id = clientId(req);
+  const state = failedLogins.get(id) ?? { count: 0, lockedUntil: 0 };
+  const now = Date.now();
+  if (state.lockedUntil > now) {
+    const retryAfter = Math.ceil((state.lockedUntil - now) / 1000);
+    res.setHeader('Retry-After', String(retryAfter));
+    res.status(429).json({ error: `Demasiados intentos. Espera ${retryAfter} segundos.`, retryAfter });
+    return;
+  }
+
+  const user = typeof req.body?.user === 'string' ? req.body.user.trim() : '';
+  const password = typeof req.body?.password === 'string' ? req.body.password : '';
+  // Se comparan las dos cosas siempre, para no revelar cuál estuvo mal.
+  const userOk = safeEqual(user.toLowerCase(), creds.user.toLowerCase());
+  const passOk = safeEqual(password, creds.password);
+
+  if (!(userOk && passOk)) {
+    state.count += 1;
+    if (state.count >= MAX_FAILED_LOGINS) {
+      state.count = 0;
+      state.lockedUntil = now + LOCK_MS;
+      failedLogins.set(id, state);
+      res.setHeader('Retry-After', String(LOCK_MS / 1000));
+      res.status(429).json({
+        error: `Demasiados intentos. Espera ${LOCK_MS / 1000} segundos.`,
+        retryAfter: LOCK_MS / 1000
+      });
+      return;
+    }
+    failedLogins.set(id, state);
+    res.status(401).json({ error: 'Usuario o contraseña incorrectos.' });
+    return;
+  }
+
+  failedLogins.delete(id);
+  const exp = String(now + SESSION_SECONDS * 1000);
+  const token = `${exp}.${sign(exp, sessionKey()!)}`;
+  res.cookie(COOKIE_NAME, token, { ...cookieOptions(req), maxAge: SESSION_SECONDS * 1000 });
+  res.json({ ok: true });
+});
+
+app.post('/api/logout', (req, res) => {
+  res.clearCookie(COOKIE_NAME, cookieOptions(req));
+  res.json({ ok: true });
+});
+
+app.get('/api/session', (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  res.json({ authenticated: hasValidSession(req) });
+});
+
+// Menú público. Mientras la caja no haya publicado su menú se muestra el de base.
+app.get('/api/menu', (_req, res) => {
+  const source = posProducts ?? INITIAL_PRODUCTS;
+  res.setHeader('Cache-Control', 'no-store');
+  res.json({
+    categories: INITIAL_CATEGORIES.map(({ id, name, description, icon }) => ({
+      id,
+      name,
+      description,
+      icon
+    })),
+    products: source.map(toPublic).filter((p) => p.isActive)
+  });
+});
+
+// ----- Punto de venta (todas exigen sesión) -----
+app.use('/api/pos', requireSession);
+
+app.get('/api/pos/menu', (_req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  res.json({ products: posProducts });
+});
+
+app.put('/api/pos/menu', requireJson, (req, res) => {
+  const products = req.body?.products;
+  if (!Array.isArray(products) || !products.every(isValidProduct)) {
+    res.status(400).json({ error: 'Menú inválido.' });
+    return;
+  }
+  saveProducts(products);
+  res.json({ ok: true, count: products.length });
+});
+
+app.use('/api', (_req, res) => {
+  res.status(404).json({ error: 'Ruta no encontrada.' });
+});
+
+async function start() {
+  if (IS_PROD) {
+    const dist = path.join(ROOT, 'dist');
+    app.use(express.static(dist, { index: false }));
+    // Cualquier ruta que no sea un archivo (como /delpuntodeventa) devuelve la app.
+    app.get('*', (_req, res) => {
+      res.sendFile(path.join(dist, 'index.html'));
+    });
+  } else {
+    const { createServer } = await import('vite');
+    const vite = await createServer({
+      server: { middlewareMode: true },
+      appType: 'spa'
+    });
+    app.use(vite.middlewares);
+  }
+
+  app.listen(PORT, '0.0.0.0', () => {
+    console.log(`Dominica Brunch escuchando en el puerto ${PORT}`);
+    if (!credentials()) {
+      console.warn('Aviso: faltan POS_USER y POS_PASSWORD; nadie podrá entrar al punto de venta.');
+    }
+  });
+}
+
+start();
