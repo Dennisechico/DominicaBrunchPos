@@ -77,8 +77,17 @@ export default function App() {
           return;
         }
         const data = await res.json();
-        if (!cancelled && products.length === 0 && Array.isArray(data?.products) && data.products.length > 0) {
+        const serverHasMenu = Array.isArray(data?.products) && data.products.length > 0;
+        if (!cancelled && products.length === 0 && serverHasMenu) {
           replaceProducts(data.products);
+        } else if (!cancelled && !serverHasMenu && products.length > 0) {
+          // El servidor perdió el menú (por ejemplo, al reiniciarse): se vuelve a publicar.
+          await fetch('/api/pos/menu', {
+            method: 'PUT',
+            credentials: 'same-origin',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ products })
+          });
         }
       } catch {
         /* sin conexión: se sigue con el menú local */
