@@ -252,7 +252,12 @@ export const PosApp: React.FC<PosAppProps> = ({ products, onCreateOrder }) => {
       if (exists) {
         return prev.filter((o) => !(o.groupId === group.id && o.optionId === option.id));
       } else {
-        const withoutGroup = prev.filter((o) => o.groupId !== group.id);
+        // Respeta el máximo del grupo (por defecto 1). Si ya está lleno,
+        // se reemplaza la opción elegida primero.
+        const max = Math.max(1, group.maxSelection ?? 1);
+        const inGroup = prev.filter((o) => o.groupId === group.id);
+        const dropped = inGroup.length >= max ? inGroup[0] : null;
+        const withoutGroup = dropped ? prev.filter((o) => o !== dropped) : prev;
         return [
           ...withoutGroup,
           {
@@ -981,7 +986,14 @@ export const PosApp: React.FC<PosAppProps> = ({ products, onCreateOrder }) => {
                   {customizingProduct.optionGroups.map((group) => (
                     <div key={group.id} className="space-y-1.5">
                       <div className="flex justify-between items-center">
-                        <span className="text-xs font-bold text-stone-800">{group.name}</span>
+                        <span className="text-xs font-bold text-stone-800">
+                          {group.name}
+                          {(group.maxSelection ?? 1) > 1 && (
+                            <span className="ml-1 font-medium text-stone-500">
+                              (elige hasta {group.maxSelection})
+                            </span>
+                          )}
+                        </span>
                         {group.required && (
                           <span className="text-[10px] font-bold text-[#1400B9] bg-[#1400B9]/10 px-2 py-0.5 rounded">
                             Requerido

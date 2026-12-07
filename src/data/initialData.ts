@@ -37,6 +37,13 @@ export const INITIAL_CATEGORIES: Category[] = [
     printStation: 'kitchen'
   },
   {
+    id: 'cat-hotcakes',
+    name: 'Hotcakes',
+    description: 'Mini hotcakes esponjosos hechos al momento',
+    icon: 'Cake',
+    printStation: 'kitchen'
+  },
+  {
     id: 'cat-dulces',
     name: 'Dulces & Repostería',
     description: 'Hot cakes, waffles belgas y french toast elaborados al momento con ingredientes puros',
@@ -405,6 +412,43 @@ export const INITIAL_PRODUCTS: Product[] = [
   // 6. DULCES & REPOSTERÍA
   // ==========================================
   {
+    id: 'p-las-adelitas-hotcakes',
+    categoryId: 'cat-hotcakes',
+    name: 'Las Adelitas',
+    description: 'Pequeñas, valientes y siempre juntas. Mini hotcakes esponjosos, con mantequilla, miel de maple sin azúcar, fresas, plátano y azúcar glass.',
+    price: 115,
+    cost: 0,
+    imageUrl: '/assets/menu/las-adelitas.jpg',
+    isActive: true,
+    station: 'kitchen',
+    area_destino: 'cocina',
+    optionGroups: [
+      {
+        id: 'og-adelitas-fruta',
+        name: 'Agrega fruta (hasta 2)',
+        required: false,
+        maxSelection: 2,
+        options: [
+          { id: 'opt-adelitas-kiwi', name: 'Kiwi', priceExtra: 0 },
+          { id: 'opt-adelitas-arandanos', name: 'Arándanos', priceExtra: 0 },
+          { id: 'opt-adelitas-nuez', name: 'Nuez', priceExtra: 0 },
+          { id: 'opt-adelitas-coco', name: 'Coco rallado', priceExtra: 0 }
+        ]
+      },
+      {
+        id: 'og-adelitas-topping',
+        name: 'Agrega un topping',
+        required: false,
+        maxSelection: 1,
+        options: [
+          { id: 'opt-adelitas-chocolate', name: 'Chocolate H', priceExtra: 0 },
+          { id: 'opt-adelitas-lechera', name: 'Lechera', priceExtra: 0 },
+          { id: 'opt-adelitas-cajeta', name: 'Cajeta', priceExtra: 0 }
+        ]
+      }
+    ]
+  },
+  {
     id: 'p-maria-izquierdo',
     categoryId: 'cat-dulces',
     name: 'María Izquierdo',
@@ -569,7 +613,7 @@ export const INITIAL_PRODUCTS: Product[] = [
   {
     id: 'p-las-adelitas',
     categoryId: 'cat-especiales',
-    name: 'Las Adelitas',
+    name: 'Juana Gallo',
     description: 'Sabor de tradición, fuerza e historia. Tres quesabirrias de res en tortilla de maíz nixtamalizado con queso gratinado, consomé, cebolla, cilantro y limón.',
     price: 165,
     cost: 48.00,
