@@ -14,6 +14,14 @@ import { decodeOrderReceipt } from './utils/receiptEncoder';
 import { Order } from './types';
 import { DominicaLogo } from './components/DominicaLogo';
 import { ShieldAlert, FileQuestion } from 'lucide-react';
+import { StaffLogin, hasStaffSession, clearStaffSession } from './components/StaffLogin';
+
+// Ruta privada del personal. Acepta /delpuntodeventa y #/delpuntodeventa
+// (por si el hosting no redirige rutas a index.html).
+const STAFF_PATH = '/delpuntodeventa';
+const isStaffRoute = () =>
+  window.location.pathname.replace(/\/+$/, '').toLowerCase() === STAFF_PATH ||
+  window.location.hash.toLowerCase().startsWith('#' + STAFF_PATH);
 
 export default function App() {
   const {
@@ -43,6 +51,29 @@ export default function App() {
   const [receiptParamId, setReceiptParamId] = useState<string | null>(null);
   const [decodedOrderFromUrl, setDecodedOrderFromUrl] = useState<Order | null>(null);
   const [isReceiptMode, setIsReceiptMode] = useState<boolean>(false);
+  const [staffRoute, setStaffRoute] = useState<boolean>(isStaffRoute);
+  const [staffAuthed, setStaffAuthed] = useState<boolean>(hasStaffSession);
+
+  useEffect(() => {
+    const onNav = () => setStaffRoute(isStaffRoute());
+    window.addEventListener('popstate', onNav);
+    window.addEventListener('hashchange', onNav);
+    return () => {
+      window.removeEventListener('popstate', onNav);
+      window.removeEventListener('hashchange', onNav);
+    };
+  }, []);
+
+  // Al entrar al punto de venta, abrir directo en la caja.
+  useEffect(() => {
+    if (staffRoute && staffAuthed && activeTab === 'client') setActiveTab('pos');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [staffRoute, staffAuthed]);
+
+  const handleLogout = () => {
+    clearStaffSession();
+    setStaffAuthed(false);
+  };
 
   // Check URL query param or hash for digital receipt: ?receipt=xyz&d=...
   useEffect(() => {
@@ -184,6 +215,41 @@ export default function App() {
 
   const readyOrdersCount = orders.filter((o) => o.status === 'ready').length;
 
+  // VISTA PÚBLICA: cualquier persona solo ve el menú del cliente.
+  if (!staffRoute) {
+    return (
+      <div className="min-h-screen bg-[#FAF8F5] text-[#403F3F] font-sans selection:bg-[#1400B9] selection:text-white">
+        <header className="sticky top-0 z-40 bg-[#FAF8F5]/95 backdrop-blur-md border-b border-stone-200">
+          <div className="h-1.5 w-full bg-[#1400B9]" />
+          <div className="max-w-7xl mx-auto px-4 py-3 flex items-center justify-center">
+            <DominicaLogo
+              variant="horizontal"
+              size="md"
+              textColor="#403F3F"
+              emblemColor="#1400B9"
+              showSubtitle={false}
+            />
+          </div>
+        </header>
+        <main className="w-full">
+          <ClientApp
+            categories={categories}
+            products={products}
+            activeOrder={activeClientOrder}
+            onCreateOrder={createOrder}
+            onSelectActiveOrder={(id) => setActiveClientOrderId(id)}
+            recentOrders={orders.slice(0, 5)}
+          />
+        </main>
+      </div>
+    );
+  }
+
+  // PUNTO DE VENTA: pide usuario y contraseña.
+  if (!staffAuthed) {
+    return <StaffLogin onSuccess={() => setStaffAuthed(true)} />;
+  }
+
   return (
     <div className="min-h-screen bg-[#FAF8F5] text-[#403F3F] font-sans selection:bg-[#1400B9] selection:text-white">
       {/* Top Navbar Switcher for Internal Brunch Staff / System */}
@@ -193,6 +259,7 @@ export default function App() {
         activeOrdersCount={activeOrdersCount}
         readyOrdersCount={readyOrdersCount}
         onReset={resetSystem}
+        onLogout={handleLogout}
       />
 
       {/* Main View Container */}
