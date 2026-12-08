@@ -5,7 +5,8 @@
 // - "/api/login", "/api/logout", "/api/session" -> acceso del personal
 // - "/api/pos/*"       -> rutas del punto de venta, solo con sesión válida
 //
-// Credenciales: variables de entorno POS_USER y POS_PASSWORD (secretos de AI Studio).
+// Credenciales: variables de entorno POS_USER y POS_PASSWORD.
+// Menú guardado en Supabase: SUPABASE_URL y SUPABASE_SECRET_KEY.
 import 'dotenv/config';
 import express, { type NextFunction, type Request, type Response } from 'express';
 import crypto from 'node:crypto';
@@ -100,6 +101,58 @@ type PublicProduct = Pick<
   'id' | 'categoryId' | 'name' | 'description' | 'price' | 'imageUrl' | 'isActive'
 >;
 
+// El menú se guarda en Supabase (si está configurado) y en un archivo local.
+// En Render Free el disco se borra al reiniciar, por eso Supabase es la fuente
+// que sobrevive; el archivo solo sirve para desarrollo local.
+const SUPABASE_URL = process.env.SUPABASE_URL?.trim().replace(/\/+$/, '');
+const SUPABASE_KEY = process.env.SUPABASE_SECRET_KEY?.trim();
+const MENU_ROW_ID = 'main';
+
+function supabaseHeaders(): Record<string, string> {
+  const headers: Record<string, string> = {
+    apikey: SUPABASE_KEY!,
+    'Content-Type': 'application/json'
+  };
+  // Las llaves antiguas (JWT) también van en Authorization; las nuevas (sb_secret_) no.
+  if (!SUPABASE_KEY!.startsWith('sb_')) headers.Authorization = `Bearer ${SUPABASE_KEY}`;
+  return headers;
+}
+
+async function loadFromSupabase(): Promise<Product[] | null> {
+  if (!SUPABASE_URL || !SUPABASE_KEY) return null;
+  try {
+    const res = await fetch(
+      `${SUPABASE_URL}/rest/v1/menu_state?id=eq.${MENU_ROW_ID}&select=products`,
+      { headers: supabaseHeaders(), signal: AbortSignal.timeout(10000) }
+    );
+    if (!res.ok) {
+      console.warn('Supabase no devolvió el menú:', res.status, await res.text());
+      return null;
+    }
+    const rows = await res.json();
+    const products = rows?.[0]?.products;
+    return Array.isArray(products) && products.length > 0 ? products : null;
+  } catch (err) {
+    console.warn('No se pudo leer el menú de Supabase:', err);
+    return null;
+  }
+}
+
+async function saveToSupabase(products: Product[]) {
+  if (!SUPABASE_URL || !SUPABASE_KEY) return;
+  try {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/menu_state?on_conflict=id`, {
+      method: 'POST',
+      headers: { ...supabaseHeaders(), Prefer: 'resolution=merge-duplicates,return=minimal' },
+      body: JSON.stringify({ id: MENU_ROW_ID, products, updated_at: new Date().toISOString() }),
+      signal: AbortSignal.timeout(10000)
+    });
+    if (!res.ok) console.warn('Supabase no guardó el menú:', res.status, await res.text());
+  } catch (err) {
+    console.warn('No se pudo guardar el menú en Supabase:', err);
+  }
+}
+
 function loadSavedProducts(): Product[] | null {
   try {
     const parsed = JSON.parse(fs.readFileSync(MENU_FILE, 'utf8'));
@@ -111,7 +164,7 @@ function loadSavedProducts(): Product[] | null {
 
 let posProducts: Product[] | null = loadSavedProducts();
 
-function saveProducts(products: Product[]) {
+async function saveProducts(products: Product[]) {
   posProducts = products;
   try {
     fs.mkdirSync(DATA_DIR, { recursive: true });
@@ -122,6 +175,7 @@ function saveProducts(products: Product[]) {
   } catch (err) {
     console.warn('No se pudo guardar el menú en disco:', err);
   }
+  await saveToSupabase(products);
 }
 
 // Para el público: nunca se envían costos, recetas ni datos de rentabilidad.
@@ -257,13 +311,13 @@ app.get('/api/pos/menu', (_req, res) => {
   res.json({ products: posProducts });
 });
 
-app.put('/api/pos/menu', requireJson, (req, res) => {
+app.put('/api/pos/menu', requireJson, async (req, res) => {
   const products = req.body?.products;
   if (!Array.isArray(products) || !products.every(isValidProduct)) {
     res.status(400).json({ error: 'Menú inválido.' });
     return;
   }
-  saveProducts(products);
+  await saveProducts(products);
   res.json({ ok: true, count: products.length });
 });
 
@@ -272,6 +326,9 @@ app.use('/api', (_req, res) => {
 });
 
 async function start() {
+  const fromSupabase = await loadFromSupabase();
+  if (fromSupabase) posProducts = fromSupabase;
+
   if (IS_PROD) {
     const dist = path.join(ROOT, 'dist');
     app.use(express.static(dist, { index: false }));
@@ -292,6 +349,11 @@ async function start() {
     console.log(`Dominica Brunch escuchando en el puerto ${PORT}`);
     if (!credentials()) {
       console.warn('Aviso: faltan POS_USER y POS_PASSWORD; nadie podrá entrar al punto de venta.');
+    }
+    if (!SUPABASE_URL || !SUPABASE_KEY) {
+      console.warn('Aviso: faltan SUPABASE_URL y SUPABASE_SECRET_KEY; el menú se borrará al reiniciar.');
+    } else {
+      console.log(fromSupabase ? `Menú cargado de Supabase (${fromSupabase.length} platillos).` : 'Supabase conectado; aún no hay menú guardado.');
     }
   });
 }
