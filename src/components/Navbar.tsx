@@ -185,8 +185,10 @@ export const Navbar: React.FC<NavbarProps> = ({
             </button>
 
             <button
-              onClick={onReset}
-              title="Restablecer datos de simulación"
+              onClick={() => {
+                if (confirm('¿Borrar TODO (platillos, pedidos e inventario)? También se vacía el menú público.')) onReset();
+              }}
+              title="Borrar todos los datos"
               className="p-2 text-stone-500 hover:text-[#403F3F] hover:bg-stone-200/70 rounded-xl transition ml-1"
             >
               <RefreshCw className="w-4 h-4" />

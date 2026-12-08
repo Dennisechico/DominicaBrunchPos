@@ -131,7 +131,7 @@ async function loadFromSupabase(): Promise<Product[] | null> {
     }
     const rows = await res.json();
     const products = rows?.[0]?.products;
-    return Array.isArray(products) && products.length > 0 ? products : null;
+    return Array.isArray(products) ? products : null;
   } catch (err) {
     console.warn('No se pudo leer el menú de Supabase:', err);
     return null;

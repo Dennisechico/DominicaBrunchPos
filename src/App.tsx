@@ -78,14 +78,16 @@ export default function App() {
           return;
         }
         const data = await res.json();
-        const serverHasMenu = Array.isArray(data?.products) && data.products.length > 0;
-        if (!cancelled && products.length === 0 && serverHasMenu) {
+        // El menú del servidor manda: así todos los dispositivos y la página
+        // pública muestran exactamente lo mismo (aunque esté vacío a propósito).
+        const serverHasMenu = Array.isArray(data?.products);
+        if (!cancelled && serverHasMenu) {
           replaceProducts(data.products);
-        } else if (!cancelled && products.length === 0 && !serverHasMenu) {
+        } else if (!cancelled && products.length === 0) {
           // Primer uso: ni el dispositivo ni el servidor tienen menú. Se carga el
           // menú de la casa (el mismo que ve el público) y se publica al guardarse.
           replaceProducts(INITIAL_PRODUCTS);
-        } else if (!cancelled && !serverHasMenu && products.length > 0) {
+        } else if (!cancelled) {
           // El servidor perdió el menú (por ejemplo, al reiniciarse): se vuelve a publicar.
           await fetch('/api/pos/menu', {
             method: 'PUT',
@@ -109,7 +111,6 @@ export default function App() {
   // Cada cambio de platillos en el punto de venta se publica al menú público.
   useEffect(() => {
     if (!staffRoute || !staffAuthed || !menuSyncReady.current) return;
-    if (products.length === 0) return; // no borrar el menú público por un dispositivo vacío
     const t = setTimeout(() => {
       fetch('/api/pos/menu', {
         method: 'PUT',
@@ -355,6 +356,7 @@ export default function App() {
             onDeleteProduct={deleteProduct}
             onUpdateRecipe={updateRecipeForProduct}
             onClearAllData={clearAllData}
+            onDeleteAllProducts={() => replaceProducts([])}
             onLoadSampleTemplates={loadSampleTemplates}
           />
         )}

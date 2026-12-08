@@ -40,6 +40,7 @@ interface InventoryAppProps {
   onUpdateRecipe?: (productId: string, newRecipe: RecipeItem[], isOriginal?: boolean, recipeYieldPortions?: number) => void;
   onClearAllData?: () => void;
   onLoadSampleTemplates?: () => void;
+  onDeleteAllProducts?: () => void;
 }
 
 export const InventoryApp: React.FC<InventoryAppProps> = ({
@@ -55,7 +56,8 @@ export const InventoryApp: React.FC<InventoryAppProps> = ({
   onDeleteProduct,
   onUpdateRecipe,
   onClearAllData,
-  onLoadSampleTemplates
+  onLoadSampleTemplates,
+  onDeleteAllProducts
 }) => {
   const [activeSubTab, setActiveSubTab] = useState<'costing' | 'catalog' | 'ingredients' | 'matrix' | 'stock'>('costing');
   const [editingStockId, setEditingStockId] = useState<string | null>(null);
@@ -143,6 +145,22 @@ export const InventoryApp: React.FC<InventoryAppProps> = ({
             <Plus className="w-4 h-4" />
             <span>+ Nuevo Platillo</span>
           </button>
+
+          {onDeleteAllProducts && products.length > 0 && (
+            <button
+              onClick={() => {
+                if (confirm(`¿Eliminar los ${products.length} platillos del menú? También desaparecen de la página pública hasta que agregues los nuevos.`)) {
+                  onDeleteAllProducts();
+                  showToast('Menú vacío. Agrega tus platillos con "+ Nuevo Platillo".');
+                }
+              }}
+              className="py-2.5 px-4 bg-white hover:bg-rose-50 text-rose-600 border border-rose-200 rounded-2xl font-bold text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+              title="Eliminar todos los platillos (no borra pedidos ni inventario)"
+            >
+              <Trash2 className="w-3.5 h-3.5" />
+              <span>Eliminar todos los platillos</span>
+            </button>
+          )}
 
           {onClearAllData && (
             <button
