@@ -16,6 +16,7 @@ import { DominicaLogo } from './components/DominicaLogo';
 import { ShieldAlert, FileQuestion } from 'lucide-react';
 import { StaffLogin, fetchStaffSession, logoutStaff } from './components/StaffLogin';
 import { PublicMenu } from './components/PublicMenu';
+import { INITIAL_PRODUCTS } from './data/initialData';
 
 // Ruta privada del personal. Acepta /delpuntodeventa y #/delpuntodeventa
 // (por si el hosting no redirige rutas a index.html).
@@ -80,6 +81,10 @@ export default function App() {
         const serverHasMenu = Array.isArray(data?.products) && data.products.length > 0;
         if (!cancelled && products.length === 0 && serverHasMenu) {
           replaceProducts(data.products);
+        } else if (!cancelled && products.length === 0 && !serverHasMenu) {
+          // Primer uso: ni el dispositivo ni el servidor tienen menú. Se carga el
+          // menú de la casa (el mismo que ve el público) y se publica al guardarse.
+          replaceProducts(INITIAL_PRODUCTS);
         } else if (!cancelled && !serverHasMenu && products.length > 0) {
           // El servidor perdió el menú (por ejemplo, al reiniciarse): se vuelve a publicar.
           await fetch('/api/pos/menu', {

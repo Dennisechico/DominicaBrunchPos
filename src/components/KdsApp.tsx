@@ -306,13 +306,8 @@ export const KdsApp: React.FC<KdsAppProps> = ({
   orders: externalOrders,
   onUpdateOrderStatus
 }) => {
-  // Estado local para permitir prueba autónoma e interactividad total
-  const [ordersList, setOrdersList] = useState<Order[]>(() => {
-    if (externalOrders && externalOrders.length > 0) {
-      return externalOrders;
-    }
-    return MOCK_KDS_ORDERS;
-  });
+  // Solo se muestran las comandas reales de la caja (ya no las de ejemplo).
+  const [ordersList, setOrdersList] = useState<Order[]>(() => externalOrders ?? []);
 
   // Estación de Cocina Activa: 'all' | 'plancha_caliente' | 'fria_reposteria' | 'barra_cafe' | 'expedicion'
   const [selectedStation, setSelectedStation] = useState<
@@ -339,9 +334,7 @@ export const KdsApp: React.FC<KdsAppProps> = ({
 
   // Sincronizar si entran órdenes externas por props
   useEffect(() => {
-    if (externalOrders && externalOrders.length > 0) {
-      setOrdersList(externalOrders);
-    }
+    if (externalOrders) setOrdersList(externalOrders);
   }, [externalOrders]);
 
   // Temporizador de alta precisión para cronómetros de cocina
