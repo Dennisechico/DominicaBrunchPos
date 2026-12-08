@@ -10,7 +10,8 @@ import {
   RefreshCw,
   Bell,
   Fingerprint,
-  BarChart3
+  BarChart3,
+  LogOut
 } from 'lucide-react';
 import { DominicaLogo } from './DominicaLogo';
 
@@ -20,6 +21,7 @@ interface NavbarProps {
   activeOrdersCount: number;
   readyOrdersCount: number;
   onReset: () => void;
+  onLogout?: () => void;
 }
 
 export const Navbar: React.FC<NavbarProps> = ({
@@ -27,7 +29,8 @@ export const Navbar: React.FC<NavbarProps> = ({
   setActiveTab,
   activeOrdersCount,
   readyOrdersCount,
-  onReset
+  onReset,
+  onLogout
 }) => {
   return (
     <header className="sticky top-0 z-40 bg-[#FAF8F5]/95 backdrop-blur-md border-b border-stone-200 shadow-xs">
@@ -188,6 +191,17 @@ export const Navbar: React.FC<NavbarProps> = ({
             >
               <RefreshCw className="w-4 h-4" />
             </button>
+
+            {onLogout && (
+              <button
+                onClick={onLogout}
+                title="Cerrar sesión"
+                className="flex items-center gap-1.5 px-3 py-2 text-xs font-bold text-red-700 hover:bg-red-50 rounded-xl transition whitespace-nowrap"
+              >
+                <LogOut className="w-4 h-4" />
+                <span>Salir</span>
+              </button>
+            )}
           </nav>
 
         </div>

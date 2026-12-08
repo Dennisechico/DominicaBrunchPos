@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useDomenicaStore } from './services/store';
 import { Navbar } from './components/Navbar';
 import { ClientApp } from './components/ClientApp';
@@ -14,6 +14,15 @@ import { decodeOrderReceipt } from './utils/receiptEncoder';
 import { Order } from './types';
 import { DominicaLogo } from './components/DominicaLogo';
 import { ShieldAlert, FileQuestion } from 'lucide-react';
+import { StaffLogin, fetchStaffSession, logoutStaff } from './components/StaffLogin';
+import { PublicMenu } from './components/PublicMenu';
+
+// Ruta privada del personal. Acepta /delpuntodeventa y #/delpuntodeventa
+// (por si el hosting no redirige rutas a index.html).
+const STAFF_PATH = '/delpuntodeventa';
+const isStaffRoute = () =>
+  window.location.pathname.replace(/\/+$/, '').toLowerCase() === STAFF_PATH ||
+  window.location.hash.toLowerCase().startsWith('#' + STAFF_PATH);
 
 export default function App() {
   const {
@@ -37,12 +46,102 @@ export default function App() {
     updateRecipeForProduct,
     clearAllData,
     loadSampleTemplates,
-    resetSystem
+    resetSystem,
+    replaceProducts
   } = useDomenicaStore();
 
   const [receiptParamId, setReceiptParamId] = useState<string | null>(null);
   const [decodedOrderFromUrl, setDecodedOrderFromUrl] = useState<Order | null>(null);
   const [isReceiptMode, setIsReceiptMode] = useState<boolean>(false);
+  const [staffRoute, setStaffRoute] = useState<boolean>(isStaffRoute);
+  // null = todavía preguntando al servidor si hay sesión
+  const [staffAuthed, setStaffAuthed] = useState<boolean | null>(null);
+  const menuSyncReady = useRef(false);
+
+  useEffect(() => {
+    if (staffRoute) fetchStaffSession().then(setStaffAuthed);
+  }, [staffRoute]);
+
+  // Al entrar: si este dispositivo no tiene platillos, traer el menú guardado en el servidor.
+  useEffect(() => {
+    if (!staffRoute || !staffAuthed) {
+      menuSyncReady.current = false;
+      return;
+    }
+    let cancelled = false;
+    (async () => {
+      try {
+        const res = await fetch('/api/pos/menu', { credentials: 'same-origin' });
+        if (res.status === 401) {
+          if (!cancelled) setStaffAuthed(false);
+          return;
+        }
+        const data = await res.json();
+        const serverHasMenu = Array.isArray(data?.products) && data.products.length > 0;
+        if (!cancelled && products.length === 0 && serverHasMenu) {
+          replaceProducts(data.products);
+        } else if (!cancelled && !serverHasMenu && products.length > 0) {
+          // El servidor perdió el menú (por ejemplo, al reiniciarse): se vuelve a publicar.
+          await fetch('/api/pos/menu', {
+            method: 'PUT',
+            credentials: 'same-origin',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ products })
+          });
+        }
+      } catch {
+        /* sin conexión: se sigue con el menú local */
+      } finally {
+        if (!cancelled) menuSyncReady.current = true;
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [staffRoute, staffAuthed]);
+
+  // Cada cambio de platillos en el punto de venta se publica al menú público.
+  useEffect(() => {
+    if (!staffRoute || !staffAuthed || !menuSyncReady.current) return;
+    if (products.length === 0) return; // no borrar el menú público por un dispositivo vacío
+    const t = setTimeout(() => {
+      fetch('/api/pos/menu', {
+        method: 'PUT',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ products })
+      })
+        .then((res) => {
+          if (res.status === 401) setStaffAuthed(false);
+        })
+        .catch(() => {
+          /* se reintenta con el siguiente cambio */
+        });
+    }, 800);
+    return () => clearTimeout(t);
+  }, [products, staffRoute, staffAuthed]);
+
+  useEffect(() => {
+    const onNav = () => setStaffRoute(isStaffRoute());
+    window.addEventListener('popstate', onNav);
+    window.addEventListener('hashchange', onNav);
+    return () => {
+      window.removeEventListener('popstate', onNav);
+      window.removeEventListener('hashchange', onNav);
+    };
+  }, []);
+
+  // Al entrar al punto de venta, abrir directo en la caja.
+  useEffect(() => {
+    if (staffRoute && staffAuthed && activeTab === 'client') setActiveTab('pos');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [staffRoute, staffAuthed]);
+
+  const handleLogout = async () => {
+    await logoutStaff();
+    setStaffAuthed(false);
+  };
 
   // Check URL query param or hash for digital receipt: ?receipt=xyz&d=...
   useEffect(() => {
@@ -184,6 +283,24 @@ export default function App() {
 
   const readyOrdersCount = orders.filter((o) => o.status === 'ready').length;
 
+  // VISTA PÚBLICA: cualquier persona solo ve el menú (sin pedidos ni datos de ventas).
+  if (!staffRoute) {
+    return <PublicMenu />;
+  }
+
+  // PUNTO DE VENTA: pide usuario y contraseña.
+  if (staffAuthed === null) {
+    return (
+      <div className="min-h-screen bg-[#FAF8F5] flex items-center justify-center text-sm text-stone-500">
+        Cargando…
+      </div>
+    );
+  }
+
+  if (!staffAuthed) {
+    return <StaffLogin onSuccess={() => setStaffAuthed(true)} />;
+  }
+
   return (
     <div className="min-h-screen bg-[#FAF8F5] text-[#403F3F] font-sans selection:bg-[#1400B9] selection:text-white">
       {/* Top Navbar Switcher for Internal Brunch Staff / System */}
@@ -193,6 +310,7 @@ export default function App() {
         activeOrdersCount={activeOrdersCount}
         readyOrdersCount={readyOrdersCount}
         onReset={resetSystem}
+        onLogout={handleLogout}
       />
 
       {/* Main View Container */}

@@ -648,6 +648,7 @@ export function useDomenicaStore() {
     updateRecipeForProduct,
     clearAllData,
     loadSampleTemplates,
-    resetSystem
+    resetSystem,
+    replaceProducts: setProducts
   };
 }
