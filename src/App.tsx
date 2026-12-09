@@ -109,7 +109,6 @@ export default function App() {
   // Cada cambio de platillos en el punto de venta se publica al menú público.
   useEffect(() => {
     if (!staffRoute || !staffAuthed || !menuSyncReady.current) return;
-    if (products.length === 0) return; // no borrar el menú público por un dispositivo vacío
     const t = setTimeout(() => {
       fetch('/api/pos/menu', {
         method: 'PUT',

@@ -20,7 +20,7 @@ import { calculateDishCostSummary } from '../utils/costingCalculator';
 
 const STORAGE_KEYS = {
   ORDERS: 'domenica_real_orders_v3',
-  PRODUCTS: 'domenica_real_products_v3',
+  PRODUCTS: 'domenica_real_products_v4',
   INVENTORY: 'domenica_real_inventory_v3',
   ACTIVE_CLIENT_ORDER_ID: 'domenica_active_order_id_v3',
   TICKET_COUNTER: 'domenica_ticket_counter_v3',

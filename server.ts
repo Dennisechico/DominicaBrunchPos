@@ -19,7 +19,7 @@ const PORT = Number(process.env.PORT) || 3000;
 const IS_PROD = process.env.NODE_ENV === 'production';
 const ROOT = process.cwd();
 const DATA_DIR = process.env.DATA_DIR || path.join(ROOT, 'data');
-const MENU_FILE = path.join(DATA_DIR, 'menu.json');
+const MENU_FILE = path.join(DATA_DIR, 'menu-v2.json');
 
 const COOKIE_NAME = 'dominica_pos';
 const SESSION_SECONDS = 12 * 60 * 60;
