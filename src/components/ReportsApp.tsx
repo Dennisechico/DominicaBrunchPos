@@ -56,20 +56,24 @@ interface ReportsAppProps {
   orders: Order[];
   products: Product[];
   categories: Category[];
+  reportsStartAt?: string | null;
+  onResetReports?: () => void;
 }
 
 export const ReportsApp: React.FC<ReportsAppProps> = ({
   orders,
   products,
-  categories
+  categories,
+  reportsStartAt,
+  onResetReports
 }) => {
   // Time period filter state
   const [selectedPeriod, setSelectedPeriod] = useState<TimePeriod>('today');
   const [activeReportSection, setActiveReportSection] = useState<'sales' | 'products' | 'hours' | 'simulator'>('sales');
   
   // Custom date range state
-  const [customStart, setCustomStart] = useState<string>('2026-08-01');
-  const [customEnd, setCustomEnd] = useState<string>('2026-08-20');
+  const [customStart, setCustomStart] = useState<string>(() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-01`; });
+  const [customEnd, setCustomEnd] = useState<string>(() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; });
   
   // Product profitability filters
   const [selectedCategoryFilter, setSelectedCategoryFilter] = useState<string>('all');
@@ -89,9 +93,10 @@ export const ReportsApp: React.FC<ReportsAppProps> = ({
       orders,
       products,
       categories,
-      selectedPeriod === 'custom' ? { start: customStart, end: customEnd } : undefined
+      selectedPeriod === 'custom' ? { start: customStart, end: customEnd } : undefined,
+      reportsStartAt
     );
-  }, [selectedPeriod, orders, products, categories, customStart, customEnd]);
+  }, [selectedPeriod, orders, products, categories, customStart, customEnd, reportsStartAt]);
 
   // Filtered product profitability list
   const filteredProducts = useMemo(() => {
@@ -340,17 +345,48 @@ export const ReportsApp: React.FC<ReportsAppProps> = ({
               </button>
             </div>
 
+            {/* Reiniciar estadísticas: no borra pedidos, solo mueve la fecha de inicio */}
+            {onResetReports && (
+              <div className="flex items-center gap-2">
+                {reportsStartAt && (
+                  <span className="text-[11px] text-stone-500">
+                    Contando desde {new Date(reportsStartAt).toLocaleString('es-MX', { dateStyle: 'medium', timeStyle: 'short' })}
+                  </span>
+                )}
+                <button
+                  onClick={() => {
+                    if (
+                      window.confirm(
+                        '¿Reiniciar las estadísticas en cero?\n\nLos reportes solo contarán las ventas desde este momento. Los pedidos NO se borran: cocina, barra y caja siguen igual.'
+                      )
+                    ) {
+                      onResetReports();
+                    }
+                  }}
+                  className="px-3 py-1.5 rounded-lg text-[11px] font-bold border border-rose-300 text-rose-700 bg-rose-50 hover:bg-rose-100 transition"
+                >
+                  Reiniciar estadísticas
+                </button>
+              </div>
+            )}
+
             {/* Growth indicator badge */}
             <div className="flex items-center gap-2">
               <span className="text-[11px] text-stone-500 font-medium">{analytics.periodLabel}</span>
-              <span className={`inline-flex items-center gap-1 text-[11px] font-extrabold px-2.5 py-1 rounded-full ${
-                analytics.growthVsPreviousPeriod >= 0
-                  ? 'bg-emerald-100 text-emerald-800'
-                  : 'bg-rose-100 text-rose-800'
-              }`}>
-                {analytics.growthVsPreviousPeriod >= 0 ? <TrendingUp className="w-3 h-3" /> : <TrendingDown className="w-3 h-3" />}
-                <span>{analytics.growthVsPreviousPeriod >= 0 ? `+${analytics.growthVsPreviousPeriod}%` : `${analytics.growthVsPreviousPeriod}%`} vs anterior</span>
-              </span>
+              {analytics.hasPreviousData ? (
+                <span className={`inline-flex items-center gap-1 text-[11px] font-extrabold px-2.5 py-1 rounded-full ${
+                  analytics.growthVsPreviousPeriod >= 0
+                    ? 'bg-emerald-100 text-emerald-800'
+                    : 'bg-rose-100 text-rose-800'
+                }`}>
+                  {analytics.growthVsPreviousPeriod >= 0 ? <TrendingUp className="w-3 h-3" /> : <TrendingDown className="w-3 h-3" />}
+                  <span>{analytics.growthVsPreviousPeriod >= 0 ? `+${analytics.growthVsPreviousPeriod}%` : `${analytics.growthVsPreviousPeriod}%`} vs anterior</span>
+                </span>
+              ) : (
+                <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-1 rounded-full bg-stone-100 text-stone-500">
+                  Sin periodo anterior para comparar
+                </span>
+              )}
             </div>
 
           </div>
@@ -408,7 +444,9 @@ export const ReportsApp: React.FC<ReportsAppProps> = ({
               <span className="text-[10px] text-stone-400 block font-sans">MXN Brutos</span>
             </div>
             <div className="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md inline-block w-max">
-              +{analytics.growthVsPreviousPeriod}% Crecimiento
+              {analytics.hasPreviousData
+                ? `${analytics.growthVsPreviousPeriod >= 0 ? '+' : ''}${analytics.growthVsPreviousPeriod}% vs periodo anterior`
+                : 'Sin periodo anterior'}
             </div>
           </div>
 
@@ -652,10 +690,6 @@ export const ReportsApp: React.FC<ReportsAppProps> = ({
                   <div className="flex justify-between items-center">
                     <span className="text-stone-600 font-medium">Órdenes concentradas:</span>
                     <span className="font-mono font-bold text-amber-900">{analytics.peakHourOrders} comandas</span>
-                  </div>
-                  <div className="flex justify-between items-center">
-                    <span className="text-stone-600 font-medium">Tiempo de Mesa:</span>
-                    <span className="font-mono font-bold text-amber-900">{analytics.operations.totalTurnoverMinutes} minutos</span>
                   </div>
                 </div>
 
@@ -1097,30 +1131,33 @@ export const ReportsApp: React.FC<ReportsAppProps> = ({
             {/* Kitchen and Station Operating Metrics */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div className="bg-white p-4 rounded-2xl border border-stone-200 shadow-xs space-y-2">
-                <span className="text-xs font-bold text-stone-500 uppercase">Tiempo Promedio Cocina Caliente</span>
+                <span className="text-xs font-bold text-stone-500 uppercase">Tiempo Promedio Cocina</span>
                 <div className="flex items-center justify-between">
-                  <span className="text-2xl font-black text-stone-900 font-serif">{analytics.operations.kitchenPrepTime} min</span>
-                  <span className="text-xs font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md">Óptimo (&lt;15m)</span>
+                  <span className="text-2xl font-black text-stone-900 font-serif">
+                    {analytics.operations.kitchenPrepTime > 0 ? `${analytics.operations.kitchenPrepTime} min` : '—'}
+                  </span>
                 </div>
-                <p className="text-[11px] text-stone-500">Chilaquiles Josefa Ortiz, Sandwiches, Baguettes</p>
+                <p className="text-[11px] text-stone-500">Pedidos que solo llevan platillos de cocina (de que se piden a que quedan listos)</p>
               </div>
 
               <div className="bg-white p-4 rounded-2xl border border-stone-200 shadow-xs space-y-2">
-                <span className="text-xs font-bold text-stone-500 uppercase">Tiempo Promedio Barra de Café</span>
+                <span className="text-xs font-bold text-stone-500 uppercase">Tiempo Promedio Barra</span>
                 <div className="flex items-center justify-between">
-                  <span className="text-2xl font-black text-stone-900 font-serif">{analytics.operations.barPrepTime} min</span>
-                  <span className="text-xs font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md">Rápido (&lt;6m)</span>
+                  <span className="text-2xl font-black text-stone-900 font-serif">
+                    {analytics.operations.barPrepTime > 0 ? `${analytics.operations.barPrepTime} min` : '—'}
+                  </span>
                 </div>
-                <p className="text-[11px] text-stone-500">Espresso Chiapas, Cappuccino, Dirty Chai</p>
+                <p className="text-[11px] text-stone-500">Pedidos que solo llevan bebidas de barra</p>
               </div>
 
               <div className="bg-white p-4 rounded-2xl border border-stone-200 shadow-xs space-y-2">
-                <span className="text-xs font-bold text-stone-500 uppercase">Rotación de Mesa en Salón</span>
+                <span className="text-xs font-bold text-stone-500 uppercase">Tiempo Promedio General</span>
                 <div className="flex items-center justify-between">
-                  <span className="text-2xl font-black text-stone-900 font-serif">{analytics.operations.totalTurnoverMinutes} min</span>
-                  <span className="text-xs font-bold text-blue-700 bg-blue-50 px-2 py-0.5 rounded-md">{analytics.operations.tableOccupationRate}% Ocupación</span>
+                  <span className="text-2xl font-black text-stone-900 font-serif">
+                    {analytics.operations.avgPrepTimeMinutes > 0 ? `${analytics.operations.avgPrepTimeMinutes} min` : '—'}
+                  </span>
                 </div>
-                <p className="text-[11px] text-stone-500">Tiempo de permanencia y auto-servicio en patio</p>
+                <p className="text-[11px] text-stone-500">Todos los pedidos, de que se piden a que quedan listos</p>
               </div>
             </div>
 

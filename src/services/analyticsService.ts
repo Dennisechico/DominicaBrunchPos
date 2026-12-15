@@ -73,8 +73,6 @@ export interface OperationsMetrics {
   barPrepTime: number;
   dineInPercentage: number;
   takeoutPercentage: number;
-  totalTurnoverMinutes: number;
-  tableOccupationRate: number;
 }
 
 export interface AnalyticsSummary {
@@ -99,6 +97,7 @@ export interface AnalyticsSummary {
   topSellingProduct: string;
   mostProfitableProduct: string;
   growthVsPreviousPeriod: number; // percentage e.g. +14.5%
+  hasPreviousData: boolean; // false si el periodo anterior no tuvo ventas (no hay con qué comparar)
   hourlyData: HourlySalesData[];
   dailyTrend: DailyTrendData[];
   productProfitability: ProductProfitabilityItem[];
@@ -135,377 +134,333 @@ const PAYMENT_LABELS: Record<PaymentMethod, string> = {
   'cash': 'Efectivo en Caja',
 };
 
+// ---------------------------------------------------------------------------
+// Estadísticas REALES: se calculan únicamente con los pedidos registrados en la
+// caja (pagados y no cancelados). Sin pedidos, todo queda en cero.
+// ---------------------------------------------------------------------------
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+const startOfDay = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
+const addDays = (d: Date, n: number) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+const dayKey = (d: Date) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const parseDay = (v: string, fallback: Date) => {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v);
+  return m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : fallback;
+};
+
+// Rango [start, end) del periodo elegido, en hora local.
+function periodRange(
+  period: TimePeriod,
+  custom?: { start: string; end: string }
+): { start: Date; end: Date; label: string } {
+  const now = new Date();
+  const today = startOfDay(now);
+  const tomorrow = addDays(today, 1);
+  const y = now.getFullYear();
+  switch (period) {
+    case 'today':
+      return { start: today, end: tomorrow, label: 'Hoy — Jornada Actual' };
+    case 'yesterday':
+      return { start: addDays(today, -1), end: today, label: 'Ayer' };
+    case 'last_7_days':
+      return { start: addDays(today, -6), end: tomorrow, label: 'Últimos 7 Días' };
+    case 'this_month':
+      return { start: new Date(y, now.getMonth(), 1), end: tomorrow, label: 'Este Mes en Curso' };
+    case 'last_month':
+      return {
+        start: new Date(y, now.getMonth() - 1, 1),
+        end: new Date(y, now.getMonth(), 1),
+        label: 'Mes Anterior'
+      };
+    case 'season_spring':
+      return { start: new Date(y, 2, 1), end: new Date(y, 5, 1), label: `Primavera ${y} (mar–may)` };
+    case 'season_summer':
+      return { start: new Date(y, 5, 1), end: new Date(y, 8, 1), label: `Verano ${y} (jun–ago)` };
+    case 'season_fall':
+      return { start: new Date(y, 8, 1), end: new Date(y, 11, 1), label: `Otoño ${y} (sep–nov)` };
+    case 'season_festive':
+      return { start: new Date(y, 9, 1), end: new Date(y + 1, 0, 1), label: `Temporada alta ${y} (oct–dic)` };
+    case 'custom':
+    default: {
+      const s = parseDay(custom?.start ?? '', addDays(today, -13));
+      const e = parseDay(custom?.end ?? '', today);
+      const end = addDays(e < s ? s : e, 1);
+      return {
+        start: s,
+        end,
+        label: custom ? `${custom.start} al ${custom.end}` : 'Rango Personalizado'
+      };
+    }
+  }
+}
+
+const isRealSale = (o: Order) => o.status !== 'cancelled' && o.paymentStatus !== 'pending';
+const orderTime = (o: Order) => new Date(o.createdAt).getTime();
+const isBarItem = (i: { area_destino?: string; station?: string }) =>
+  i.area_destino === 'barra' || i.area_destino === 'cafeteria' || i.station === 'bar';
+const fmtHour = (h: number) => `${h % 12 === 0 ? 12 : h % 12}:00 ${h < 12 ? 'AM' : 'PM'}`;
+const avg = (nums: number[]) => (nums.length ? nums.reduce((a, b) => a + b, 0) / nums.length : 0);
+const round1 = (n: number) => Math.round(n * 10) / 10;
+
 export function generateAnalytics(
   period: TimePeriod,
   liveOrders: Order[],
   products: Product[],
   categories: Category[],
-  customDateRange?: { start: string; end: string }
+  customDateRange?: { start: string; end: string },
+  reportsStartAt?: string | null
 ): AnalyticsSummary {
   const categoryMap = new Map(categories.map(c => [c.id, c.name]));
   const productMap = new Map(products.map(p => [p.id, p]));
 
-  // Determine scaling multiplier and base metrics based on time period
-  let multiplier = 1;
-  let periodLabel = 'Hoy (En Vivo)';
-  let daysCount = 1;
-  let growth = 12.4;
+  const range = periodRange(period, customDateRange);
+  const startMs = range.start.getTime();
+  const endMs = range.end.getTime();
+  const spanMs = Math.max(DAY_MS, endMs - startMs);
+  const daysCount = Math.max(1, Math.round(spanMs / DAY_MS));
 
-  switch (period) {
-    case 'today':
-      multiplier = 1;
-      periodLabel = 'Hoy — Jornada Actual';
-      daysCount = 1;
-      growth = 8.5;
-      break;
-    case 'yesterday':
-      multiplier = 1.15;
-      periodLabel = 'Ayer';
-      daysCount = 1;
-      growth = -3.2;
-      break;
-    case 'last_7_days':
-      multiplier = 6.8;
-      periodLabel = 'Últimos 7 Días';
-      daysCount = 7;
-      growth = 14.8;
-      break;
-    case 'this_month':
-      multiplier = 27.5;
-      periodLabel = 'Este Mes en Curso';
-      daysCount = 30;
-      growth = 18.2;
-      break;
-    case 'last_month':
-      multiplier = 25.8;
-      periodLabel = 'Mes Anterior';
-      daysCount = 30;
-      growth = 9.4;
-      break;
-    case 'season_spring':
-      multiplier = 82;
-      periodLabel = 'Temporada Primavera Brunch & Terrazas';
-      daysCount = 90;
-      growth = 24.6;
-      break;
-    case 'season_summer':
-      multiplier = 88;
-      periodLabel = 'Temporada Verano & Especialidades';
-      daysCount = 90;
-      growth = 21.0;
-      break;
-    case 'season_fall':
-      multiplier = 79;
-      periodLabel = 'Temporada Otoño & Panadería Caliente';
-      daysCount = 90;
-      growth = 16.5;
-      break;
-    case 'season_festive':
-      multiplier = 98;
-      periodLabel = 'Temporada Alta Brunch & Fiestas (Q4/Ferial)';
-      daysCount = 90;
-      growth = 31.8;
-      break;
-    case 'custom':
-      multiplier = 14;
-      periodLabel = customDateRange ? `${customDateRange.start} al ${customDateRange.end}` : 'Rango Personalizado';
-      daysCount = 14;
-      growth = 11.2;
-      break;
-  }
+  // Si se reinició la estadística, solo cuenta lo que pasó desde ese momento.
+  const resetMs = reportsStartAt ? Date.parse(reportsStartAt) : NaN;
+  const sales = liveOrders
+    .filter(isRealSale)
+    .filter(o => !Number.isFinite(resetMs) || orderTime(o) >= resetMs);
+  const inRange = sales.filter(o => orderTime(o) >= startMs && orderTime(o) < endMs);
+  const prevRange = sales.filter(o => orderTime(o) >= startMs - spanMs && orderTime(o) < startMs);
 
-  // Base units sold per product calculation
-  // We incorporate live orders if available, plus baseline proportional historical demand
-  const productStats: Record<string, { units: number; revenue: number; cost: number }> = {};
+  // ---- Productos (solo lo realmente vendido) ----
+  type Stat = { name: string; categoryId: string; price: number; cost: number; units: number; revenue: number; totalCost: number };
+  const stats = new Map<string, Stat>();
   products.forEach(p => {
-    productStats[p.id] = { units: 0, revenue: 0, cost: 0 };
-  });
-
-  // Calculate from live orders
-  let liveGross = 0;
-  let liveTips = 0;
-  let liveOrdersCount = liveOrders.length;
-  let liveItemsCount = 0;
-
-  liveOrders.forEach(o => {
-    liveGross += o.subtotal;
-    liveTips += o.tipAmount || (o.total - o.subtotal) || (o.subtotal * 0.12);
-    o.items.forEach(i => {
-      liveItemsCount += i.quantity;
-      if (productStats[i.productId]) {
-        productStats[i.productId].units += i.quantity;
-        productStats[i.productId].revenue += i.unitPrice * i.quantity;
-        const prod = productMap.get(i.productId);
-        const unitCost = prod?.cost || (i.unitPrice * 0.28);
-        productStats[i.productId].cost += unitCost * i.quantity;
-      }
+    stats.set(p.id, {
+      name: p.name,
+      categoryId: p.categoryId,
+      price: p.price,
+      cost: p.cost || 0,
+      units: 0,
+      revenue: 0,
+      totalCost: 0
     });
   });
 
-  // Benchmark multiplier if live orders are few or looking at multi-day periods
-  // We apply rich, realistic menu demand distribution
-  const PRODUCT_BENCHMARK_WEIGHTS: Record<string, number> = {
-    'p-josefa-ortiz': 28, // High star chilaquiles
-    'p-rosario-castellanos': 22, // Toast aguacate
-    'p-frida-kahlo': 19, // Sandwich serrano
-    'p-leona-vicario': 24, // Chilaquiles rojos
-    'p-sor-juana': 16, // Toast brioche dulce
-    'p-cappuccino': 36, // Top beverage
-    'p-dirty-chai': 20, // Specialty chai
-    'p-carlota-belgica': 14,
-    'p-elena-garro': 15,
-    'p-hot-cakes': 18,
-    'p-americano': 32,
-    'p-cold-brew': 17,
-    'p-latte-vainilla': 21,
-    'p-matcha-latte': 16,
-    'p-jugo-verde': 25,
-    'p-pozole-dominguero': 26, // Special weekend
-    'p-menudo-estilo-ags': 20,
-    'p-chile-relleno': 15,
-  };
-
-  const scaleFactor = Math.max(1, multiplier);
-
-  products.forEach(p => {
-    const baseDailyUnits = PRODUCT_BENCHMARK_WEIGHTS[p.id] || 12;
-    const additionalUnits = Math.round(baseDailyUnits * scaleFactor * (0.85 + Math.random() * 0.3));
-    productStats[p.id].units += additionalUnits;
-    productStats[p.id].revenue += additionalUnits * p.price;
-    productStats[p.id].cost += additionalUnits * p.cost;
-  });
-
-  // Aggregate Product Profitability
-  let totalRevenue = 0;
-  let totalCost = 0;
+  let grossSales = 0;
+  let totalTips = 0;
   let totalItemsSold = 0;
 
-  const productProfitabilityList: ProductProfitabilityItem[] = products.map(p => {
-    const stat = productStats[p.id];
-    const marginAmount = p.price - p.cost;
-    const marginPercent = p.price > 0 ? (marginAmount / p.price) * 100 : 0;
-    const totalProfit = stat.revenue - stat.cost;
+  inRange.forEach(o => {
+    grossSales += o.subtotal || 0;
+    totalTips += o.tipAmount || 0;
+    o.items.forEach(i => {
+      totalItemsSold += i.quantity;
+      let st = stats.get(i.productId);
+      if (!st) {
+        // Platillo que ya no está en el menú: se cuenta con lo que se cobró.
+        st = { name: i.productName, categoryId: '', price: i.unitPrice, cost: 0, units: 0, revenue: 0, totalCost: 0 };
+        stats.set(i.productId, st);
+      }
+      const unitCost = productMap.get(i.productId)?.cost || 0;
+      st.units += i.quantity;
+      st.revenue += i.unitPrice * i.quantity;
+      st.totalCost += unitCost * i.quantity;
+    });
+  });
 
-    totalRevenue += stat.revenue;
-    totalCost += stat.cost;
-    totalItemsSold += stat.units;
+  const totalRevenue = [...stats.values()].reduce((a, st) => a + st.revenue, 0);
+  const totalCost = [...stats.values()].reduce((a, st) => a + st.totalCost, 0);
 
-    // Menu Engineering matrix classification:
-    // High margin: marginPercent >= 68%
-    // High popularity: units >= average
+  const sold = [...stats.values()].filter(st => st.units > 0).length;
+  const avgUnits = totalItemsSold / Math.max(1, sold);
+  const avgMargin = totalRevenue > 0 ? ((totalRevenue - totalCost) / totalRevenue) * 100 : 0;
+
+  const productProfitabilityList: ProductProfitabilityItem[] = [...stats.entries()].map(([id, st]) => {
+    const marginAmount = st.price - st.cost;
+    const marginPercent = st.price > 0 ? (marginAmount / st.price) * 100 : 0;
+    const popular = st.units > 0 && st.units >= avgUnits;
+    const profitable = marginPercent >= avgMargin;
     return {
-      productId: p.id,
-      productName: p.name,
-      categoryId: p.categoryId,
-      categoryName: categoryMap.get(p.categoryId) || 'General',
-      unitsSold: stat.units,
-      salePrice: p.price,
-      unitCost: p.cost,
+      productId: id,
+      productName: st.name,
+      categoryId: st.categoryId,
+      categoryName: categoryMap.get(st.categoryId) || 'General',
+      unitsSold: st.units,
+      salePrice: st.price,
+      unitCost: st.cost,
       marginAmount,
       marginPercent,
-      totalRevenue: stat.revenue,
-      totalCost: stat.cost,
-      totalProfit,
-      shareOfSales: 0, // calculated below
-      engineeringClass: 'Estrella'
+      totalRevenue: st.revenue,
+      totalCost: st.totalCost,
+      totalProfit: st.revenue - st.totalCost,
+      shareOfSales: totalRevenue > 0 ? (st.revenue / totalRevenue) * 100 : 0,
+      engineeringClass: popular
+        ? profitable ? 'Estrella' : 'Caballo de Batalla'
+        : profitable ? 'Rompecabezas' : 'Perro'
     };
   });
-
-  // Calculate share of sales and BCG matrix classification
-  const avgUnits = totalItemsSold / Math.max(1, products.length);
-  const avgMargin = (totalRevenue - totalCost) / Math.max(1, totalRevenue) * 100;
-
-  productProfitabilityList.forEach(item => {
-    item.shareOfSales = totalRevenue > 0 ? (item.totalRevenue / totalRevenue) * 100 : 0;
-    const isHighPopularity = item.unitsSold >= avgUnits;
-    const isHighProfitability = item.marginPercent >= avgMargin;
-
-    if (isHighPopularity && isHighProfitability) {
-      item.engineeringClass = 'Estrella';
-    } else if (isHighPopularity && !isHighProfitability) {
-      item.engineeringClass = 'Caballo de Batalla';
-    } else if (!isHighPopularity && isHighProfitability) {
-      item.engineeringClass = 'Rompecabezas';
-    } else {
-      item.engineeringClass = 'Perro';
-    }
-  });
-
-  // Sort by revenue descending by default
   productProfitabilityList.sort((a, b) => b.totalRevenue - a.totalRevenue);
 
-  // Overall financial metrics
-  const grossSales = Math.round(totalRevenue);
   const foodCostTotal = Math.round(totalCost);
-  const grossProfit = grossSales - foodCostTotal;
-  const profitMarginPercent = grossSales > 0 ? (grossProfit / grossSales) * 100 : 0;
-  
-  // Total orders calculation (approx 2.4 items per order average in brunch)
-  const avgItemsPerOrder = 2.45;
-  const totalOrders = Math.max(liveOrdersCount, Math.round(totalItemsSold / avgItemsPerOrder));
+  const roundedSales = Math.round(grossSales);
+  const grossProfit = roundedSales - foodCostTotal;
+  const profitMarginPercent = roundedSales > 0 ? (grossProfit / roundedSales) * 100 : 0;
+
+  const totalOrders = inRange.length;
   const avgTicket = totalOrders > 0 ? Math.round((grossSales / totalOrders) * 100) / 100 : 0;
-  
-  // Tips: approx 13.8% average on brunch services
-  const avgTipPercent = 14.2;
-  const totalTips = Math.round(grossSales * (avgTipPercent / 100));
-  const netSales = grossSales; // in Mexico standard ticket includes taxes/net
+  const avgItemsPerOrder = totalOrders > 0 ? totalItemsSold / totalOrders : 0;
+  const avgTipPercent = grossSales > 0 ? round1((totalTips / grossSales) * 100) : 0;
 
-  // Top products
-  const topSellingProduct = productProfitabilityList[0]?.productName || 'Chilaquiles Josefa Ortiz';
-  const mostProfitableProduct = [...productProfitabilityList].sort((a, b) => b.totalProfit - a.totalProfit)[0]?.productName || 'Chilaquiles Josefa Ortiz';
+  const withSales = productProfitabilityList.filter(p => p.unitsSold > 0);
+  const topSellingProduct = withSales[0]?.productName || 'Sin ventas aún';
+  const mostProfitableProduct =
+    [...withSales].sort((a, b) => b.totalProfit - a.totalProfit)[0]?.productName || 'Sin ventas aún';
 
-  // -------------------------------------------------------------
-  // HOURLY SALES & PEAK HOURS DISTRIBUTION (07:00 to 17:00 Brunch)
-  // -------------------------------------------------------------
-  const HOURS_CONFIG = [
-    { hour: '07:00', display: '7:00 AM', share: 0.04, peak: false },
-    { hour: '08:00', display: '8:00 AM', share: 0.08, peak: false },
-    { hour: '09:00', display: '9:00 AM', share: 0.14, peak: false },
-    { hour: '10:00', display: '10:00 AM', share: 0.22, peak: true },  // Peak Brunch 1
-    { hour: '11:00', display: '11:00 AM', share: 0.24, peak: true },  // Peak Brunch 2
-    { hour: '12:00', display: '12:00 PM', share: 0.15, peak: true },  // Peak Brunch 3
-    { hour: '13:00', display: '1:00 PM', share: 0.07, peak: false },
-    { hour: '14:00', display: '2:00 PM', share: 0.04, peak: false },
-    { hour: '15:00', display: '3:00 PM', share: 0.03, peak: false },
-    { hour: '16:00', display: '4:00 PM', share: 0.02, peak: false },
-    { hour: '17:00', display: '5:00 PM', share: 0.01, peak: false },
-  ];
+  // ---- Crecimiento contra el periodo anterior de la misma duración ----
+  const prevSales = prevRange.reduce((a, o) => a + (o.subtotal || 0), 0);
+  const hasPreviousData = prevSales > 0;
+  const growth = hasPreviousData ? round1(((grossSales - prevSales) / prevSales) * 100) : 0;
 
-  const hourlyData: HourlySalesData[] = HOURS_CONFIG.map(hc => {
-    const hourSales = Math.round(grossSales * hc.share);
-    const hourOrders = Math.round(totalOrders * hc.share);
-    const hourItems = Math.round(totalItemsSold * hc.share);
-    const hourTicket = hourOrders > 0 ? Math.round(hourSales / hourOrders) : 0;
-    return {
-      hour: hc.hour,
-      displayHour: hc.display,
+  // ---- Ventas por hora (hora local de cada pedido) ----
+  const hourOf = (o: Order) => new Date(o.createdAt).getHours();
+  const hoursPresent = inRange.map(hourOf);
+  const firstHour = Math.min(7, ...hoursPresent);
+  const lastHour = Math.max(17, ...hoursPresent);
+  const hourlyData: HourlySalesData[] = [];
+  for (let h = firstHour; h <= lastHour; h++) {
+    const os = inRange.filter(o => hourOf(o) === h);
+    const hourSales = Math.round(os.reduce((a, o) => a + (o.subtotal || 0), 0));
+    hourlyData.push({
+      hour: `${String(h).padStart(2, '0')}:00`,
+      displayHour: fmtHour(h),
       sales: hourSales,
-      ordersCount: hourOrders,
-      avgTicket: hourTicket,
-      itemsCount: hourItems,
-      isPeakHour: hc.peak
-    };
+      ordersCount: os.length,
+      avgTicket: os.length > 0 ? Math.round(hourSales / os.length) : 0,
+      itemsCount: os.reduce((a, o) => a + o.items.reduce((n, i) => n + i.quantity, 0), 0),
+      isPeakHour: false
+    });
+  }
+  const maxHourSales = Math.max(0, ...hourlyData.map(h => h.sales));
+  hourlyData.forEach(h => {
+    h.isPeakHour = maxHourSales > 0 && h.sales >= maxHourSales * 0.8;
   });
+  const peakHourObj = hourlyData.reduce((m, c) => (c.sales > m.sales ? c : m), hourlyData[0]);
+  const peakHourNum = parseInt(peakHourObj.hour, 10);
+  const peakHourLabel = maxHourSales > 0 ? `${fmtHour(peakHourNum)} - ${fmtHour(peakHourNum + 1)}` : 'Sin ventas aún';
 
-  const peakHourObj = hourlyData.reduce((max, curr) => curr.sales > max.sales ? curr : max, hourlyData[0]);
-  const peakHourLabel = `${peakHourObj.displayHour} - ${peakHourObj.hour === '11:00' ? '12:00 PM' : '1:00 PM'} (Brunch Prime)`;
-  const peakHourSales = peakHourObj.sales;
-  const peakHourOrders = peakHourObj.ordersCount;
-
-  // -------------------------------------------------------------
-  // DAILY TREND (Daily points for weeks, months, or seasons)
-  // -------------------------------------------------------------
+  // ---- Tendencia diaria (hasta 14 días, terminando en el último día del periodo) ----
+  const lastDay = startOfDay(new Date(Math.min(endMs - 1, Date.now())));
+  const trendPoints = Math.min(daysCount, 14);
   const dailyTrend: DailyTrendData[] = [];
-  const trendPointsCount = Math.min(daysCount, 14);
-  const now = new Date();
-
-  for (let i = trendPointsCount - 1; i >= 0; i--) {
-    const d = new Date();
-    d.setDate(now.getDate() - i);
-    const isWeekend = d.getDay() === 0 || d.getDay() === 6; // Saturday or Sunday is massive brunch day in Mexico
-    const dayWeight = isWeekend ? 1.6 : 0.8;
-    const baseDaySales = Math.round((grossSales / daysCount) * dayWeight * (0.9 + Math.random() * 0.2));
-    const dayOrders = Math.round(baseDaySales / (avgTicket || 165));
-    const dayProfit = Math.round(baseDaySales * (profitMarginPercent / 100));
-    const dayTips = Math.round(baseDaySales * 0.14);
-
-    const dayName = d.toLocaleDateString('es-MX', { weekday: 'short' });
-    const dayNum = d.toLocaleDateString('es-MX', { day: 'numeric', month: 'short' });
-
+  for (let i = trendPoints - 1; i >= 0; i--) {
+    const d = addDays(lastDay, -i);
+    const key = dayKey(d);
+    const os = inRange.filter(o => dayKey(new Date(o.createdAt)) === key);
+    const daySales = Math.round(os.reduce((a, o) => a + (o.subtotal || 0), 0));
+    const dayCost = os.reduce(
+      (a, o) => a + o.items.reduce((n, it) => n + (productMap.get(it.productId)?.cost || 0) * it.quantity, 0),
+      0
+    );
     dailyTrend.push({
-      date: d.toISOString().split('T')[0],
-      dayLabel: `${dayName.toUpperCase()} ${dayNum}`,
-      sales: baseDaySales,
-      orders: dayOrders,
-      profit: dayProfit,
-      tips: dayTips,
-      avgTicket: dayOrders > 0 ? Math.round(baseDaySales / dayOrders) : 0
+      date: key,
+      dayLabel: `${d.toLocaleDateString('es-MX', { weekday: 'short' }).toUpperCase()} ${d.toLocaleDateString('es-MX', { day: 'numeric', month: 'short' })}`,
+      sales: daySales,
+      orders: os.length,
+      profit: Math.round(daySales - dayCost),
+      tips: Math.round(os.reduce((a, o) => a + (o.tipAmount || 0), 0)),
+      avgTicket: os.length > 0 ? Math.round(daySales / os.length) : 0
     });
   }
 
-  // -------------------------------------------------------------
-  // PAYMENT METHODS BREAKDOWN
-  // -------------------------------------------------------------
-  const paymentWeights: Record<PaymentMethod, number> = {
-    'pos_card': 0.42,      // 42% Card POS
-    'digital_card': 0.26,  // 26% Digital QR
-    'spei': 0.18,          // 18% SPEI / Transfer
-    'cash': 0.11,          // 11% Cash
-    'mercado_pago': 0.03,  // 3% MP
+  // ---- Formas de pago (cuentas divididas se reparten por persona) ----
+  const payAmounts: Record<PaymentMethod, { amount: number; count: number }> = {
+    pos_card: { amount: 0, count: 0 },
+    digital_card: { amount: 0, count: 0 },
+    spei: { amount: 0, count: 0 },
+    cash: { amount: 0, count: 0 },
+    mercado_pago: { amount: 0, count: 0 }
   };
-
-  const paymentBreakdown: PaymentBreakdown[] = (Object.keys(paymentWeights) as PaymentMethod[]).map(pm => {
-    const weight = paymentWeights[pm];
-    const amount = Math.round(grossSales * weight);
-    const count = Math.round(totalOrders * weight);
-    return {
-      method: pm,
-      label: PAYMENT_LABELS[pm] || pm,
-      amount,
-      count,
-      percentage: Math.round(weight * 100),
-      color: PAYMENT_COLORS[pm] || '#1400B9'
-    };
+  inRange.forEach(o => {
+    const persons = o.splitBill?.persons ?? [];
+    const personsSubtotal = persons.reduce((a, p) => a + (p.subtotal || 0), 0);
+    if (persons.length > 0 && Math.abs(personsSubtotal - (o.subtotal || 0)) < 1) {
+      persons.forEach(p => {
+        if (payAmounts[p.paymentMethod]) {
+          payAmounts[p.paymentMethod].amount += p.subtotal || 0;
+          payAmounts[p.paymentMethod].count += 1;
+        }
+      });
+    } else if (payAmounts[o.paymentMethod]) {
+      payAmounts[o.paymentMethod].amount += o.subtotal || 0;
+      payAmounts[o.paymentMethod].count += 1;
+    }
   });
+  const paymentBreakdown: PaymentBreakdown[] = (Object.keys(payAmounts) as PaymentMethod[]).map(pm => ({
+    method: pm,
+    label: PAYMENT_LABELS[pm] || pm,
+    amount: Math.round(payAmounts[pm].amount),
+    count: payAmounts[pm].count,
+    percentage: grossSales > 0 ? Math.round((payAmounts[pm].amount / grossSales) * 100) : 0,
+    color: PAYMENT_COLORS[pm] || '#1400B9'
+  }));
 
-  // -------------------------------------------------------------
-  // SALES BY CATEGORY
-  // -------------------------------------------------------------
+  // ---- Ventas por categoría ----
   const categorySalesMap: Record<string, { sales: number; units: number }> = {};
   productProfitabilityList.forEach(item => {
-    if (!categorySalesMap[item.categoryId]) {
-      categorySalesMap[item.categoryId] = { sales: 0, units: 0 };
-    }
-    categorySalesMap[item.categoryId].sales += item.totalRevenue;
-    categorySalesMap[item.categoryId].units += item.unitsSold;
+    if (item.unitsSold <= 0) return;
+    const c = (categorySalesMap[item.categoryId] ??= { sales: 0, units: 0 });
+    c.sales += item.totalRevenue;
+    c.units += item.unitsSold;
   });
-
-  const categorySales: CategorySalesData[] = Object.entries(categorySalesMap).map(([catId, data]) => {
-    return {
+  const categorySales: CategorySalesData[] = Object.entries(categorySalesMap)
+    .map(([catId, data]) => ({
       categoryId: catId,
       categoryName: categoryMap.get(catId) || 'Otras Categorías',
       sales: data.sales,
       units: data.units,
       percentage: grossSales > 0 ? Math.round((data.sales / grossSales) * 100) : 0,
       color: CATEGORY_COLORS[catId] || '#64748B'
-    };
-  }).sort((a, b) => b.sales - a.sales);
+    }))
+    .sort((a, b) => b.sales - a.sales);
 
-  // -------------------------------------------------------------
-  // OPERATIONS & KDS PERFORMANCE
-  // -------------------------------------------------------------
+  // ---- Operación: tiempos reales de pedido → listo, y comedor / para llevar ----
+  const prepMinutes = (o: Order) =>
+    o.readyAt ? (new Date(o.readyAt).getTime() - new Date(o.createdAt).getTime()) / 60000 : NaN;
+  const valid = (n: number) => Number.isFinite(n) && n >= 0;
+  const takeout = inRange.filter(
+    o => o.tipo_servicio === 'para_llevar' || (o.tableNumber || '').toLowerCase().includes('llevar')
+  ).length;
+  const kitchenOnly = inRange.filter(o => o.items.length > 0 && o.items.every(i => !isBarItem(i)));
+  const barOnly = inRange.filter(o => o.items.length > 0 && o.items.every(i => isBarItem(i)));
   const operations: OperationsMetrics = {
-    avgPrepTimeMinutes: 11.4,
-    kitchenPrepTime: 12.8,
-    barPrepTime: 4.2,
-    dineInPercentage: 84,
-    takeoutPercentage: 16,
-    totalTurnoverMinutes: 48,
-    tableOccupationRate: 78.5
+    avgPrepTimeMinutes: round1(avg(inRange.map(prepMinutes).filter(valid))),
+    kitchenPrepTime: round1(avg(kitchenOnly.map(prepMinutes).filter(valid))),
+    barPrepTime: round1(avg(barOnly.map(prepMinutes).filter(valid))),
+    dineInPercentage: totalOrders > 0 ? Math.round(((totalOrders - takeout) / totalOrders) * 100) : 0,
+    takeoutPercentage: totalOrders > 0 ? Math.round((takeout / totalOrders) * 100) : 0
   };
 
   return {
     period,
-    periodLabel,
-    startDate: dailyTrend[0]?.date || new Date().toISOString(),
-    endDate: dailyTrend[dailyTrend.length - 1]?.date || new Date().toISOString(),
-    grossSales,
-    netSales,
+    periodLabel: range.label,
+    startDate: range.start.toISOString(),
+    endDate: new Date(endMs - 1).toISOString(),
+    grossSales: roundedSales,
+    netSales: roundedSales,
     foodCostTotal,
     grossProfit,
-    profitMarginPercent: Math.round(profitMarginPercent * 10) / 10,
+    profitMarginPercent: round1(profitMarginPercent),
     totalOrders,
     avgTicket,
     totalItemsSold,
     avgItemsPerOrder,
-    totalTips,
+    totalTips: Math.round(totalTips),
     avgTipPercent,
     peakHourLabel,
-    peakHourSales,
-    peakHourOrders,
+    peakHourSales: peakHourObj.sales,
+    peakHourOrders: peakHourObj.ordersCount,
     topSellingProduct,
     mostProfitableProduct,
     growthVsPreviousPeriod: growth,
+    hasPreviousData,
     hourlyData,
     dailyTrend,
     productProfitability: productProfitabilityList,
