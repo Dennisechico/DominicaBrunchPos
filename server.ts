@@ -203,6 +203,82 @@ function isValidProduct(p: unknown): p is Product {
   );
 }
 
+// ---------- Comandas (pantalla remota) ----------
+// El punto de venta sube sus pedidos aquí y la pantalla de /comandas los lee.
+// Se guardan en Supabase (tabla orders_state) y en memoria.
+const ORDERS_ROW_ID = 'main';
+const COMANDAS_TOKEN = process.env.COMANDAS_TOKEN?.trim();
+let posOrders: unknown[] = [];
+let posOrdersUpdatedAt = 0;
+
+async function loadOrdersFromSupabase(): Promise<unknown[] | null> {
+  if (!SUPABASE_URL || !SUPABASE_KEY) return null;
+  try {
+    const res = await fetch(
+      `${SUPABASE_URL}/rest/v1/orders_state?id=eq.${ORDERS_ROW_ID}&select=orders`,
+      { headers: supabaseHeaders(), signal: AbortSignal.timeout(10000) }
+    );
+    if (!res.ok) return null;
+    const rows = await res.json();
+    return Array.isArray(rows?.[0]?.orders) ? rows[0].orders : null;
+  } catch (err) {
+    console.warn('No se pudieron leer las comandas de Supabase:', err);
+    return null;
+  }
+}
+
+async function saveOrdersToSupabase(orders: unknown[]) {
+  if (!SUPABASE_URL || !SUPABASE_KEY) return;
+  try {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/orders_state?on_conflict=id`, {
+      method: 'POST',
+      headers: { ...supabaseHeaders(), Prefer: 'resolution=merge-duplicates,return=minimal' },
+      body: JSON.stringify({ id: ORDERS_ROW_ID, orders, updated_at: new Date().toISOString() }),
+      signal: AbortSignal.timeout(10000)
+    });
+    if (!res.ok) console.warn('Supabase no guardó las comandas:', res.status, await res.text());
+  } catch (err) {
+    console.warn('No se pudieron guardar las comandas en Supabase:', err);
+  }
+}
+
+function isValidOrder(o: unknown): boolean {
+  const x = o as { id?: unknown; status?: unknown; items?: unknown };
+  return (
+    !!x &&
+    typeof x === 'object' &&
+    typeof x.id === 'string' &&
+    typeof x.status === 'string' &&
+    Array.isArray(x.items)
+  );
+}
+
+// Para la pantalla remota: solo lo que la cocina necesita (sin cobros ni cupones).
+function toKitchenOrder(o: any) {
+  return {
+    id: String(o.id),
+    orderNumber: o.orderNumber,
+    tableNumber: o.tableNumber,
+    tipo_servicio: o.tipo_servicio,
+    customerName: o.customerName,
+    status: o.status,
+    createdAt: o.createdAt,
+    updatedAt: o.updatedAt,
+    readyAt: o.readyAt,
+    items: (Array.isArray(o.items) ? o.items : []).map((i: any) => ({
+      id: i.id,
+      productName: i.productName,
+      quantity: i.quantity,
+      notes: i.notes,
+      station: i.station,
+      area_destino: i.area_destino,
+      selectedOptions: Array.isArray(i.selectedOptions)
+        ? i.selectedOptions.map((s: any) => ({ groupName: s.groupName, optionName: s.optionName }))
+        : []
+    }))
+  };
+}
+
 // ---------- App ----------
 
 const app = express();
@@ -303,6 +379,22 @@ app.get('/api/menu', (_req, res) => {
   });
 });
 
+// Pantalla remota de comandas: solo lectura, protegida por un enlace secreto
+// (variable COMANDAS_TOKEN). No muestra cobros ni datos del cliente más allá del nombre.
+app.get('/api/comandas', (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  if (!COMANDAS_TOKEN) {
+    res.status(503).json({ error: 'Falta configurar COMANDAS_TOKEN en el servidor.' });
+    return;
+  }
+  const k = typeof req.query.k === 'string' ? req.query.k : '';
+  if (!k || !safeEqual(k, COMANDAS_TOKEN)) {
+    res.status(401).json({ error: 'Enlace no válido.' });
+    return;
+  }
+  res.json({ updatedAt: posOrdersUpdatedAt, orders: posOrders.map(toKitchenOrder) });
+});
+
 // ----- Punto de venta (todas exigen sesión) -----
 app.use('/api/pos', requireSession);
 
@@ -321,6 +413,18 @@ app.put('/api/pos/menu', requireJson, async (req, res) => {
   res.json({ ok: true, count: products.length });
 });
 
+app.put('/api/pos/orders', requireJson, async (req, res) => {
+  const orders = req.body?.orders;
+  if (!Array.isArray(orders) || orders.length > 2000 || !orders.every(isValidOrder)) {
+    res.status(400).json({ error: 'Comandas inválidas.' });
+    return;
+  }
+  posOrders = orders;
+  posOrdersUpdatedAt = Date.now();
+  await saveOrdersToSupabase(orders);
+  res.json({ ok: true, count: orders.length });
+});
+
 app.use('/api', (_req, res) => {
   res.status(404).json({ error: 'Ruta no encontrada.' });
 });
@@ -328,6 +432,11 @@ app.use('/api', (_req, res) => {
 async function start() {
   const fromSupabase = await loadFromSupabase();
   if (fromSupabase) posProducts = fromSupabase;
+  const savedOrders = await loadOrdersFromSupabase();
+  if (savedOrders) {
+    posOrders = savedOrders;
+    posOrdersUpdatedAt = Date.now();
+  }
 
   if (IS_PROD) {
     const dist = path.join(ROOT, 'dist');
