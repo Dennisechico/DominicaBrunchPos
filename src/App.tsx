@@ -48,6 +48,7 @@ function MainApp() {
     createOrder,
     updateOrderStatus,
     applyRemoteOrders,
+    toggleOrderItem,
     updateStock,
     updateInventoryItem,
     addInventoryItem,
@@ -387,7 +388,11 @@ function MainApp() {
         )}
 
         {activeTab === 'kds' && (
-          <KdsApp orders={orders} onUpdateOrderStatus={updateOrderStatus} />
+          <KdsApp
+            orders={orders}
+            onUpdateOrderStatus={updateOrderStatus}
+            onToggleItem={toggleOrderItem}
+          />
         )}
 
         {activeTab === 'patio' && <PatioDisplay orders={orders} />}
