@@ -17,6 +17,7 @@ import { ShieldAlert, FileQuestion } from 'lucide-react';
 import { StaffLogin, fetchStaffSession, logoutStaff } from './components/StaffLogin';
 import { PublicMenu } from './components/PublicMenu';
 import { INITIAL_PRODUCTS } from './data/initialData';
+import { ComandasMonitor } from './components/ComandasMonitor';
 
 // Ruta privada del personal. Acepta /delpuntodeventa y #/delpuntodeventa
 // (por si el hosting no redirige rutas a index.html).
@@ -25,7 +26,16 @@ const isStaffRoute = () =>
   window.location.pathname.replace(/\/+$/, '').toLowerCase() === STAFF_PATH ||
   window.location.hash.toLowerCase().startsWith('#' + STAFF_PATH);
 
+const isComandasRoute = () =>
+  window.location.pathname.replace(/\/+$/, '').toLowerCase() === '/comandas';
+
 export default function App() {
+  // Pantalla remota de comandas: no carga nada del punto de venta.
+  if (isComandasRoute()) return <ComandasMonitor />;
+  return <MainApp />;
+}
+
+function MainApp() {
   const {
     activeTab,
     setActiveTab,
@@ -125,6 +135,26 @@ export default function App() {
     }, 800);
     return () => clearTimeout(t);
   }, [products, staffRoute, staffAuthed]);
+
+  // Cada cambio en las comandas se publica para la pantalla remota (/comandas).
+  useEffect(() => {
+    if (!staffRoute || !staffAuthed) return;
+    const t = setTimeout(() => {
+      fetch('/api/pos/orders', {
+        method: 'PUT',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ orders })
+      })
+        .then((res) => {
+          if (res.status === 401) setStaffAuthed(false);
+        })
+        .catch(() => {
+          /* se reintenta con el siguiente cambio */
+        });
+    }, 500);
+    return () => clearTimeout(t);
+  }, [orders, staffRoute, staffAuthed]);
 
   useEffect(() => {
     const onNav = () => setStaffRoute(isStaffRoute());
