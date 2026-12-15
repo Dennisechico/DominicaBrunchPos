@@ -8,7 +8,7 @@ import type { Order, OrderStatus } from '../types';
 
 const POLL_MS = 3000;
 
-export const ComandasMonitor: React.FC = () => {
+export const ComandasMonitor: React.FC<{ area?: 'cocina' | 'barra' }> = ({ area }) => {
   const [orders, setOrders] = useState<Order[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [loaded, setLoaded] = useState(false);
@@ -19,7 +19,7 @@ export const ComandasMonitor: React.FC = () => {
     let stop = false;
     const load = async () => {
       try {
-        const res = await fetch(`/api/comandas?k=${encodeURIComponent(token)}`, { cache: 'no-store' });
+        const res = await fetch(`/api/comandas?k=${encodeURIComponent(token)}${area ? `&area=${area}` : ''}`, { cache: 'no-store' });
         const data = await res.json().catch(() => ({}));
         if (stop || pending.current > 0) return;
         if (!res.ok) {
@@ -54,7 +54,7 @@ export const ComandasMonitor: React.FC = () => {
       stop = true;
       clearInterval(t);
     };
-  }, [token]);
+  }, [token, area]);
 
   const updateStatus = useCallback(
     (orderId: string, status: OrderStatus) => {
@@ -68,14 +68,14 @@ export const ComandasMonitor: React.FC = () => {
       fetch(`/api/comandas/status?k=${encodeURIComponent(token)}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ orderId, status })
+        body: JSON.stringify({ orderId, status, area })
       })
         .catch(() => setError('No se pudo guardar el cambio. Reintenta.'))
         .finally(() => {
           pending.current -= 1;
         });
     },
-    [token]
+    [token, area]
   );
 
   const toggleItem = useCallback(
@@ -118,7 +118,12 @@ export const ComandasMonitor: React.FC = () => {
       {error && (
         <div className="bg-red-700 text-white text-center text-sm py-1">{error}</div>
       )}
-      <KdsApp orders={orders} onUpdateOrderStatus={updateStatus} onToggleItem={toggleItem} />
+      <KdsApp
+        orders={orders}
+        onUpdateOrderStatus={updateStatus}
+        onToggleItem={toggleItem}
+        area={area}
+      />
     </div>
   );
 };

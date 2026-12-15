@@ -26,12 +26,14 @@ const isStaffRoute = () =>
   window.location.pathname.replace(/\/+$/, '').toLowerCase() === STAFF_PATH ||
   window.location.hash.toLowerCase().startsWith('#' + STAFF_PATH);
 
-const isComandasRoute = () =>
-  window.location.pathname.replace(/\/+$/, '').toLowerCase() === '/comandas';
+const remotePath = () => window.location.pathname.replace(/\/+$/, '').toLowerCase();
 
 export default function App() {
   // Pantalla remota de comandas: no carga nada del punto de venta.
-  if (isComandasRoute()) return <ComandasMonitor />;
+  const path = remotePath();
+  if (path === '/comandas') return <ComandasMonitor />;
+  if (path === '/cocina') return <ComandasMonitor area="cocina" />;
+  if (path === '/barra') return <ComandasMonitor area="barra" />;
   return <MainApp />;
 }
 

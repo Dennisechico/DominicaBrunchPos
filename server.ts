@@ -254,18 +254,35 @@ function isValidOrder(o: unknown): boolean {
 }
 
 // Para la pantalla remota: solo lo que la cocina necesita (sin cobros ni cupones).
-function toKitchenOrder(o: any) {
+type Area = 'cocina' | 'barra';
+function itemArea(i: any): Area {
+  return i?.area_destino === 'barra' || i?.area_destino === 'cafeteria' || i?.station === 'bar'
+    ? 'barra'
+    : 'cocina';
+}
+function parseArea(v: unknown): Area | undefined {
+  return v === 'cocina' || v === 'barra' ? v : undefined;
+}
+
+function toKitchenOrder(o: any, area?: Area) {
+  const allItems: any[] = Array.isArray(o.items) ? o.items : [];
+  const items = area ? allItems.filter((i) => itemArea(i) === area) : allItems;
+  // Estado visto por cada área: lista cuando esa área ya terminó (o toda la comanda).
+  const status =
+    area && o.status !== 'ready' && Array.isArray(o.readyAreas) && o.readyAreas.includes(area)
+      ? 'ready'
+      : o.status;
   return {
     id: String(o.id),
     orderNumber: o.orderNumber,
     tableNumber: o.tableNumber,
     tipo_servicio: o.tipo_servicio,
     customerName: o.customerName,
-    status: o.status,
+    status,
     createdAt: o.createdAt,
     updatedAt: o.updatedAt,
     readyAt: o.readyAt,
-    items: (Array.isArray(o.items) ? o.items : []).map((i: any) => ({
+    items: items.map((i: any) => ({
       id: i.id,
       productName: i.productName,
       quantity: i.quantity,
@@ -394,7 +411,11 @@ app.get('/api/comandas', (req, res) => {
     res.status(401).json({ error: 'Enlace no válido.' });
     return;
   }
-  res.json({ updatedAt: posOrdersUpdatedAt, orders: posOrders.map(toKitchenOrder) });
+  const area = parseArea(req.query.area);
+  const orders = (posOrders as any[])
+    .filter((o) => !area || (Array.isArray(o.items) && o.items.some((i: any) => itemArea(i) === area)))
+    .map((o) => toKitchenOrder(o, area));
+  res.json({ updatedAt: posOrdersUpdatedAt, orders });
 });
 
 // Cocina (pantalla remota) marca el estado de una comanda. Mismo enlace secreto.
@@ -422,12 +443,32 @@ app.post('/api/comandas/status', requireJson, async (req, res) => {
     return;
   }
   const now = new Date().toISOString();
-  list[idx] = {
-    ...list[idx],
-    status,
-    updatedAt: now,
-    readyAt: status === 'ready' ? now : list[idx].readyAt
-  };
+  const area = parseArea(req.body?.area);
+  if (area) {
+    // Cada área (cocina / barra) termina su parte; la comanda queda lista cuando
+    // todas las áreas que tienen platillos ya terminaron.
+    const current: Area[] = Array.isArray(list[idx].readyAreas) ? list[idx].readyAreas : [];
+    const readyAreas = (
+      status === 'ready' ? [...new Set([...current, area])] : current.filter((a) => a !== area)
+    ) as Area[];
+    const needed = new Set<Area>((list[idx].items || []).map(itemArea));
+    const allReady = [...needed].every((a) => readyAreas.includes(a));
+    list[idx] = {
+      ...list[idx],
+      readyAreas,
+      status: allReady ? 'ready' : 'in_preparation',
+      updatedAt: now,
+      readyAt: allReady ? now : undefined
+    };
+  } else {
+    list[idx] = {
+      ...list[idx],
+      status,
+      updatedAt: now,
+      readyAt: status === 'ready' ? now : list[idx].readyAt,
+      readyAreas: status === 'ready' ? list[idx].readyAreas : []
+    };
+  }
   posOrdersUpdatedAt = Date.now();
   await saveOrdersToSupabase(list);
   res.json({ ok: true });
@@ -496,7 +537,7 @@ app.put('/api/pos/orders', requireJson, async (req, res) => {
   const merged = new Map<string, any>((posOrders as any[]).map((o) => [o.id, o]));
   for (const o of orders as any[]) {
     const kept = merged.get(o.id);
-    if (!kept || Date.parse(o.updatedAt) >= Date.parse(kept.updatedAt)) merged.set(o.id, o);
+    if (!kept || Date.parse(o.updatedAt) > Date.parse(kept.updatedAt)) merged.set(o.id, o);
   }
   posOrders = [...merged.values()]
     .sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt))

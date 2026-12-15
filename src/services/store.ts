@@ -455,7 +455,9 @@ export function useDomenicaStore() {
           const itemsChanged = o.items.some(
             (i) => doneById.has(i.id) && doneById.get(i.id) !== !!i.isCompleted
           );
-          if (r.status === o.status && !itemsChanged) return o;
+          const areasChanged =
+            (r.readyAreas ?? []).slice().sort().join() !== (o.readyAreas ?? []).slice().sort().join();
+          if (r.status === o.status && !itemsChanged && !areasChanged) return o;
           changed = true;
           if (r.status === 'ready' && o.status !== 'ready') becameReady = true;
           return {
@@ -463,6 +465,7 @@ export function useDomenicaStore() {
             status: r.status,
             updatedAt: r.updatedAt,
             readyAt: r.readyAt,
+            readyAreas: r.readyAreas,
             items: o.items.map((i) => ({
               ...i,
               isCompleted: doneById.has(i.id) ? doneById.get(i.id) : i.isCompleted
