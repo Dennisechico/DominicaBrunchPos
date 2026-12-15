@@ -302,12 +302,15 @@ interface KdsAppProps {
   onUpdateOrderStatus?: (orderId: string, status: OrderStatus) => void;
   // Si se da, los platillos tachados se guardan en la comanda y se sincronizan con otras pantallas.
   onToggleItem?: (orderId: string, itemId: string, done: boolean) => void;
+  // Pantalla exclusiva de un área (links /cocina y /barra).
+  area?: 'cocina' | 'barra';
 }
 
 export const KdsApp: React.FC<KdsAppProps> = ({
   orders: externalOrders,
   onUpdateOrderStatus,
-  onToggleItem
+  onToggleItem,
+  area
 }) => {
   // Solo se muestran las comandas reales de la caja (ya no las de ejemplo).
   const [ordersList, setOrdersList] = useState<Order[]>(() => externalOrders ?? []);
@@ -363,7 +366,7 @@ export const KdsApp: React.FC<KdsAppProps> = ({
 
   // Helper para clasificar estación específica de un platillo
   const getItemStation = (item: OrderItem): 'plancha_caliente' | 'fria_reposteria' | 'barra_cafe' => {
-    if (item.area_destino === 'barra' || item.station === 'bar') {
+    if (item.area_destino === 'barra' || item.area_destino === 'cafeteria' || item.station === 'bar') {
       return 'barra_cafe';
     }
     const nameLower = item.productName.toLowerCase();
@@ -654,7 +657,7 @@ export const KdsApp: React.FC<KdsAppProps> = ({
             <div>
               <div className="flex items-center gap-2">
                 <h1 className="text-xl sm:text-2xl font-black tracking-tight text-white">
-                  DOMINICA KDS <span className="text-amber-400 font-serif italic">Estaciones de Cocina</span>
+                  DOMINICA KDS <span className="text-amber-400 font-serif italic">{area === 'barra' ? 'Barra' : area === 'cocina' ? 'Cocina' : 'Estaciones de Cocina'}</span>
                 </h1>
                 <span className="bg-emerald-950 text-emerald-400 border border-emerald-500/40 text-[10px] font-black px-2.5 py-0.5 rounded-full uppercase tracking-widest flex items-center gap-1">
                   <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
@@ -763,7 +766,15 @@ export const KdsApp: React.FC<KdsAppProps> = ({
             { id: 'fria_reposteria', label: '🥗 Cocina Fría & Repostería', desc: 'Bowls, Waffles & Toasts' },
             { id: 'barra_cafe', label: '☕ Barra & Cafetería', desc: 'Bebidas, Lattes & Tisanas' },
             { id: 'expedicion', label: '🛎️ Expeditador / Pase', desc: 'Pase a Sala & Control' }
-          ].map((st) => (
+          ]
+            .filter((st) =>
+              area === 'barra'
+                ? st.id === 'all'
+                : area === 'cocina'
+                  ? st.id !== 'barra_cafe'
+                  : true
+            )
+            .map((st) => (
             <button
               key={st.id}
               onClick={() =>

@@ -122,6 +122,8 @@ export interface Order {
   updatedAt: string;
   elapsedMinutes?: number;
   readyAt?: string;
+  // Áreas (cocina / barra) que ya terminaron su parte de la comanda.
+  readyAreas?: string[];
 }
 
 // Biometric & Timeclock types
