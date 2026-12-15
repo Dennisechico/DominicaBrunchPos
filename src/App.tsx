@@ -140,6 +140,45 @@ function MainApp() {
     return () => clearTimeout(t);
   }, [products, staffRoute, staffAuthed]);
 
+  // Fecha desde la que cuentan las estadísticas (compartida entre cajas).
+  const [reportsStartAt, setReportsStartAt] = useState<string | null>(null);
+  useEffect(() => {
+    if (!staffRoute || !staffAuthed) return;
+    let stop = false;
+    const load = async () => {
+      try {
+        const res = await fetch('/api/pos/reports-start', { credentials: 'same-origin', cache: 'no-store' });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (!stop) setReportsStartAt(typeof data?.at === 'string' ? data.at : null);
+      } catch {
+        /* sin conexión */
+      }
+    };
+    load();
+    const t = setInterval(load, 15000);
+    return () => {
+      stop = true;
+      clearInterval(t);
+    };
+  }, [staffRoute, staffAuthed]);
+
+  const resetReports = async () => {
+    try {
+      const res = await fetch('/api/pos/reports-start', {
+        method: 'PUT',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: '{}'
+      });
+      const data = await res.json();
+      if (res.ok && typeof data?.at === 'string') setReportsStartAt(data.at);
+      else window.alert('No se pudo reiniciar. Intenta de nuevo.');
+    } catch {
+      window.alert('No se pudo reiniciar. Revisa tu conexión.');
+    }
+  };
+
   // Trae lo que cocina marcó en la pantalla remota (cada 3 s).
   useEffect(() => {
     if (!staffRoute || !staffAuthed) return;
@@ -419,6 +458,8 @@ function MainApp() {
 
         {activeTab === 'reports' && (
           <ReportsApp
+            reportsStartAt={reportsStartAt}
+            onResetReports={resetReports}
             orders={orders}
             products={products}
             categories={categories}

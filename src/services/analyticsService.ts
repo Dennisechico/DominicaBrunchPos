@@ -209,7 +209,8 @@ export function generateAnalytics(
   liveOrders: Order[],
   products: Product[],
   categories: Category[],
-  customDateRange?: { start: string; end: string }
+  customDateRange?: { start: string; end: string },
+  reportsStartAt?: string | null
 ): AnalyticsSummary {
   const categoryMap = new Map(categories.map(c => [c.id, c.name]));
   const productMap = new Map(products.map(p => [p.id, p]));
@@ -220,7 +221,11 @@ export function generateAnalytics(
   const spanMs = Math.max(DAY_MS, endMs - startMs);
   const daysCount = Math.max(1, Math.round(spanMs / DAY_MS));
 
-  const sales = liveOrders.filter(isRealSale);
+  // Si se reinició la estadística, solo cuenta lo que pasó desde ese momento.
+  const resetMs = reportsStartAt ? Date.parse(reportsStartAt) : NaN;
+  const sales = liveOrders
+    .filter(isRealSale)
+    .filter(o => !Number.isFinite(resetMs) || orderTime(o) >= resetMs);
   const inRange = sales.filter(o => orderTime(o) >= startMs && orderTime(o) < endMs);
   const prevRange = sales.filter(o => orderTime(o) >= startMs - spanMs && orderTime(o) < startMs);
 

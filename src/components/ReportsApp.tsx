@@ -56,12 +56,16 @@ interface ReportsAppProps {
   orders: Order[];
   products: Product[];
   categories: Category[];
+  reportsStartAt?: string | null;
+  onResetReports?: () => void;
 }
 
 export const ReportsApp: React.FC<ReportsAppProps> = ({
   orders,
   products,
-  categories
+  categories,
+  reportsStartAt,
+  onResetReports
 }) => {
   // Time period filter state
   const [selectedPeriod, setSelectedPeriod] = useState<TimePeriod>('today');
@@ -89,9 +93,10 @@ export const ReportsApp: React.FC<ReportsAppProps> = ({
       orders,
       products,
       categories,
-      selectedPeriod === 'custom' ? { start: customStart, end: customEnd } : undefined
+      selectedPeriod === 'custom' ? { start: customStart, end: customEnd } : undefined,
+      reportsStartAt
     );
-  }, [selectedPeriod, orders, products, categories, customStart, customEnd]);
+  }, [selectedPeriod, orders, products, categories, customStart, customEnd, reportsStartAt]);
 
   // Filtered product profitability list
   const filteredProducts = useMemo(() => {
@@ -339,6 +344,31 @@ export const ReportsApp: React.FC<ReportsAppProps> = ({
                 Personalizado
               </button>
             </div>
+
+            {/* Reiniciar estadísticas: no borra pedidos, solo mueve la fecha de inicio */}
+            {onResetReports && (
+              <div className="flex items-center gap-2">
+                {reportsStartAt && (
+                  <span className="text-[11px] text-stone-500">
+                    Contando desde {new Date(reportsStartAt).toLocaleString('es-MX', { dateStyle: 'medium', timeStyle: 'short' })}
+                  </span>
+                )}
+                <button
+                  onClick={() => {
+                    if (
+                      window.confirm(
+                        '¿Reiniciar las estadísticas en cero?\n\nLos reportes solo contarán las ventas desde este momento. Los pedidos NO se borran: cocina, barra y caja siguen igual.'
+                      )
+                    ) {
+                      onResetReports();
+                    }
+                  }}
+                  className="px-3 py-1.5 rounded-lg text-[11px] font-bold border border-rose-300 text-rose-700 bg-rose-50 hover:bg-rose-100 transition"
+                >
+                  Reiniciar estadísticas
+                </button>
+              </div>
+            )}
 
             {/* Growth indicator badge */}
             <div className="flex items-center gap-2">

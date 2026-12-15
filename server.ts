@@ -298,6 +298,43 @@ function toKitchenOrder(o: any, area?: Area) {
   };
 }
 
+// ---------- Inicio de estadísticas ----------
+// Fecha desde la que cuentan los reportes. Reiniciar las estadísticas solo mueve esta
+// fecha: los pedidos no se borran (cocina, barra y caja siguen igual).
+const REPORTS_ROW_ID = 'reports_start';
+let reportsStartAt: string | null = null;
+
+async function loadReportsStart(): Promise<string | null> {
+  if (!SUPABASE_URL || !SUPABASE_KEY) return null;
+  try {
+    const res = await fetch(
+      `${SUPABASE_URL}/rest/v1/orders_state?id=eq.${REPORTS_ROW_ID}&select=orders`,
+      { headers: supabaseHeaders(), signal: AbortSignal.timeout(10000) }
+    );
+    if (!res.ok) return null;
+    const rows = await res.json();
+    const at = rows?.[0]?.orders?.at;
+    return typeof at === 'string' ? at : null;
+  } catch {
+    return null;
+  }
+}
+
+async function saveReportsStart(at: string | null) {
+  if (!SUPABASE_URL || !SUPABASE_KEY) return;
+  try {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/orders_state?on_conflict=id`, {
+      method: 'POST',
+      headers: { ...supabaseHeaders(), Prefer: 'resolution=merge-duplicates,return=minimal' },
+      body: JSON.stringify({ id: REPORTS_ROW_ID, orders: { at }, updated_at: new Date().toISOString() }),
+      signal: AbortSignal.timeout(10000)
+    });
+    if (!res.ok) console.warn('Supabase no guardó el inicio de estadísticas:', res.status, await res.text());
+  } catch (err) {
+    console.warn('No se pudo guardar el inicio de estadísticas:', err);
+  }
+}
+
 // ---------- App ----------
 
 const app = express();
@@ -559,6 +596,18 @@ app.get('/api/pos/orders', (_req, res) => {
   res.json({ orders: posOrders });
 });
 
+app.get('/api/pos/reports-start', (_req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  res.json({ at: reportsStartAt });
+});
+
+app.put('/api/pos/reports-start', requireJson, async (_req, res) => {
+  // La fecha la pone el servidor (ahora): no se acepta una fecha del navegador.
+  reportsStartAt = new Date().toISOString();
+  await saveReportsStart(reportsStartAt);
+  res.json({ at: reportsStartAt });
+});
+
 app.use('/api', (_req, res) => {
   res.status(404).json({ error: 'Ruta no encontrada.' });
 });
@@ -566,6 +615,7 @@ app.use('/api', (_req, res) => {
 async function start() {
   const fromSupabase = await loadFromSupabase();
   if (fromSupabase) posProducts = fromSupabase;
+  reportsStartAt = await loadReportsStart();
   const savedOrders = await loadOrdersFromSupabase();
   if (savedOrders) {
     posOrders = savedOrders;
