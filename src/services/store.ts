@@ -425,6 +425,28 @@ export function useDomenicaStore() {
     });
   }, []);
 
+  // Cambios hechos en la pantalla remota de cocina: se aplican si son más recientes.
+  const applyRemoteOrders = useCallback((remote: Order[]) => {
+    setOrders((prev) => {
+      const byId = new Map(remote.map((o) => [o.id, o]));
+      let changed = false;
+      let becameReady = false;
+      const next = prev.map((o) => {
+        const r = byId.get(o.id);
+        if (r && Date.parse(r.updatedAt) > Date.parse(o.updatedAt) && r.status !== o.status) {
+          changed = true;
+          if (r.status === 'ready') becameReady = true;
+          return { ...o, status: r.status, updatedAt: r.updatedAt, readyAt: r.readyAt };
+        }
+        return o;
+      });
+      if (!changed) return prev;
+      if (becameReady) SoundService.playBuzzerAlert();
+      broadcastSync(next);
+      return next;
+    });
+  }, []);
+
   // Update Inventory item stock manually
   const updateStock = useCallback((inventoryId: string, newStock: number) => {
     setInventory((prev) =>
@@ -638,6 +660,7 @@ export function useDomenicaStore() {
     activeClientOrder,
     createOrder,
     updateOrderStatus,
+    applyRemoteOrders,
     updateStock,
     updateInventoryItem,
     addInventoryItem,

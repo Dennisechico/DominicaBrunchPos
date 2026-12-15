@@ -47,6 +47,7 @@ function MainApp() {
     setActiveClientOrderId,
     createOrder,
     updateOrderStatus,
+    applyRemoteOrders,
     updateStock,
     updateInventoryItem,
     addInventoryItem,
@@ -135,6 +136,27 @@ function MainApp() {
     }, 800);
     return () => clearTimeout(t);
   }, [products, staffRoute, staffAuthed]);
+
+  // Trae lo que cocina marcó en la pantalla remota (cada 3 s).
+  useEffect(() => {
+    if (!staffRoute || !staffAuthed) return;
+    let stop = false;
+    const pull = async () => {
+      try {
+        const res = await fetch('/api/pos/orders', { credentials: 'same-origin', cache: 'no-store' });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (!stop && Array.isArray(data?.orders)) applyRemoteOrders(data.orders);
+      } catch {
+        /* sin conexión: se reintenta */
+      }
+    };
+    const t = setInterval(pull, 3000);
+    return () => {
+      stop = true;
+      clearInterval(t);
+    };
+  }, [staffRoute, staffAuthed, applyRemoteOrders]);
 
   // Cada cambio en las comandas se publica para la pantalla remota (/comandas).
   useEffect(() => {

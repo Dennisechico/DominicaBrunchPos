@@ -272,6 +272,7 @@ function toKitchenOrder(o: any) {
       notes: i.notes,
       station: i.station,
       area_destino: i.area_destino,
+      kitchenStation: i.kitchenStation,
       selectedOptions: Array.isArray(i.selectedOptions)
         ? i.selectedOptions.map((s: any) => ({ groupName: s.groupName, optionName: s.optionName }))
         : []
@@ -395,6 +396,42 @@ app.get('/api/comandas', (req, res) => {
   res.json({ updatedAt: posOrdersUpdatedAt, orders: posOrders.map(toKitchenOrder) });
 });
 
+// Cocina (pantalla remota) marca el estado de una comanda. Mismo enlace secreto.
+const KITCHEN_STATUSES = ['pending', 'in_preparation', 'ready'];
+app.post('/api/comandas/status', requireJson, async (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  if (!COMANDAS_TOKEN) {
+    res.status(503).json({ error: 'Falta configurar COMANDAS_TOKEN en el servidor.' });
+    return;
+  }
+  const k = typeof req.query.k === 'string' ? req.query.k : '';
+  if (!k || !safeEqual(k, COMANDAS_TOKEN)) {
+    res.status(401).json({ error: 'Enlace no válido.' });
+    return;
+  }
+  const { orderId, status } = req.body ?? {};
+  if (typeof orderId !== 'string' || !KITCHEN_STATUSES.includes(status)) {
+    res.status(400).json({ error: 'Datos inválidos.' });
+    return;
+  }
+  const list = posOrders as any[];
+  const idx = list.findIndex((o) => o.id === orderId);
+  if (idx === -1) {
+    res.status(404).json({ error: 'Comanda no encontrada.' });
+    return;
+  }
+  const now = new Date().toISOString();
+  list[idx] = {
+    ...list[idx],
+    status,
+    updatedAt: now,
+    readyAt: status === 'ready' ? now : list[idx].readyAt
+  };
+  posOrdersUpdatedAt = Date.now();
+  await saveOrdersToSupabase(list);
+  res.json({ ok: true });
+});
+
 // ----- Punto de venta (todas exigen sesión) -----
 app.use('/api/pos', requireSession);
 
@@ -419,10 +456,21 @@ app.put('/api/pos/orders', requireJson, async (req, res) => {
     res.status(400).json({ error: 'Comandas inválidas.' });
     return;
   }
-  posOrders = orders;
+  // Si cocina cambió el estado de una comanda después de la última versión de la caja,
+  // se conserva la de cocina (gana la modificación más reciente).
+  const current = new Map((posOrders as any[]).map((o) => [o.id, o]));
+  posOrders = orders.map((o: any) => {
+    const kept = current.get(o.id);
+    return kept && Date.parse(kept.updatedAt) > Date.parse(o.updatedAt) ? kept : o;
+  });
   posOrdersUpdatedAt = Date.now();
-  await saveOrdersToSupabase(orders);
-  res.json({ ok: true, count: orders.length });
+  await saveOrdersToSupabase(posOrders);
+  res.json({ ok: true, count: posOrders.length });
+});
+
+app.get('/api/pos/orders', (_req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  res.json({ orders: posOrders });
 });
 
 app.use('/api', (_req, res) => {
