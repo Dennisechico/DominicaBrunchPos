@@ -300,11 +300,14 @@ const playKitchenSound = (type: 'bell' | 'newOrder') => {
 interface KdsAppProps {
   orders?: Order[];
   onUpdateOrderStatus?: (orderId: string, status: OrderStatus) => void;
+  // Si se da, los platillos tachados se guardan en la comanda y se sincronizan con otras pantallas.
+  onToggleItem?: (orderId: string, itemId: string, done: boolean) => void;
 }
 
 export const KdsApp: React.FC<KdsAppProps> = ({
   orders: externalOrders,
-  onUpdateOrderStatus
+  onUpdateOrderStatus,
+  onToggleItem
 }) => {
   // Solo se muestran las comandas reales de la caja (ya no las de ejemplo).
   const [ordersList, setOrdersList] = useState<Order[]>(() => externalOrders ?? []);
@@ -334,7 +337,20 @@ export const KdsApp: React.FC<KdsAppProps> = ({
 
   // Sincronizar si entran órdenes externas por props
   useEffect(() => {
-    if (externalOrders) setOrdersList(externalOrders);
+    if (externalOrders) {
+      setOrdersList(externalOrders);
+      // En modo sincronizado, lo tachado viene guardado en cada platillo.
+      if (onToggleItem) {
+        const done = new Set<string>();
+        externalOrders.forEach((o) =>
+          o.items.forEach((i) => {
+            if (i.isCompleted) done.add(i.id);
+          })
+        );
+        setCompletedItemIds(done);
+      }
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [externalOrders]);
 
   // Temporizador de alta precisión para cronómetros de cocina
@@ -477,6 +493,10 @@ export const KdsApp: React.FC<KdsAppProps> = ({
 
   // Alternar tachado de un ítem
   const handleToggleItemDone = (itemId: string) => {
+    if (onToggleItem) {
+      const owner = ordersList.find((o) => o.items.some((i) => i.id === itemId));
+      if (owner) onToggleItem(owner.id, itemId, !completedItemIds.has(itemId));
+    }
     setCompletedItemIds((prev) => {
       const next = new Set(prev);
       if (next.has(itemId)) {

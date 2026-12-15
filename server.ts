@@ -273,6 +273,7 @@ function toKitchenOrder(o: any) {
       station: i.station,
       area_destino: i.area_destino,
       kitchenStation: i.kitchenStation,
+      isCompleted: !!i.isCompleted,
       selectedOptions: Array.isArray(i.selectedOptions)
         ? i.selectedOptions.map((s: any) => ({ groupName: s.groupName, optionName: s.optionName }))
         : []
@@ -426,6 +427,38 @@ app.post('/api/comandas/status', requireJson, async (req, res) => {
     status,
     updatedAt: now,
     readyAt: status === 'ready' ? now : list[idx].readyAt
+  };
+  posOrdersUpdatedAt = Date.now();
+  await saveOrdersToSupabase(list);
+  res.json({ ok: true });
+});
+
+app.post('/api/comandas/item', requireJson, async (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  if (!COMANDAS_TOKEN) {
+    res.status(503).json({ error: 'Falta configurar COMANDAS_TOKEN en el servidor.' });
+    return;
+  }
+  const k = typeof req.query.k === 'string' ? req.query.k : '';
+  if (!k || !safeEqual(k, COMANDAS_TOKEN)) {
+    res.status(401).json({ error: 'Enlace no válido.' });
+    return;
+  }
+  const { orderId, itemId, done } = req.body ?? {};
+  if (typeof orderId !== 'string' || typeof itemId !== 'string' || typeof done !== 'boolean') {
+    res.status(400).json({ error: 'Datos inválidos.' });
+    return;
+  }
+  const list = posOrders as any[];
+  const idx = list.findIndex((o) => o.id === orderId);
+  if (idx === -1 || !list[idx].items?.some((i: any) => i.id === itemId)) {
+    res.status(404).json({ error: 'Platillo no encontrado.' });
+    return;
+  }
+  list[idx] = {
+    ...list[idx],
+    updatedAt: new Date().toISOString(),
+    items: list[idx].items.map((i: any) => (i.id === itemId ? { ...i, isCompleted: done } : i))
   };
   posOrdersUpdatedAt = Date.now();
   await saveOrdersToSupabase(list);

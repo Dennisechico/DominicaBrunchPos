@@ -425,6 +425,23 @@ export function useDomenicaStore() {
     });
   }, []);
 
+  // Tachar / destachar un platillo en la pantalla de cocina (se sincroniza con la remota).
+  const toggleOrderItem = useCallback((orderId: string, itemId: string, done: boolean) => {
+    setOrders((prev) => {
+      const updated = prev.map((ord) =>
+        ord.id === orderId
+          ? {
+              ...ord,
+              updatedAt: new Date().toISOString(),
+              items: ord.items.map((i) => (i.id === itemId ? { ...i, isCompleted: done } : i))
+            }
+          : ord
+      );
+      broadcastSync(updated);
+      return updated;
+    });
+  }, []);
+
   // Cambios hechos en la pantalla remota de cocina: se aplican si son más recientes.
   const applyRemoteOrders = useCallback((remote: Order[]) => {
     setOrders((prev) => {
@@ -433,10 +450,24 @@ export function useDomenicaStore() {
       let becameReady = false;
       const next = prev.map((o) => {
         const r = byId.get(o.id);
-        if (r && Date.parse(r.updatedAt) > Date.parse(o.updatedAt) && r.status !== o.status) {
+        if (r && Date.parse(r.updatedAt) > Date.parse(o.updatedAt)) {
+          const doneById = new Map(r.items.map((i) => [i.id, !!i.isCompleted]));
+          const itemsChanged = o.items.some(
+            (i) => doneById.has(i.id) && doneById.get(i.id) !== !!i.isCompleted
+          );
+          if (r.status === o.status && !itemsChanged) return o;
           changed = true;
-          if (r.status === 'ready') becameReady = true;
-          return { ...o, status: r.status, updatedAt: r.updatedAt, readyAt: r.readyAt };
+          if (r.status === 'ready' && o.status !== 'ready') becameReady = true;
+          return {
+            ...o,
+            status: r.status,
+            updatedAt: r.updatedAt,
+            readyAt: r.readyAt,
+            items: o.items.map((i) => ({
+              ...i,
+              isCompleted: doneById.has(i.id) ? doneById.get(i.id) : i.isCompleted
+            }))
+          };
         }
         return o;
       });
@@ -661,6 +692,7 @@ export function useDomenicaStore() {
     createOrder,
     updateOrderStatus,
     applyRemoteOrders,
+    toggleOrderItem,
     updateStock,
     updateInventoryItem,
     addInventoryItem,

@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { KdsApp } from './KdsApp';
 import type { Order, OrderStatus } from '../types';
 
@@ -12,6 +12,7 @@ export const ComandasMonitor: React.FC = () => {
   const [orders, setOrders] = useState<Order[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [loaded, setLoaded] = useState(false);
+  const pending = useRef(0); // cambios enviados que el servidor aún no confirma
   const token = new URLSearchParams(window.location.search).get('k') || '';
 
   useEffect(() => {
@@ -20,7 +21,7 @@ export const ComandasMonitor: React.FC = () => {
       try {
         const res = await fetch(`/api/comandas?k=${encodeURIComponent(token)}`, { cache: 'no-store' });
         const data = await res.json().catch(() => ({}));
-        if (stop) return;
+        if (stop || pending.current > 0) return;
         if (!res.ok) {
           setError(data?.error || 'No se pudo cargar.');
           return;
@@ -63,11 +64,43 @@ export const ComandasMonitor: React.FC = () => {
           o.id === orderId ? { ...o, status, updatedAt: new Date().toISOString() } : o
         )
       );
+      pending.current += 1;
       fetch(`/api/comandas/status?k=${encodeURIComponent(token)}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ orderId, status })
-      }).catch(() => setError('No se pudo guardar el cambio. Reintenta.'));
+      })
+        .catch(() => setError('No se pudo guardar el cambio. Reintenta.'))
+        .finally(() => {
+          pending.current -= 1;
+        });
+    },
+    [token]
+  );
+
+  const toggleItem = useCallback(
+    (orderId: string, itemId: string, done: boolean) => {
+      setOrders((prev) =>
+        prev.map((o) =>
+          o.id === orderId
+            ? {
+                ...o,
+                updatedAt: new Date().toISOString(),
+                items: o.items.map((i) => (i.id === itemId ? { ...i, isCompleted: done } : i))
+              }
+            : o
+        )
+      );
+      pending.current += 1;
+      fetch(`/api/comandas/item?k=${encodeURIComponent(token)}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ orderId, itemId, done })
+      })
+        .catch(() => setError('No se pudo guardar el cambio. Reintenta.'))
+        .finally(() => {
+          pending.current -= 1;
+        });
     },
     [token]
   );
@@ -85,7 +118,7 @@ export const ComandasMonitor: React.FC = () => {
       {error && (
         <div className="bg-red-700 text-white text-center text-sm py-1">{error}</div>
       )}
-      <KdsApp orders={orders} onUpdateOrderStatus={updateStatus} />
+      <KdsApp orders={orders} onUpdateOrderStatus={updateStatus} onToggleItem={toggleItem} />
     </div>
   );
 };
