@@ -471,10 +471,17 @@ export function useDomenicaStore() {
         }
         return o;
       });
-      if (!changed) return prev;
+      // Comandas hechas desde otras cajas: se agregan a ésta (las más nuevas primero).
+      const localIds = new Set(prev.map((o) => o.id));
+      const added = remote.filter((r) => !localIds.has(r.id));
+      if (!changed && added.length === 0) return prev;
       if (becameReady) SoundService.playBuzzerAlert();
-      broadcastSync(next);
-      return next;
+      const merged =
+        added.length > 0
+          ? [...next, ...added].sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt))
+          : next;
+      broadcastSync(merged);
+      return merged;
     });
   }, []);
 
@@ -660,6 +667,15 @@ export function useDomenicaStore() {
     if (broadcastChannel) {
       broadcastChannel.postMessage({ type: 'SYNC_ORDERS', orders: [] });
     }
+    // También se vacían las comandas guardadas en el servidor (pantalla remota y otras cajas).
+    fetch('/api/pos/orders/clear', {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json' },
+      body: '{}'
+    }).catch(() => {
+      /* sin conexión */
+    });
   }, []);
 
   // Optional: Load sample templates for reference

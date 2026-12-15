@@ -491,14 +491,26 @@ app.put('/api/pos/orders', requireJson, async (req, res) => {
   }
   // Si cocina cambió el estado de una comanda después de la última versión de la caja,
   // se conserva la de cocina (gana la modificación más reciente).
-  const current = new Map((posOrders as any[]).map((o) => [o.id, o]));
-  posOrders = orders.map((o: any) => {
-    const kept = current.get(o.id);
-    return kept && Date.parse(kept.updatedAt) > Date.parse(o.updatedAt) ? kept : o;
-  });
+  // Varias cajas pueden subir a la vez: se juntan por id y de cada comanda gana la
+  // versión más reciente. Nada se borra aquí (solo al vaciar el sistema).
+  const merged = new Map<string, any>((posOrders as any[]).map((o) => [o.id, o]));
+  for (const o of orders as any[]) {
+    const kept = merged.get(o.id);
+    if (!kept || Date.parse(o.updatedAt) >= Date.parse(kept.updatedAt)) merged.set(o.id, o);
+  }
+  posOrders = [...merged.values()]
+    .sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt))
+    .slice(0, 2000);
   posOrdersUpdatedAt = Date.now();
   await saveOrdersToSupabase(posOrders);
   res.json({ ok: true, count: posOrders.length });
+});
+
+app.post('/api/pos/orders/clear', requireJson, async (_req, res) => {
+  posOrders = [];
+  posOrdersUpdatedAt = Date.now();
+  await saveOrdersToSupabase([]);
+  res.json({ ok: true });
 });
 
 app.get('/api/pos/orders', (_req, res) => {
