@@ -44,7 +44,7 @@ export const RECETARIO_DOMINICA: Recetario = {
       "variante": "",
       "precio": 145,
       "nota": "",
-      "descripcion": ""
+      "descripcion": "Inspirados en la tradición, fuerza y liderazgo insurgente. Totopos horneados bañados en salsa verde tatemada de la casa, acompañados de crema, queso adobera, cebolla morada y frijoles refritos.\nIncluye 2 huevos.\nProteína extra: Pollo +$35 · Chistorra +$25 · Diezmillo +$35"
     },
     {
       "sku": "CHI-02",
@@ -53,7 +53,7 @@ export const RECETARIO_DOMINICA: Recetario = {
       "variante": "",
       "precio": 150,
       "nota": "",
-      "descripcion": ""
+      "descripcion": "Carácter e ímpetu. Una propuesta con un toque picante y ahumado. Totopos horneados bañados en salsa cremosa de chipotle, acompañados de crema, queso adobera, cebolla morada y frijoles refritos.\nIncluye 2 huevos.\nProteína extra: Pollo +$35 · Chistorra +$25 · Diezmillo +$35"
     },
     {
       "sku": "CHI-03",
@@ -62,7 +62,7 @@ export const RECETARIO_DOMINICA: Recetario = {
       "variante": "",
       "precio": 155,
       "nota": "",
-      "descripcion": ""
+      "descripcion": "Dualidad y equilibrio. La perfecta unión de dos mundos en un solo plato. Totopos horneados bañados mitad en salsa verde y mitad en salsa roja, servidos con dos huevos estrellados, crema, queso adobera y frijoles refritos.\nIncluye 2 huevos.\nProteína extra: Pollo +$35 · Chistorra +$25 · Diezmillo +$35"
     },
     {
       "sku": "CHI-04",
@@ -71,7 +71,7 @@ export const RECETARIO_DOMINICA: Recetario = {
       "variante": "",
       "precio": 160,
       "nota": "",
-      "descripcion": ""
+      "descripcion": "Ligera pero combatiente. Balance nutritivo con proteína limpia y frescura. Totopos horneados con pollo a la plancha, queso panela, aguacate y crema ligera. Bañados con salsa de su elección.\nIncluye 2 huevos.\nProteína extra: Pollo +$35 · Chistorra +$25 · Diezmillo +$35"
     },
     {
       "sku": "BAG-01",
@@ -80,7 +80,7 @@ export const RECETARIO_DOMINICA: Recetario = {
       "variante": "",
       "precio": 135,
       "nota": "",
-      "descripcion": ""
+      "descripcion": "Sofisticación con perfil de inspiración europea. Baguette artesanal crujiente con jamón serrano, queso adobera, arúgula, jitomate y un toque de aceite de oliva extra virgen."
     },
     {
       "sku": "BAG-02",
@@ -89,7 +89,7 @@ export const RECETARIO_DOMINICA: Recetario = {
       "variante": "",
       "precio": 125,
       "nota": "",
-      "descripcion": ""
+      "descripcion": "La primera médica mexicana; precisión, calidez y sustancia. Baguette artesanal con pollo a la plancha, queso adobera gratinado, lechuga fresca, jitomate y cebolla morada."
     },
     {
       "sku": "SAN-01",
@@ -98,7 +98,7 @@ export const RECETARIO_DOMINICA: Recetario = {
       "variante": "",
       "precio": 145,
       "nota": "",
-      "descripcion": ""
+      "descripcion": "Intensa, colorida y llena de matices de sabor. Pan artesanal con jamón serrano, queso adobera, aguacate, pera y arúgula fresca."
     },
     {
       "sku": "SAN-02",
@@ -107,7 +107,7 @@ export const RECETARIO_DOMINICA: Recetario = {
       "variante": "",
       "precio": 135,
       "nota": "",
-      "descripcion": ""
+      "descripcion": "Elegancia clásica y sofisticación. Pan artesanal con pechuga de pollo a la plancha, queso adobera, lechuga, jitomate, aguacate y cebolla caramelizada."
     },
     {
       "sku": "SAN-03",
@@ -116,7 +116,7 @@ export const RECETARIO_DOMINICA: Recetario = {
       "variante": "",
       "precio": 130,
       "nota": "",
-      "descripcion": ""
+      "descripcion": "Palabra clara y equilibrio. Fresco y ligero. Pan artesanal con jamón ahumado, queso panela, aguacate, espinaca y jitomate."
     },
     {
       "sku": "SAN-04",
@@ -125,7 +125,7 @@ export const RECETARIO_DOMINICA: Recetario = {
       "variante": "",
       "precio": 135,
       "nota": "",
-      "descripcion": ""
+      "descripcion": "Color y carácter: dulce, ahumado y crujiente. Pan artesanal con tocino crujiente, queso adobera, lechuga, espinaca, jitomate, aguacate y cebolla caramelizada."
     },
     {
       "sku": "SAN-05",
@@ -134,7 +134,7 @@ export const RECETARIO_DOMINICA: Recetario = {
       "variante": "",
       "precio": 140,
       "nota": "",
-      "descripcion": ""
+      "descripcion": "Audaz e irreverente, con sabor intenso. Pan artesanal con chistorra, queso adobera, lechuga, arúgula, jitomate, aguacate y cebolla caramelizada."
     },
     {
       "sku": "SAN-06",
@@ -143,7 +143,7 @@ export const RECETARIO_DOMINICA: Recetario = {
       "variante": "",
       "precio": 145,
       "nota": "",
-      "descripcion": ""
+      "descripcion": "Apasionada y generosa, de sabor profundo. Pan artesanal con diezmillo, queso adobera, lechuga, arúgula, jitomate, aguacate y cebolla caramelizada."
     },
     {
       "sku": "WAF-01",
@@ -152,7 +152,7 @@ export const RECETARIO_DOMINICA: Recetario = {
       "variante": "",
       "precio": 120,
       "nota": "",
-      "descripcion": ""
+      "descripcion": "Intensa y de corazón oscuro. Nunca se rindió. Waffle de brownie con plátano, fresas, nuez, un hilo de lechera sin azúcar y azúcar glass.\nHarina a base de almendra y avena."
     },
     {
       "sku": "WAF-02",
@@ -161,7 +161,7 @@ export const RECETARIO_DOMINICA: Recetario = {
       "variante": "",
       "precio": 120,
       "nota": "",
-      "descripcion": ""
+      "descripcion": "Dulce, elegante y con un toque de canela. Waffle de vainilla con canela, con fresas frescas, miel de maple sin azúcar y azúcar glass.\nHarina a base de arroz, garbanzo y amaranto."
     },
     {
       "sku": "HOT-01",
@@ -170,7 +170,7 @@ export const RECETARIO_DOMINICA: Recetario = {
       "variante": "",
       "precio": 115,
       "nota": "Frutas, topping y líquido a elegir; costeado con la combinación más cara",
-      "descripcion": ""
+      "descripcion": "Pequeñas, valientes y siempre juntas. Mini hotcakes esponjosos, con mantequilla y azúcar glass. Incluyen 2 frutas, 1 topping a elegir y 1 topping líquido.\nHarina a base de arroz, garbanzo y amaranto.\nElige 2 frutas: Kiwi / Fresas / Plátano\nElige 1: Nuez / Coco rallado / Arándanos\nElige 1 topping líquido: Chocolate Hershey’s / Lechera / Miel Maple"
     },
     {
       "sku": "QBI-01",
@@ -179,7 +179,7 @@ export const RECETARIO_DOMINICA: Recetario = {
       "variante": "",
       "precio": 55,
       "nota": "",
-      "descripcion": "Orgullo de Jalisco, con fuego y corazón.\nTortilla dorada en el consomé de la birria, rellena de birria de res deshebrada y queso fundido. Van con cebolla, cilantro, limón y un consomé caliente para remojar.\nPrecio por pieza. Solo viernes, sábado y domingo."
+      "descripcion": "Orgullo de Jalisco, con fuego y corazón. Tortilla dorada en el consomé de la birria, rellena de birria de res deshebrada y queso fundido. Van con cebolla, cilantro, limón y un consomé caliente para remojar.\nPrecio por pieza. Solo viernes, sábado y domingo."
     },
     {
       "sku": "TAC-01",
@@ -188,7 +188,7 @@ export const RECETARIO_DOMINICA: Recetario = {
       "variante": "",
       "precio": 18,
       "nota": "",
-      "descripcion": "Del pueblo y para el pueblo; cada día una historia distinta.\nTaco de guisado del día en tortilla de maíz. Pregunta por el guisado de hoy.\nPrecio por taco."
+      "descripcion": "Del pueblo y para el pueblo; cada día una historia distinta. Taco de guisado del día en tortilla de maíz. Pregunta por el guisado de hoy.\nPrecio por taco."
     },
     {
       "sku": "ENS-01",
@@ -197,7 +197,7 @@ export const RECETARIO_DOMINICA: Recetario = {
       "variante": "",
       "precio": 160,
       "nota": "",
-      "descripcion": ""
+      "descripcion": "Fuerte, completa y lista para la batalla. Mezcla de lechugas con pollo a la plancha, jitomate cherry, pepino, aguacate, queso panela y aderezo de la casa."
     },
     {
       "sku": "ENS-02",
@@ -206,7 +206,7 @@ export const RECETARIO_DOMINICA: Recetario = {
       "variante": "",
       "precio": 165,
       "nota": "",
-      "descripcion": ""
+      "descripcion": "Elegante y con un toque europeo. Arúgula y lechugas con jamón serrano, queso panela, pera, fresa, nuez y vinagreta de balsámico con miel."
     },
     {
       "sku": "EXT-01",
@@ -242,7 +242,7 @@ export const RECETARIO_DOMINICA: Recetario = {
       "variante": "12 oz",
       "precio": 50,
       "nota": "16 oz solo para llevar. Receta por confirmar.",
-      "descripcion": ""
+      "descripcion": "Suave, elegante y de época de oro. Espresso con más leche vaporizada y una capa fina de espuma."
     },
     {
       "sku": "CAL-03-16",
@@ -251,7 +251,7 @@ export const RECETARIO_DOMINICA: Recetario = {
       "variante": "16 oz",
       "precio": 60,
       "nota": "16 oz solo para llevar. Receta por confirmar.",
-      "descripcion": ""
+      "descripcion": "Suave, elegante y de época de oro. Espresso con más leche vaporizada y una capa fina de espuma."
     },
     {
       "sku": "CAL-04-12",
@@ -260,7 +260,7 @@ export const RECETARIO_DOMINICA: Recetario = {
       "variante": "12 oz",
       "precio": 70,
       "nota": "16 oz solo para llevar.",
-      "descripcion": ""
+      "descripcion": "Como agua para chocolate. Espresso con chocolate y leche vaporizada."
     },
     {
       "sku": "CAL-04-16",
@@ -269,7 +269,7 @@ export const RECETARIO_DOMINICA: Recetario = {
       "variante": "16 oz",
       "precio": 80,
       "nota": "16 oz solo para llevar.",
-      "descripcion": ""
+      "descripcion": "Como agua para chocolate. Espresso con chocolate y leche vaporizada."
     },
     {
       "sku": "CAL-05-12",
@@ -278,7 +278,7 @@ export const RECETARIO_DOMINICA: Recetario = {
       "variante": "12 oz",
       "precio": 70,
       "nota": "16 oz solo para llevar.",
-      "descripcion": ""
+      "descripcion": "Dorada y dulce, la última diva del cine. Espresso con leche vaporizada y caramelo. Dulce y dorado."
     },
     {
       "sku": "CAL-05-16",
@@ -287,7 +287,7 @@ export const RECETARIO_DOMINICA: Recetario = {
       "variante": "16 oz",
       "precio": 80,
       "nota": "16 oz solo para llevar.",
-      "descripcion": ""
+      "descripcion": "Dorada y dulce, la última diva del cine. Espresso con leche vaporizada y caramelo. Dulce y dorado."
     },
     {
       "sku": "CAL-06-12",
@@ -296,7 +296,7 @@ export const RECETARIO_DOMINICA: Recetario = {
       "variante": "12 oz",
       "precio": 70,
       "nota": "16 oz solo para llevar. Jarabe por confirmar.",
-      "descripcion": ""
+      "descripcion": "Llena de color: elige el tuyo. Latte clásico con jarabe de vainilla o avellana."
     },
     {
       "sku": "CAL-06-16",
@@ -305,7 +305,7 @@ export const RECETARIO_DOMINICA: Recetario = {
       "variante": "16 oz",
       "precio": 80,
       "nota": "16 oz solo para llevar. Jarabe por confirmar.",
-      "descripcion": ""
+      "descripcion": "Llena de color: elige el tuyo. Latte clásico con jarabe de vainilla o avellana."
     },
     {
       "sku": "ESP-01-12",
@@ -314,7 +314,7 @@ export const RECETARIO_DOMINICA: Recetario = {
       "variante": "12 oz",
       "precio": 70,
       "nota": "16 oz solo para llevar.",
-      "descripcion": ""
+      "descripcion": "Mística, serena y verde como un sueño. Té verde matcha japonés con leche vaporizada. Sabor herbal y suave."
     },
     {
       "sku": "ESP-01-16",
@@ -323,7 +323,7 @@ export const RECETARIO_DOMINICA: Recetario = {
       "variante": "16 oz",
       "precio": 80,
       "nota": "16 oz solo para llevar.",
-      "descripcion": ""
+      "descripcion": "Mística, serena y verde como un sueño. Té verde matcha japonés con leche vaporizada. Sabor herbal y suave."
     },
     {
       "sku": "ESP-02-12",
@@ -332,7 +332,7 @@ export const RECETARIO_DOMINICA: Recetario = {
       "variante": "12 oz",
       "precio": 65,
       "nota": "16 oz solo para llevar.",
-      "descripcion": ""
+      "descripcion": "Surrealista y lila, como sus cuadros. Raíz de taro con leche. Dulce y cremoso, con notas de vainilla."
     },
     {
       "sku": "ESP-02-16",
@@ -341,7 +341,7 @@ export const RECETARIO_DOMINICA: Recetario = {
       "variante": "16 oz",
       "precio": 75,
       "nota": "16 oz solo para llevar.",
-      "descripcion": ""
+      "descripcion": "Surrealista y lila, como sus cuadros. Raíz de taro con leche. Dulce y cremoso, con notas de vainilla."
     },
     {
       "sku": "ESP-03-12",
@@ -350,7 +350,7 @@ export const RECETARIO_DOMINICA: Recetario = {
       "variante": "12 oz",
       "precio": 65,
       "nota": "16 oz solo para llevar.",
-      "descripcion": ""
+      "descripcion": "Fuego, especias y espíritu libre. Té negro con canela, jengibre y cardamomo, con leche vaporizada."
     },
     {
       "sku": "ESP-03-16",
@@ -359,7 +359,7 @@ export const RECETARIO_DOMINICA: Recetario = {
       "variante": "16 oz",
       "precio": 75,
       "nota": "16 oz solo para llevar.",
-      "descripcion": ""
+      "descripcion": "Fuego, especias y espíritu libre. Té negro con canela, jengibre y cardamomo, con leche vaporizada."
     },
     {
       "sku": "ESP-04-12",
@@ -368,7 +368,7 @@ export const RECETARIO_DOMINICA: Recetario = {
       "variante": "12 oz",
       "precio": 70,
       "nota": "16 oz solo para llevar.",
-      "descripcion": ""
+      "descripcion": "Atrevida, especiada y con doble chispa. Chai latte con un shot de espresso. Especias y café en una sola taza."
     },
     {
       "sku": "ESP-04-16",
@@ -377,7 +377,7 @@ export const RECETARIO_DOMINICA: Recetario = {
       "variante": "16 oz",
       "precio": 80,
       "nota": "16 oz solo para llevar.",
-      "descripcion": ""
+      "descripcion": "Atrevida, especiada y con doble chispa. Chai latte con un shot de espresso. Especias y café en una sola taza."
     },
     {
       "sku": "ESP-05-12",
@@ -386,7 +386,7 @@ export const RECETARIO_DOMINICA: Recetario = {
       "variante": "12 oz",
       "precio": 70,
       "nota": "16 oz solo para llevar.",
-      "descripcion": ""
+      "descripcion": "Suave y tropical como un bolero. Espresso con leche vaporizada y coco. Cremoso y ligero."
     },
     {
       "sku": "ESP-05-16",
@@ -395,7 +395,7 @@ export const RECETARIO_DOMINICA: Recetario = {
       "variante": "16 oz",
       "precio": 80,
       "nota": "16 oz solo para llevar.",
-      "descripcion": ""
+      "descripcion": "Suave y tropical como un bolero. Espresso con leche vaporizada y coco. Cremoso y ligero."
     },
     {
       "sku": "ESP-06-12",
@@ -404,7 +404,7 @@ export const RECETARIO_DOMINICA: Recetario = {
       "variante": "12 oz",
       "precio": 65,
       "nota": "16 oz solo para llevar.",
-      "descripcion": ""
+      "descripcion": "Ligera y elegante, como su danza. Leche vaporizada con chocolate blanco. Shot de espresso opcional, sin costo."
     },
     {
       "sku": "ESP-06-16",
@@ -413,7 +413,7 @@ export const RECETARIO_DOMINICA: Recetario = {
       "variante": "16 oz",
       "precio": 75,
       "nota": "16 oz solo para llevar.",
-      "descripcion": ""
+      "descripcion": "Ligera y elegante, como su danza. Leche vaporizada con chocolate blanco. Shot de espresso opcional, sin costo."
     },
     {
       "sku": "ESP-07-12",
@@ -422,7 +422,7 @@ export const RECETARIO_DOMINICA: Recetario = {
       "variante": "12 oz",
       "precio": 65,
       "nota": "16 oz solo para llevar.",
-      "descripcion": ""
+      "descripcion": "Raíz de Oaxaca: cacao y canela. Chocolate de mesa con canela y leche vaporizada. Shot de espresso opcional, sin costo."
     },
     {
       "sku": "ESP-07-16",
@@ -431,7 +431,7 @@ export const RECETARIO_DOMINICA: Recetario = {
       "variante": "16 oz",
       "precio": 75,
       "nota": "16 oz solo para llevar.",
-      "descripcion": ""
+      "descripcion": "Raíz de Oaxaca: cacao y canela. Chocolate de mesa con canela y leche vaporizada. Shot de espresso opcional, sin costo."
     },
     {
       "sku": "CAL-01-12",
@@ -440,7 +440,7 @@ export const RECETARIO_DOMINICA: Recetario = {
       "variante": "12 oz",
       "precio": 40,
       "nota": "",
-      "descripcion": ""
+      "descripcion": "La compañera de siempre. Espresso alargado con agua caliente. Suave y aromático."
     },
     {
       "sku": "CAL-01-16",
@@ -449,7 +449,7 @@ export const RECETARIO_DOMINICA: Recetario = {
       "variante": "16 oz",
       "precio": 50,
       "nota": "16 oz solo para llevar.",
-      "descripcion": ""
+      "descripcion": "La compañera de siempre. Espresso alargado con agua caliente. Suave y aromático."
     },
     {
       "sku": "CAL-02-12",
@@ -458,7 +458,7 @@ export const RECETARIO_DOMINICA: Recetario = {
       "variante": "12 oz",
       "precio": 50,
       "nota": "",
-      "descripcion": ""
+      "descripcion": "La Doña, coronada de espuma. Espresso con leche vaporizada y una capa gruesa de espuma."
     },
     {
       "sku": "CAL-02-16",
@@ -467,7 +467,7 @@ export const RECETARIO_DOMINICA: Recetario = {
       "variante": "16 oz",
       "precio": 60,
       "nota": "16 oz solo para llevar. Receta por confirmar.",
-      "descripcion": ""
+      "descripcion": "La Doña, coronada de espuma. Espresso con leche vaporizada y una capa gruesa de espuma."
     },
     {
       "sku": "FRI-01",
@@ -476,7 +476,7 @@ export const RECETARIO_DOMINICA: Recetario = {
       "variante": "16 oz / 400 ml",
       "precio": 60,
       "nota": "Para llevar 16 oz; restaurante vaso de 400 ml. Vaso lleno de hielo.",
-      "descripcion": ""
+      "descripcion": "Lola la Grande, siempre fresca. Dos shots de espresso con leche fría y hielo."
     },
     {
       "sku": "FRI-02",
@@ -485,7 +485,7 @@ export const RECETARIO_DOMINICA: Recetario = {
       "variante": "16 oz / 400 ml",
       "precio": 55,
       "nota": "Para llevar 16 oz; restaurante vaso de 400 ml. Vaso lleno de hielo.",
-      "descripcion": ""
+      "descripcion": "Brava y refrescante. Tres shots de espresso con agua y hielo."
     },
     {
       "sku": "LFR-01",
@@ -494,7 +494,7 @@ export const RECETARIO_DOMINICA: Recetario = {
       "variante": "16 oz / 400 ml",
       "precio": 75,
       "nota": "Para llevar 16 oz; restaurante vaso de 400 ml. Vaso lleno de hielo.",
-      "descripcion": ""
+      "descripcion": "Como agua para chocolate. Versión fría: Espresso con chocolate y leche fría y hielo."
     },
     {
       "sku": "LFR-02",
@@ -503,7 +503,7 @@ export const RECETARIO_DOMINICA: Recetario = {
       "variante": "16 oz / 400 ml",
       "precio": 75,
       "nota": "Para llevar 16 oz; restaurante vaso de 400 ml. Vaso lleno de hielo.",
-      "descripcion": ""
+      "descripcion": "Dorada y dulce, la última diva del cine. Versión fría: Espresso con leche fría y caramelo y hielo."
     },
     {
       "sku": "LFR-03",
@@ -512,7 +512,7 @@ export const RECETARIO_DOMINICA: Recetario = {
       "variante": "16 oz / 400 ml",
       "precio": 75,
       "nota": "Para llevar 16 oz; restaurante vaso de 400 ml. Vaso lleno de hielo.",
-      "descripcion": ""
+      "descripcion": "Suave y tropical como un bolero. Versión fría: Espresso con leche fría y coco y hielo."
     },
     {
       "sku": "LFR-04",
@@ -521,7 +521,7 @@ export const RECETARIO_DOMINICA: Recetario = {
       "variante": "16 oz / 400 ml",
       "precio": 75,
       "nota": "Para llevar 16 oz; restaurante vaso de 400 ml. Vaso lleno de hielo.",
-      "descripcion": ""
+      "descripcion": "Ligera y elegante, como su danza. Versión fría: Leche vaporizada con chocolate blanco y hielo."
     },
     {
       "sku": "LFR-05",
@@ -530,7 +530,7 @@ export const RECETARIO_DOMINICA: Recetario = {
       "variante": "16 oz / 400 ml",
       "precio": 75,
       "nota": "Para llevar 16 oz; restaurante vaso de 400 ml. Vaso lleno de hielo.",
-      "descripcion": ""
+      "descripcion": "Raíz de Oaxaca: cacao y canela. Versión fría: Chocolate de mesa con canela y leche fría y hielo."
     },
     {
       "sku": "LFR-06",
@@ -539,7 +539,7 @@ export const RECETARIO_DOMINICA: Recetario = {
       "variante": "16 oz / 400 ml",
       "precio": 75,
       "nota": "Para llevar 16 oz; restaurante vaso de 400 ml. Vaso lleno de hielo.",
-      "descripcion": ""
+      "descripcion": "Surrealista y lila, como sus cuadros. Versión fría: Raíz de taro con leche y hielo."
     },
     {
       "sku": "LFR-07",
@@ -548,7 +548,7 @@ export const RECETARIO_DOMINICA: Recetario = {
       "variante": "16 oz / 400 ml",
       "precio": 80,
       "nota": "Para llevar 16 oz; restaurante vaso de 400 ml. Vaso lleno de hielo.",
-      "descripcion": ""
+      "descripcion": "Mística, serena y verde como un sueño. Versión fría: Té verde matcha japonés con leche fría y hielo."
     },
     {
       "sku": "LFR-08",
@@ -557,7 +557,7 @@ export const RECETARIO_DOMINICA: Recetario = {
       "variante": "16 oz / 400 ml",
       "precio": 75,
       "nota": "Para llevar 16 oz; restaurante vaso de 400 ml. Vaso lleno de hielo.",
-      "descripcion": ""
+      "descripcion": "Fuego, especias y espíritu libre. Versión fría: Té negro con canela, jengibre y cardamomo, con leche fría y hielo."
     },
     {
       "sku": "LFR-09",
@@ -566,7 +566,7 @@ export const RECETARIO_DOMINICA: Recetario = {
       "variante": "16 oz / 400 ml",
       "precio": 75,
       "nota": "Para llevar 16 oz; restaurante vaso de 400 ml. Vaso lleno de hielo.",
-      "descripcion": ""
+      "descripcion": "Atrevida, especiada y con doble chispa. Versión fría: Chai latte con un shot de espresso y hielo."
     },
     {
       "sku": "FRA-01",
@@ -575,7 +575,7 @@ export const RECETARIO_DOMINICA: Recetario = {
       "variante": "16 oz / 400 ml",
       "precio": 80,
       "nota": "Para llevar 16 oz; restaurante vaso de 400 ml.",
-      "descripcion": ""
+      "descripcion": "Nuestro chocolate blanco, en frappé: licuado con leche y hielo."
     },
     {
       "sku": "FRA-02",
@@ -584,7 +584,7 @@ export const RECETARIO_DOMINICA: Recetario = {
       "variante": "16 oz / 400 ml",
       "precio": 80,
       "nota": "Para llevar 16 oz; restaurante vaso de 400 ml.",
-      "descripcion": ""
+      "descripcion": "Nuestro chocolate mexicano, en frappé: licuado con leche y hielo."
     },
     {
       "sku": "FRA-03",
@@ -593,7 +593,7 @@ export const RECETARIO_DOMINICA: Recetario = {
       "variante": "16 oz / 400 ml",
       "precio": 80,
       "nota": "Para llevar 16 oz; restaurante vaso de 400 ml.",
-      "descripcion": ""
+      "descripcion": "Nuestro chai, en frappé: licuado con leche y hielo."
     },
     {
       "sku": "FRA-04",
@@ -602,7 +602,7 @@ export const RECETARIO_DOMINICA: Recetario = {
       "variante": "16 oz / 400 ml",
       "precio": 80,
       "nota": "Para llevar 16 oz; restaurante vaso de 400 ml.",
-      "descripcion": ""
+      "descripcion": "Nuestro dirty chai, en frappé: licuado con leche y hielo."
     },
     {
       "sku": "FRA-05",
@@ -611,7 +611,7 @@ export const RECETARIO_DOMINICA: Recetario = {
       "variante": "16 oz / 400 ml",
       "precio": 85,
       "nota": "Para llevar 16 oz; restaurante vaso de 400 ml.",
-      "descripcion": ""
+      "descripcion": "Nuestro matcha, en frappé: licuado con leche y hielo."
     },
     {
       "sku": "FRA-06",
@@ -620,7 +620,7 @@ export const RECETARIO_DOMINICA: Recetario = {
       "variante": "16 oz / 400 ml",
       "precio": 85,
       "nota": "Para llevar 16 oz; restaurante vaso de 400 ml.",
-      "descripcion": ""
+      "descripcion": "Nuestro taro, en frappé: licuado con leche y hielo."
     },
     {
       "sku": "FRA-07",
@@ -629,7 +629,7 @@ export const RECETARIO_DOMINICA: Recetario = {
       "variante": "16 oz / 400 ml",
       "precio": 85,
       "nota": "Para llevar 16 oz; restaurante vaso de 400 ml.",
-      "descripcion": ""
+      "descripcion": "Nuestro mocha, en frappé: licuado con leche y hielo."
     },
     {
       "sku": "FRA-08",
@@ -638,7 +638,7 @@ export const RECETARIO_DOMINICA: Recetario = {
       "variante": "16 oz / 400 ml",
       "precio": 85,
       "nota": "Para llevar 16 oz; restaurante vaso de 400 ml.",
-      "descripcion": ""
+      "descripcion": "Nuestro caramel, en frappé: licuado con leche y hielo."
     },
     {
       "sku": "FRA-09",
@@ -647,7 +647,7 @@ export const RECETARIO_DOMINICA: Recetario = {
       "variante": "16 oz / 400 ml",
       "precio": 85,
       "nota": "Para llevar 16 oz; restaurante vaso de 400 ml.",
-      "descripcion": ""
+      "descripcion": "Nuestro coco, en frappé: licuado con leche y hielo."
     },
     {
       "sku": "FRE-01",
@@ -656,7 +656,7 @@ export const RECETARIO_DOMINICA: Recetario = {
       "variante": "400 ml",
       "precio": 45,
       "nota": "2 limones pequeños.",
-      "descripcion": ""
+      "descripcion": "Alegre como el Ballet Folklórico. Limón recién exprimido con agua natural."
     },
     {
       "sku": "FRE-02",
@@ -665,7 +665,7 @@ export const RECETARIO_DOMINICA: Recetario = {
       "variante": "400 ml",
       "precio": 45,
       "nota": "2 limones pequeños.",
-      "descripcion": ""
+      "descripcion": "Alegre como el Ballet Folklórico. Limón recién exprimido con agua mineral."
     },
     {
       "sku": "FRE-03",
@@ -674,7 +674,7 @@ export const RECETARIO_DOMINICA: Recetario = {
       "variante": "400 ml",
       "precio": 45,
       "nota": "Receta por confirmar.",
-      "descripcion": ""
+      "descripcion": "Con todo el sol de Yucatán. Naranja recién exprimida con agua natural."
     },
     {
       "sku": "FRE-04",
@@ -683,7 +683,7 @@ export const RECETARIO_DOMINICA: Recetario = {
       "variante": "400 ml",
       "precio": 45,
       "nota": "Receta por confirmar.",
-      "descripcion": ""
+      "descripcion": "Con todo el sol de Yucatán. Naranja recién exprimida con agua mineral."
     },
     {
       "sku": "FRE-05",
@@ -692,7 +692,7 @@ export const RECETARIO_DOMINICA: Recetario = {
       "variante": "400 ml",
       "precio": 35,
       "nota": "Sabor del día (otros sabores).",
-      "descripcion": ""
+      "descripcion": "Fresca y con voz propia. Agua fresca del día. Pregunta por el sabor."
     },
     {
       "sku": "FRE-06",
@@ -701,7 +701,7 @@ export const RECETARIO_DOMINICA: Recetario = {
       "variante": "400 ml",
       "precio": 35,
       "nota": "Concentrado 3.71 L rinde 22.7 L.",
-      "descripcion": ""
+      "descripcion": "Fresca y con voz propia. Agua fresca de horchata."
     },
     {
       "sku": "FRE-07",
@@ -710,7 +710,7 @@ export const RECETARIO_DOMINICA: Recetario = {
       "variante": "400 ml",
       "precio": 35,
       "nota": "Concentrado 5 L rinde 50 L.",
-      "descripcion": ""
+      "descripcion": "Fresca y con voz propia. Agua fresca de jamaica."
     },
     {
       "sku": "REF-01",
@@ -719,7 +719,7 @@ export const RECETARIO_DOMINICA: Recetario = {
       "variante": "",
       "precio": 25,
       "nota": "",
-      "descripcion": ""
+      "descripcion": "Refresco de 600 ml."
     },
     {
       "sku": "REF-02",
@@ -728,7 +728,7 @@ export const RECETARIO_DOMINICA: Recetario = {
       "variante": "",
       "precio": 25,
       "nota": "",
-      "descripcion": ""
+      "descripcion": "Refresco de 600 ml, sin azúcar."
     },
     {
       "sku": "MOD-01",
