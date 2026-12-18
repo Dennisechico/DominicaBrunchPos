@@ -5,6 +5,8 @@ import { DishCostingManager } from './DishCostingManager';
 import { IngredientsManager } from './IngredientsManager';
 import { ProductEditModal } from './ProductEditModal';
 import type { RecetarioResumen } from '../utils/importRecetario';
+import type { Recetario } from '../recetario/recetarioDominica';
+import { RecetarioImportModal } from './RecetarioImportModal';
 import {
   Boxes,
   Calculator,
@@ -41,7 +43,7 @@ interface InventoryAppProps {
   onUpdateRecipe?: (productId: string, newRecipe: RecipeItem[], isOriginal?: boolean, recipeYieldPortions?: number) => void;
   onClearAllData?: () => void;
   onLoadSampleTemplates?: () => void;
-  onImportRecetario?: () => RecetarioResumen;
+  onImportRecetario?: (recetario?: Recetario) => RecetarioResumen;
 }
 
 export const InventoryApp: React.FC<InventoryAppProps> = ({
@@ -66,6 +68,7 @@ export const InventoryApp: React.FC<InventoryAppProps> = ({
 
   // Product Edit / Create Modal State
   const [isProductModalOpen, setIsProductModalOpen] = useState<boolean>(false);
+  const [isImportOpen, setIsImportOpen] = useState<boolean>(false);
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
 
   // Success Toast
@@ -120,6 +123,18 @@ export const InventoryApp: React.FC<InventoryAppProps> = ({
         </div>
       )}
 
+      {onImportRecetario && (
+        <RecetarioImportModal
+          isOpen={isImportOpen}
+          onClose={() => setIsImportOpen(false)}
+          onImport={(recetario) => {
+            const r = onImportRecetario(recetario);
+            showToast('Recetario cargado.');
+            return r;
+          }}
+        />
+      )}
+
       {/* TOP HEADER */}
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-white p-6 rounded-3xl border border-stone-200 shadow-xl">
         <div className="space-y-1">
@@ -149,24 +164,9 @@ export const InventoryApp: React.FC<InventoryAppProps> = ({
 
           {onImportRecetario && (
             <button
-              onClick={() => {
-                if (
-                  confirm(
-                    '¿Cargar el recetario de Dominica?\n\nSe actualizan precios, recetas y costos de los platillos que ya tienes (sin tocar sus fotos) y se agregan las bebidas y platillos que faltan, con sus insumos.'
-                  )
-                ) {
-                  const r = onImportRecetario();
-                  const faltan = r.insumosSinPrecio.length
-                    ? `\n\nInsumos sin precio (captúralos en Insumos): ${r.insumosSinPrecio.join(', ')}.`
-                    : '';
-                  alert(
-                    `Recetario cargado.\n\n${r.actualizados.length} platillos actualizados y ${r.nuevos.length} nuevos.\n${r.insumosNuevos} insumos nuevos y ${r.insumosActualizados} actualizados.${faltan}`
-                  );
-                  showToast('Recetario de Dominica cargado.');
-                }
-              }}
+              onClick={() => setIsImportOpen(true)}
               className="py-2.5 px-4 bg-white hover:bg-[#1400B9]/5 text-[#1400B9] border border-[#1400B9]/30 rounded-2xl font-bold text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
-              title="Carga precios, recetas e insumos del recetario de Dominica"
+              title="Sube tus CSV o carga el recetario de Dominica"
             >
               <Layers className="w-3.5 h-3.5" />
               <span>Importar recetario</span>
