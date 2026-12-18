@@ -17,6 +17,7 @@ import {
 } from '../data/initialData';
 import { SoundService } from '../utils/audio';
 import { calculateDishCostSummary } from '../utils/costingCalculator';
+import { aplicarRecetario } from '../utils/importRecetario';
 
 const STORAGE_KEYS = {
   ORDERS: 'domenica_real_orders_v3',
@@ -656,6 +657,14 @@ export function useDomenicaStore() {
     setProducts((prev) => prev.filter((p) => p.id !== id));
   }, []);
 
+  // Carga el recetario de Dominica (insumos, recetas, precios y bebidas nuevas)
+  const importRecetario = useCallback(() => {
+    const result = aplicarRecetario(products, inventory);
+    setInventory(result.inventory);
+    setProducts(result.products);
+    return result.resumen;
+  }, [products, inventory]);
+
   // Completely clear all data to start from scratch with real data
   const clearAllData = useCallback(() => {
     setOrders([]);
@@ -723,6 +732,7 @@ export function useDomenicaStore() {
     clearAllData,
     loadSampleTemplates,
     resetSystem,
-    replaceProducts: setProducts
+    replaceProducts: setProducts,
+    importRecetario
   };
 }

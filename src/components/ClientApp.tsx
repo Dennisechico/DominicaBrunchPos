@@ -606,12 +606,14 @@ export const ClientApp: React.FC<ClientAppProps> = ({
                   <div>
                     {/* Image */}
                     <div className="relative h-48 w-full overflow-hidden bg-stone-100">
-                      <img
-                        src={product.imageUrl}
-                        alt={product.name}
-                        className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
-                        referrerPolicy="no-referrer"
-                      />
+                      {product.imageUrl && (
+                        <img
+                          src={product.imageUrl}
+                          alt={product.name}
+                          className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
+                          referrerPolicy="no-referrer"
+                        />
+                      )}
                       {product.engineeringCategory && (
                         <span className="absolute top-3 left-3 bg-stone-900/80 backdrop-blur-xs text-white text-[10px] font-bold px-2.5 py-1 rounded-full uppercase tracking-wider">
                           {product.engineeringCategory}
@@ -664,12 +666,14 @@ export const ClientApp: React.FC<ClientAppProps> = ({
             
             {/* Modal Header */}
             <div className="relative h-44 bg-stone-100 shrink-0">
-              <img
-                src={customizingProduct.imageUrl}
-                alt={customizingProduct.name}
-                className="w-full h-full object-cover"
-                referrerPolicy="no-referrer"
-              />
+              {customizingProduct.imageUrl && (
+                <img
+                  src={customizingProduct.imageUrl}
+                  alt={customizingProduct.name}
+                  className="w-full h-full object-cover"
+                  referrerPolicy="no-referrer"
+                />
+              )}
               <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent flex items-end p-5 pointer-events-none">
                 <div>
                   <h3 className="font-serif font-bold text-white text-xl leading-tight">

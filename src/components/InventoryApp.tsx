@@ -4,6 +4,7 @@ import { INITIAL_CATEGORIES } from '../data/initialData';
 import { DishCostingManager } from './DishCostingManager';
 import { IngredientsManager } from './IngredientsManager';
 import { ProductEditModal } from './ProductEditModal';
+import type { RecetarioResumen } from '../utils/importRecetario';
 import {
   Boxes,
   Calculator,
@@ -40,6 +41,7 @@ interface InventoryAppProps {
   onUpdateRecipe?: (productId: string, newRecipe: RecipeItem[], isOriginal?: boolean, recipeYieldPortions?: number) => void;
   onClearAllData?: () => void;
   onLoadSampleTemplates?: () => void;
+  onImportRecetario?: () => RecetarioResumen;
 }
 
 export const InventoryApp: React.FC<InventoryAppProps> = ({
@@ -55,7 +57,8 @@ export const InventoryApp: React.FC<InventoryAppProps> = ({
   onDeleteProduct,
   onUpdateRecipe,
   onClearAllData,
-  onLoadSampleTemplates
+  onLoadSampleTemplates,
+  onImportRecetario
 }) => {
   const [activeSubTab, setActiveSubTab] = useState<'costing' | 'catalog' | 'ingredients' | 'matrix' | 'stock'>('costing');
   const [editingStockId, setEditingStockId] = useState<string | null>(null);
@@ -143,6 +146,32 @@ export const InventoryApp: React.FC<InventoryAppProps> = ({
             <Plus className="w-4 h-4" />
             <span>+ Nuevo Platillo</span>
           </button>
+
+          {onImportRecetario && (
+            <button
+              onClick={() => {
+                if (
+                  confirm(
+                    '¿Cargar el recetario de Dominica?\n\nSe actualizan precios, recetas y costos de los platillos que ya tienes (sin tocar sus fotos) y se agregan las bebidas y platillos que faltan, con sus insumos.'
+                  )
+                ) {
+                  const r = onImportRecetario();
+                  const faltan = r.insumosSinPrecio.length
+                    ? `\n\nInsumos sin precio (captúralos en Insumos): ${r.insumosSinPrecio.join(', ')}.`
+                    : '';
+                  alert(
+                    `Recetario cargado.\n\n${r.actualizados.length} platillos actualizados y ${r.nuevos.length} nuevos.\n${r.insumosNuevos} insumos nuevos y ${r.insumosActualizados} actualizados.${faltan}`
+                  );
+                  showToast('Recetario de Dominica cargado.');
+                }
+              }}
+              className="py-2.5 px-4 bg-white hover:bg-[#1400B9]/5 text-[#1400B9] border border-[#1400B9]/30 rounded-2xl font-bold text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+              title="Carga precios, recetas e insumos del recetario de Dominica"
+            >
+              <Layers className="w-3.5 h-3.5" />
+              <span>Importar recetario</span>
+            </button>
+          )}
 
           {onClearAllData && (
             <button
