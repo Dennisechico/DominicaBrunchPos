@@ -42,7 +42,7 @@ export const RECETARIO_DOMINICA: Recetario = {
       "producto": "Josefa Ortiz de Domínguez",
       "categoria": "Chilaquiles",
       "variante": "",
-      "precio": 145.0,
+      "precio": 145,
       "nota": "",
       "descripcion": ""
     },
@@ -51,7 +51,7 @@ export const RECETARIO_DOMINICA: Recetario = {
       "producto": "Leona Vicario",
       "categoria": "Chilaquiles",
       "variante": "",
-      "precio": 150.0,
+      "precio": 150,
       "nota": "",
       "descripcion": ""
     },
@@ -60,7 +60,7 @@ export const RECETARIO_DOMINICA: Recetario = {
       "producto": "Sor Juana Inés de la Cruz",
       "categoria": "Chilaquiles",
       "variante": "",
-      "precio": 155.0,
+      "precio": 155,
       "nota": "",
       "descripcion": ""
     },
@@ -69,7 +69,7 @@ export const RECETARIO_DOMINICA: Recetario = {
       "producto": "Carmen Serdán",
       "categoria": "Chilaquiles",
       "variante": "",
-      "precio": 160.0,
+      "precio": 160,
       "nota": "",
       "descripcion": ""
     },
@@ -78,7 +78,7 @@ export const RECETARIO_DOMINICA: Recetario = {
       "producto": "Carlota de Bélgica",
       "categoria": "Baguettes",
       "variante": "",
-      "precio": 135.0,
+      "precio": 135,
       "nota": "",
       "descripcion": ""
     },
@@ -87,7 +87,7 @@ export const RECETARIO_DOMINICA: Recetario = {
       "producto": "Matilde Montoya",
       "categoria": "Baguettes",
       "variante": "",
-      "precio": 125.0,
+      "precio": 125,
       "nota": "",
       "descripcion": ""
     },
@@ -96,7 +96,7 @@ export const RECETARIO_DOMINICA: Recetario = {
       "producto": "Frida Kahlo",
       "categoria": "Sándwiches",
       "variante": "",
-      "precio": 145.0,
+      "precio": 145,
       "nota": "",
       "descripcion": ""
     },
@@ -105,7 +105,7 @@ export const RECETARIO_DOMINICA: Recetario = {
       "producto": "Dolores del Río",
       "categoria": "Sándwiches",
       "variante": "",
-      "precio": 135.0,
+      "precio": 135,
       "nota": "",
       "descripcion": ""
     },
@@ -114,7 +114,7 @@ export const RECETARIO_DOMINICA: Recetario = {
       "producto": "Rosario Castellanos",
       "categoria": "Sándwiches",
       "variante": "",
-      "precio": 130.0,
+      "precio": 130,
       "nota": "",
       "descripcion": ""
     },
@@ -123,7 +123,7 @@ export const RECETARIO_DOMINICA: Recetario = {
       "producto": "María Izquierdo",
       "categoria": "Sándwiches",
       "variante": "",
-      "precio": 135.0,
+      "precio": 135,
       "nota": "",
       "descripcion": ""
     },
@@ -132,7 +132,7 @@ export const RECETARIO_DOMINICA: Recetario = {
       "producto": "Elena Garro",
       "categoria": "Sándwiches",
       "variante": "",
-      "precio": 140.0,
+      "precio": 140,
       "nota": "",
       "descripcion": ""
     },
@@ -141,7 +141,7 @@ export const RECETARIO_DOMINICA: Recetario = {
       "producto": "Antonieta Rivas Mercado",
       "categoria": "Sándwiches",
       "variante": "",
-      "precio": 145.0,
+      "precio": 145,
       "nota": "",
       "descripcion": ""
     },
@@ -150,7 +150,7 @@ export const RECETARIO_DOMINICA: Recetario = {
       "producto": "Gertrudis Bocanegra",
       "categoria": "Waffles",
       "variante": "",
-      "precio": 120.0,
+      "precio": 120,
       "nota": "",
       "descripcion": ""
     },
@@ -159,7 +159,7 @@ export const RECETARIO_DOMINICA: Recetario = {
       "producto": "La Güera Rodríguez",
       "categoria": "Waffles",
       "variante": "",
-      "precio": 120.0,
+      "precio": 120,
       "nota": "",
       "descripcion": ""
     },
@@ -168,7 +168,7 @@ export const RECETARIO_DOMINICA: Recetario = {
       "producto": "Las Adelitas",
       "categoria": "Hotcakes",
       "variante": "",
-      "precio": 115.0,
+      "precio": 115,
       "nota": "Frutas, topping y líquido a elegir; costeado con la combinación más cara",
       "descripcion": ""
     },
@@ -177,7 +177,7 @@ export const RECETARIO_DOMINICA: Recetario = {
       "producto": "Rita Pérez de Moreno (pieza)",
       "categoria": "Quesabirrias",
       "variante": "",
-      "precio": 55.0,
+      "precio": 55,
       "nota": "",
       "descripcion": "Orgullo de Jalisco, con fuego y corazón.\nTortilla dorada en el consomé de la birria, rellena de birria de res deshebrada y queso fundido. Van con cebolla, cilantro, limón y un consomé caliente para remojar.\nPrecio por pieza. Solo viernes, sábado y domingo."
     },
@@ -186,7 +186,7 @@ export const RECETARIO_DOMINICA: Recetario = {
       "producto": "Juana Belén Gutiérrez (taco)",
       "categoria": "Tacos de guisado",
       "variante": "",
-      "precio": 18.0,
+      "precio": 18,
       "nota": "",
       "descripcion": "Del pueblo y para el pueblo; cada día una historia distinta.\nTaco de guisado del día en tortilla de maíz. Pregunta por el guisado de hoy.\nPrecio por taco."
     },
@@ -195,7 +195,7 @@ export const RECETARIO_DOMINICA: Recetario = {
       "producto": "Antonia Nava \"La Generala\"",
       "categoria": "Ensaladas",
       "variante": "",
-      "precio": 160.0,
+      "precio": 160,
       "nota": "",
       "descripcion": ""
     },
@@ -204,7 +204,7 @@ export const RECETARIO_DOMINICA: Recetario = {
       "producto": "Mariana Rodríguez del Toro",
       "categoria": "Ensaladas",
       "variante": "",
-      "precio": 165.0,
+      "precio": 165,
       "nota": "",
       "descripcion": ""
     },
@@ -213,7 +213,7 @@ export const RECETARIO_DOMINICA: Recetario = {
       "producto": "Extra pollo",
       "categoria": "Extras (modificador)",
       "variante": "",
-      "precio": 35.0,
+      "precio": 35,
       "nota": "",
       "descripcion": ""
     },
@@ -222,7 +222,7 @@ export const RECETARIO_DOMINICA: Recetario = {
       "producto": "Extra chistorra",
       "categoria": "Extras (modificador)",
       "variante": "",
-      "precio": 25.0,
+      "precio": 25,
       "nota": "",
       "descripcion": ""
     },
@@ -231,7 +231,7 @@ export const RECETARIO_DOMINICA: Recetario = {
       "producto": "Extra diezmillo",
       "categoria": "Extras (modificador)",
       "variante": "",
-      "precio": 35.0,
+      "precio": 35,
       "nota": "",
       "descripcion": ""
     },
@@ -240,7 +240,7 @@ export const RECETARIO_DOMINICA: Recetario = {
       "producto": "Dolores del Río (latte)",
       "categoria": "Café caliente",
       "variante": "12 oz",
-      "precio": 50.0,
+      "precio": 50,
       "nota": "16 oz solo para llevar. Receta por confirmar.",
       "descripcion": ""
     },
@@ -249,7 +249,7 @@ export const RECETARIO_DOMINICA: Recetario = {
       "producto": "Dolores del Río (latte)",
       "categoria": "Café caliente",
       "variante": "16 oz",
-      "precio": 60.0,
+      "precio": 60,
       "nota": "16 oz solo para llevar. Receta por confirmar.",
       "descripcion": ""
     },
@@ -258,7 +258,7 @@ export const RECETARIO_DOMINICA: Recetario = {
       "producto": "Laura Esquivel (mocha)",
       "categoria": "Café caliente",
       "variante": "12 oz",
-      "precio": 70.0,
+      "precio": 70,
       "nota": "16 oz solo para llevar.",
       "descripcion": ""
     },
@@ -267,7 +267,7 @@ export const RECETARIO_DOMINICA: Recetario = {
       "producto": "Laura Esquivel (mocha)",
       "categoria": "Café caliente",
       "variante": "16 oz",
-      "precio": 80.0,
+      "precio": 80,
       "nota": "16 oz solo para llevar.",
       "descripcion": ""
     },
@@ -276,7 +276,7 @@ export const RECETARIO_DOMINICA: Recetario = {
       "producto": "Silvia Pinal (caramel)",
       "categoria": "Café caliente",
       "variante": "12 oz",
-      "precio": 70.0,
+      "precio": 70,
       "nota": "16 oz solo para llevar.",
       "descripcion": ""
     },
@@ -285,7 +285,7 @@ export const RECETARIO_DOMINICA: Recetario = {
       "producto": "Silvia Pinal (caramel)",
       "categoria": "Café caliente",
       "variante": "16 oz",
-      "precio": 80.0,
+      "precio": 80,
       "nota": "16 oz solo para llevar.",
       "descripcion": ""
     },
@@ -294,7 +294,7 @@ export const RECETARIO_DOMINICA: Recetario = {
       "producto": "Frida Kahlo (latte de sabor)",
       "categoria": "Café caliente",
       "variante": "12 oz",
-      "precio": 70.0,
+      "precio": 70,
       "nota": "16 oz solo para llevar. Jarabe por confirmar.",
       "descripcion": ""
     },
@@ -303,7 +303,7 @@ export const RECETARIO_DOMINICA: Recetario = {
       "producto": "Frida Kahlo (latte de sabor)",
       "categoria": "Café caliente",
       "variante": "16 oz",
-      "precio": 80.0,
+      "precio": 80,
       "nota": "16 oz solo para llevar. Jarabe por confirmar.",
       "descripcion": ""
     },
@@ -312,7 +312,7 @@ export const RECETARIO_DOMINICA: Recetario = {
       "producto": "Remedios Varo (matcha)",
       "categoria": "Especialidad",
       "variante": "12 oz",
-      "precio": 70.0,
+      "precio": 70,
       "nota": "16 oz solo para llevar.",
       "descripcion": ""
     },
@@ -321,7 +321,7 @@ export const RECETARIO_DOMINICA: Recetario = {
       "producto": "Remedios Varo (matcha)",
       "categoria": "Especialidad",
       "variante": "16 oz",
-      "precio": 80.0,
+      "precio": 80,
       "nota": "16 oz solo para llevar.",
       "descripcion": ""
     },
@@ -330,7 +330,7 @@ export const RECETARIO_DOMINICA: Recetario = {
       "producto": "Leonora Carrington (taro)",
       "categoria": "Especialidad",
       "variante": "12 oz",
-      "precio": 65.0,
+      "precio": 65,
       "nota": "16 oz solo para llevar.",
       "descripcion": ""
     },
@@ -339,7 +339,7 @@ export const RECETARIO_DOMINICA: Recetario = {
       "producto": "Leonora Carrington (taro)",
       "categoria": "Especialidad",
       "variante": "16 oz",
-      "precio": 75.0,
+      "precio": 75,
       "nota": "16 oz solo para llevar.",
       "descripcion": ""
     },
@@ -348,7 +348,7 @@ export const RECETARIO_DOMINICA: Recetario = {
       "producto": "Nahui Olin (chai)",
       "categoria": "Especialidad",
       "variante": "12 oz",
-      "precio": 65.0,
+      "precio": 65,
       "nota": "16 oz solo para llevar.",
       "descripcion": ""
     },
@@ -357,7 +357,7 @@ export const RECETARIO_DOMINICA: Recetario = {
       "producto": "Nahui Olin (chai)",
       "categoria": "Especialidad",
       "variante": "16 oz",
-      "precio": 75.0,
+      "precio": 75,
       "nota": "16 oz solo para llevar.",
       "descripcion": ""
     },
@@ -366,7 +366,7 @@ export const RECETARIO_DOMINICA: Recetario = {
       "producto": "Lupe Vélez (dirty chai)",
       "categoria": "Especialidad",
       "variante": "12 oz",
-      "precio": 70.0,
+      "precio": 70,
       "nota": "16 oz solo para llevar.",
       "descripcion": ""
     },
@@ -375,7 +375,7 @@ export const RECETARIO_DOMINICA: Recetario = {
       "producto": "Lupe Vélez (dirty chai)",
       "categoria": "Especialidad",
       "variante": "16 oz",
-      "precio": 80.0,
+      "precio": 80,
       "nota": "16 oz solo para llevar.",
       "descripcion": ""
     },
@@ -384,7 +384,7 @@ export const RECETARIO_DOMINICA: Recetario = {
       "producto": "Consuelo (coco)",
       "categoria": "Especialidad",
       "variante": "12 oz",
-      "precio": 70.0,
+      "precio": 70,
       "nota": "16 oz solo para llevar.",
       "descripcion": ""
     },
@@ -393,7 +393,7 @@ export const RECETARIO_DOMINICA: Recetario = {
       "producto": "Consuelo (coco)",
       "categoria": "Especialidad",
       "variante": "16 oz",
-      "precio": 80.0,
+      "precio": 80,
       "nota": "16 oz solo para llevar.",
       "descripcion": ""
     },
@@ -402,7 +402,7 @@ export const RECETARIO_DOMINICA: Recetario = {
       "producto": "Nellie (chocolate blanco)",
       "categoria": "Especialidad",
       "variante": "12 oz",
-      "precio": 65.0,
+      "precio": 65,
       "nota": "16 oz solo para llevar.",
       "descripcion": ""
     },
@@ -411,7 +411,7 @@ export const RECETARIO_DOMINICA: Recetario = {
       "producto": "Nellie (chocolate blanco)",
       "categoria": "Especialidad",
       "variante": "16 oz",
-      "precio": 75.0,
+      "precio": 75,
       "nota": "16 oz solo para llevar.",
       "descripcion": ""
     },
@@ -420,7 +420,7 @@ export const RECETARIO_DOMINICA: Recetario = {
       "producto": "María Sabina (chocolate mexicano)",
       "categoria": "Especialidad",
       "variante": "12 oz",
-      "precio": 65.0,
+      "precio": 65,
       "nota": "16 oz solo para llevar.",
       "descripcion": ""
     },
@@ -429,7 +429,7 @@ export const RECETARIO_DOMINICA: Recetario = {
       "producto": "María Sabina (chocolate mexicano)",
       "categoria": "Especialidad",
       "variante": "16 oz",
-      "precio": 75.0,
+      "precio": 75,
       "nota": "16 oz solo para llevar.",
       "descripcion": ""
     },
@@ -438,7 +438,7 @@ export const RECETARIO_DOMINICA: Recetario = {
       "producto": "Margarita Maza (americano)",
       "categoria": "Café caliente",
       "variante": "12 oz",
-      "precio": 40.0,
+      "precio": 40,
       "nota": "",
       "descripcion": ""
     },
@@ -447,7 +447,7 @@ export const RECETARIO_DOMINICA: Recetario = {
       "producto": "Margarita Maza (americano)",
       "categoria": "Café caliente",
       "variante": "16 oz",
-      "precio": 50.0,
+      "precio": 50,
       "nota": "16 oz solo para llevar.",
       "descripcion": ""
     },
@@ -456,7 +456,7 @@ export const RECETARIO_DOMINICA: Recetario = {
       "producto": "María Félix (cappuccino)",
       "categoria": "Café caliente",
       "variante": "12 oz",
-      "precio": 50.0,
+      "precio": 50,
       "nota": "",
       "descripcion": ""
     },
@@ -465,7 +465,7 @@ export const RECETARIO_DOMINICA: Recetario = {
       "producto": "María Félix (cappuccino)",
       "categoria": "Café caliente",
       "variante": "16 oz",
-      "precio": 60.0,
+      "precio": 60,
       "nota": "16 oz solo para llevar. Receta por confirmar.",
       "descripcion": ""
     },
@@ -474,7 +474,7 @@ export const RECETARIO_DOMINICA: Recetario = {
       "producto": "Lola Beltrán (iced latte)",
       "categoria": "Fríos",
       "variante": "16 oz / 400 ml",
-      "precio": 60.0,
+      "precio": 60,
       "nota": "Para llevar 16 oz; restaurante vaso de 400 ml. Vaso lleno de hielo.",
       "descripcion": ""
     },
@@ -483,7 +483,7 @@ export const RECETARIO_DOMINICA: Recetario = {
       "producto": "Juana Gallo (iced americano)",
       "categoria": "Fríos",
       "variante": "16 oz / 400 ml",
-      "precio": 55.0,
+      "precio": 55,
       "nota": "Para llevar 16 oz; restaurante vaso de 400 ml. Vaso lleno de hielo.",
       "descripcion": ""
     },
@@ -492,7 +492,7 @@ export const RECETARIO_DOMINICA: Recetario = {
       "producto": "Laura Esquivel frío (mocha)",
       "categoria": "Lattes fríos",
       "variante": "16 oz / 400 ml",
-      "precio": 75.0,
+      "precio": 75,
       "nota": "Para llevar 16 oz; restaurante vaso de 400 ml. Vaso lleno de hielo.",
       "descripcion": ""
     },
@@ -501,7 +501,7 @@ export const RECETARIO_DOMINICA: Recetario = {
       "producto": "Silvia Pinal frío (caramel)",
       "categoria": "Lattes fríos",
       "variante": "16 oz / 400 ml",
-      "precio": 75.0,
+      "precio": 75,
       "nota": "Para llevar 16 oz; restaurante vaso de 400 ml. Vaso lleno de hielo.",
       "descripcion": ""
     },
@@ -510,7 +510,7 @@ export const RECETARIO_DOMINICA: Recetario = {
       "producto": "Consuelo frío (coco)",
       "categoria": "Lattes fríos",
       "variante": "16 oz / 400 ml",
-      "precio": 75.0,
+      "precio": 75,
       "nota": "Para llevar 16 oz; restaurante vaso de 400 ml. Vaso lleno de hielo.",
       "descripcion": ""
     },
@@ -519,7 +519,7 @@ export const RECETARIO_DOMINICA: Recetario = {
       "producto": "Nellie frío (chocolate blanco)",
       "categoria": "Lattes fríos",
       "variante": "16 oz / 400 ml",
-      "precio": 75.0,
+      "precio": 75,
       "nota": "Para llevar 16 oz; restaurante vaso de 400 ml. Vaso lleno de hielo.",
       "descripcion": ""
     },
@@ -528,7 +528,7 @@ export const RECETARIO_DOMINICA: Recetario = {
       "producto": "María Sabina frío (chocolate mexicano)",
       "categoria": "Lattes fríos",
       "variante": "16 oz / 400 ml",
-      "precio": 75.0,
+      "precio": 75,
       "nota": "Para llevar 16 oz; restaurante vaso de 400 ml. Vaso lleno de hielo.",
       "descripcion": ""
     },
@@ -537,7 +537,7 @@ export const RECETARIO_DOMINICA: Recetario = {
       "producto": "Leonora Carrington frío (taro)",
       "categoria": "Lattes fríos",
       "variante": "16 oz / 400 ml",
-      "precio": 75.0,
+      "precio": 75,
       "nota": "Para llevar 16 oz; restaurante vaso de 400 ml. Vaso lleno de hielo.",
       "descripcion": ""
     },
@@ -546,7 +546,7 @@ export const RECETARIO_DOMINICA: Recetario = {
       "producto": "Remedios Varo frío (matcha)",
       "categoria": "Lattes fríos",
       "variante": "16 oz / 400 ml",
-      "precio": 80.0,
+      "precio": 80,
       "nota": "Para llevar 16 oz; restaurante vaso de 400 ml. Vaso lleno de hielo.",
       "descripcion": ""
     },
@@ -555,7 +555,7 @@ export const RECETARIO_DOMINICA: Recetario = {
       "producto": "Nahui Olin frío (chai)",
       "categoria": "Lattes fríos",
       "variante": "16 oz / 400 ml",
-      "precio": 75.0,
+      "precio": 75,
       "nota": "Para llevar 16 oz; restaurante vaso de 400 ml. Vaso lleno de hielo.",
       "descripcion": ""
     },
@@ -564,7 +564,7 @@ export const RECETARIO_DOMINICA: Recetario = {
       "producto": "Lupe Vélez frío (dirty chai)",
       "categoria": "Lattes fríos",
       "variante": "16 oz / 400 ml",
-      "precio": 75.0,
+      "precio": 75,
       "nota": "Para llevar 16 oz; restaurante vaso de 400 ml. Vaso lleno de hielo.",
       "descripcion": ""
     },
@@ -573,7 +573,7 @@ export const RECETARIO_DOMINICA: Recetario = {
       "producto": "Frappé chocolate blanco",
       "categoria": "Frappés",
       "variante": "16 oz / 400 ml",
-      "precio": 80.0,
+      "precio": 80,
       "nota": "Para llevar 16 oz; restaurante vaso de 400 ml.",
       "descripcion": ""
     },
@@ -582,7 +582,7 @@ export const RECETARIO_DOMINICA: Recetario = {
       "producto": "Frappé chocolate mexicano",
       "categoria": "Frappés",
       "variante": "16 oz / 400 ml",
-      "precio": 80.0,
+      "precio": 80,
       "nota": "Para llevar 16 oz; restaurante vaso de 400 ml.",
       "descripcion": ""
     },
@@ -591,7 +591,7 @@ export const RECETARIO_DOMINICA: Recetario = {
       "producto": "Frappé chai",
       "categoria": "Frappés",
       "variante": "16 oz / 400 ml",
-      "precio": 80.0,
+      "precio": 80,
       "nota": "Para llevar 16 oz; restaurante vaso de 400 ml.",
       "descripcion": ""
     },
@@ -600,7 +600,7 @@ export const RECETARIO_DOMINICA: Recetario = {
       "producto": "Frappé dirty chai",
       "categoria": "Frappés",
       "variante": "16 oz / 400 ml",
-      "precio": 80.0,
+      "precio": 80,
       "nota": "Para llevar 16 oz; restaurante vaso de 400 ml.",
       "descripcion": ""
     },
@@ -609,7 +609,7 @@ export const RECETARIO_DOMINICA: Recetario = {
       "producto": "Frappé matcha",
       "categoria": "Frappés",
       "variante": "16 oz / 400 ml",
-      "precio": 85.0,
+      "precio": 85,
       "nota": "Para llevar 16 oz; restaurante vaso de 400 ml.",
       "descripcion": ""
     },
@@ -618,7 +618,7 @@ export const RECETARIO_DOMINICA: Recetario = {
       "producto": "Frappé taro",
       "categoria": "Frappés",
       "variante": "16 oz / 400 ml",
-      "precio": 85.0,
+      "precio": 85,
       "nota": "Para llevar 16 oz; restaurante vaso de 400 ml.",
       "descripcion": ""
     },
@@ -627,7 +627,7 @@ export const RECETARIO_DOMINICA: Recetario = {
       "producto": "Frappé mocha",
       "categoria": "Frappés",
       "variante": "16 oz / 400 ml",
-      "precio": 85.0,
+      "precio": 85,
       "nota": "Para llevar 16 oz; restaurante vaso de 400 ml.",
       "descripcion": ""
     },
@@ -636,7 +636,7 @@ export const RECETARIO_DOMINICA: Recetario = {
       "producto": "Frappé caramel",
       "categoria": "Frappés",
       "variante": "16 oz / 400 ml",
-      "precio": 85.0,
+      "precio": 85,
       "nota": "Para llevar 16 oz; restaurante vaso de 400 ml.",
       "descripcion": ""
     },
@@ -645,7 +645,7 @@ export const RECETARIO_DOMINICA: Recetario = {
       "producto": "Frappé coco",
       "categoria": "Frappés",
       "variante": "16 oz / 400 ml",
-      "precio": 85.0,
+      "precio": 85,
       "nota": "Para llevar 16 oz; restaurante vaso de 400 ml.",
       "descripcion": ""
     },
@@ -654,7 +654,7 @@ export const RECETARIO_DOMINICA: Recetario = {
       "producto": "Amalia Hernández (limonada natural)",
       "categoria": "Bebidas frescas",
       "variante": "400 ml",
-      "precio": 45.0,
+      "precio": 45,
       "nota": "2 limones pequeños.",
       "descripcion": ""
     },
@@ -663,7 +663,7 @@ export const RECETARIO_DOMINICA: Recetario = {
       "producto": "Amalia Hernández (limonada mineral)",
       "categoria": "Bebidas frescas",
       "variante": "400 ml",
-      "precio": 45.0,
+      "precio": 45,
       "nota": "2 limones pequeños.",
       "descripcion": ""
     },
@@ -672,7 +672,7 @@ export const RECETARIO_DOMINICA: Recetario = {
       "producto": "Elvia Carrillo Puerto (naranjada natural)",
       "categoria": "Bebidas frescas",
       "variante": "400 ml",
-      "precio": 45.0,
+      "precio": 45,
       "nota": "Receta por confirmar.",
       "descripcion": ""
     },
@@ -681,7 +681,7 @@ export const RECETARIO_DOMINICA: Recetario = {
       "producto": "Elvia Carrillo Puerto (naranjada mineral)",
       "categoria": "Bebidas frescas",
       "variante": "400 ml",
-      "precio": 45.0,
+      "precio": 45,
       "nota": "Receta por confirmar.",
       "descripcion": ""
     },
@@ -690,8 +690,26 @@ export const RECETARIO_DOMINICA: Recetario = {
       "producto": "Hermila Galindo (agua de sabor)",
       "categoria": "Bebidas frescas",
       "variante": "400 ml",
-      "precio": 35.0,
-      "nota": "Sabor del día; si es jamaica u horchata, cambiar concentrado.",
+      "precio": 35,
+      "nota": "Sabor del día (otros sabores).",
+      "descripcion": ""
+    },
+    {
+      "sku": "FRE-06",
+      "producto": "Hermila Galindo (agua de horchata)",
+      "categoria": "Bebidas frescas",
+      "variante": "400 ml",
+      "precio": 35,
+      "nota": "Concentrado 3.71 L rinde 22.7 L.",
+      "descripcion": ""
+    },
+    {
+      "sku": "FRE-07",
+      "producto": "Hermila Galindo (agua de jamaica)",
+      "categoria": "Bebidas frescas",
+      "variante": "400 ml",
+      "precio": 35,
+      "nota": "Concentrado 5 L rinde 50 L.",
       "descripcion": ""
     },
     {
@@ -699,7 +717,7 @@ export const RECETARIO_DOMINICA: Recetario = {
       "producto": "Coca-Cola 600 ml",
       "categoria": "Refrescos",
       "variante": "",
-      "precio": 25.0,
+      "precio": 25,
       "nota": "",
       "descripcion": ""
     },
@@ -708,7 +726,7 @@ export const RECETARIO_DOMINICA: Recetario = {
       "producto": "Coca-Cola Zero 600 ml",
       "categoria": "Refrescos",
       "variante": "",
-      "precio": 25.0,
+      "precio": 25,
       "nota": "",
       "descripcion": ""
     },
@@ -717,7 +735,7 @@ export const RECETARIO_DOMINICA: Recetario = {
       "producto": "Shot extra de espresso",
       "categoria": "Extras bebida (modificador)",
       "variante": "",
-      "precio": 15.0,
+      "precio": 15,
       "nota": "",
       "descripcion": ""
     },
@@ -726,7 +744,7 @@ export const RECETARIO_DOMINICA: Recetario = {
       "producto": "Leche vegetal (almendra, coco)",
       "categoria": "Extras bebida (modificador)",
       "variante": "",
-      "precio": 15.0,
+      "precio": 15,
       "nota": "Sustituye la leche entera (12 oz).",
       "descripcion": ""
     },
@@ -735,7 +753,7 @@ export const RECETARIO_DOMINICA: Recetario = {
       "producto": "Deslactosada",
       "categoria": "Extras bebida (modificador)",
       "variante": "",
-      "precio": 0.0,
+      "precio": 0,
       "nota": "Sustituye la leche entera (12 oz).",
       "descripcion": ""
     },
@@ -744,7 +762,7 @@ export const RECETARIO_DOMINICA: Recetario = {
       "producto": "Para llevar 12 oz",
       "categoria": "Empaque (modificador)",
       "variante": "",
-      "precio": 0.0,
+      "precio": 0,
       "nota": "",
       "descripcion": ""
     },
@@ -753,7 +771,7 @@ export const RECETARIO_DOMINICA: Recetario = {
       "producto": "Para llevar 16 oz",
       "categoria": "Empaque (modificador)",
       "variante": "",
-      "precio": 0.0,
+      "precio": 0,
       "nota": "",
       "descripcion": ""
     }
@@ -763,1624 +781,1624 @@ export const RECETARIO_DOMINICA: Recetario = {
       "sku": "CHI-01",
       "producto": "Josefa Ortiz de Domínguez",
       "insumo": "Totopos",
-      "cantidad": 80.0,
+      "cantidad": 80,
       "unidad": "g"
     },
     {
       "sku": "CHI-01",
       "producto": "Josefa Ortiz de Domínguez",
       "insumo": "Salsa verde tatemada (preparada)",
-      "cantidad": 250.0,
+      "cantidad": 250,
       "unidad": "ml"
     },
     {
       "sku": "CHI-01",
       "producto": "Josefa Ortiz de Domínguez",
       "insumo": "Crema",
-      "cantidad": 30.0,
+      "cantidad": 30,
       "unidad": "ml"
     },
     {
       "sku": "CHI-01",
       "producto": "Josefa Ortiz de Domínguez",
       "insumo": "Queso adobera",
-      "cantidad": 30.0,
+      "cantidad": 30,
       "unidad": "g"
     },
     {
       "sku": "CHI-01",
       "producto": "Josefa Ortiz de Domínguez",
       "insumo": "Cebolla morada",
-      "cantidad": 15.0,
+      "cantidad": 15,
       "unidad": "g"
     },
     {
       "sku": "CHI-01",
       "producto": "Josefa Ortiz de Domínguez",
       "insumo": "Frijoles refritos",
-      "cantidad": 80.0,
+      "cantidad": 80,
       "unidad": "g"
     },
     {
       "sku": "CHI-01",
       "producto": "Josefa Ortiz de Domínguez",
       "insumo": "Huevo",
-      "cantidad": 2.0,
+      "cantidad": 2,
       "unidad": "pz"
     },
     {
       "sku": "CHI-02",
       "producto": "Leona Vicario",
       "insumo": "Totopos",
-      "cantidad": 80.0,
+      "cantidad": 80,
       "unidad": "g"
     },
     {
       "sku": "CHI-02",
       "producto": "Leona Vicario",
       "insumo": "Salsa cremosa de chipotle (preparada)",
-      "cantidad": 250.0,
+      "cantidad": 250,
       "unidad": "ml"
     },
     {
       "sku": "CHI-02",
       "producto": "Leona Vicario",
       "insumo": "Crema",
-      "cantidad": 30.0,
+      "cantidad": 30,
       "unidad": "ml"
     },
     {
       "sku": "CHI-02",
       "producto": "Leona Vicario",
       "insumo": "Queso adobera",
-      "cantidad": 30.0,
+      "cantidad": 30,
       "unidad": "g"
     },
     {
       "sku": "CHI-02",
       "producto": "Leona Vicario",
       "insumo": "Cebolla morada",
-      "cantidad": 15.0,
+      "cantidad": 15,
       "unidad": "g"
     },
     {
       "sku": "CHI-02",
       "producto": "Leona Vicario",
       "insumo": "Frijoles refritos",
-      "cantidad": 80.0,
+      "cantidad": 80,
       "unidad": "g"
     },
     {
       "sku": "CHI-02",
       "producto": "Leona Vicario",
       "insumo": "Huevo",
-      "cantidad": 2.0,
+      "cantidad": 2,
       "unidad": "pz"
     },
     {
       "sku": "CHI-03",
       "producto": "Sor Juana Inés de la Cruz",
       "insumo": "Totopos",
-      "cantidad": 80.0,
+      "cantidad": 80,
       "unidad": "g"
     },
     {
       "sku": "CHI-03",
       "producto": "Sor Juana Inés de la Cruz",
       "insumo": "Salsa verde tatemada (preparada)",
-      "cantidad": 125.0,
+      "cantidad": 125,
       "unidad": "ml"
     },
     {
       "sku": "CHI-03",
       "producto": "Sor Juana Inés de la Cruz",
       "insumo": "Salsa roja (preparada)",
-      "cantidad": 125.0,
+      "cantidad": 125,
       "unidad": "ml"
     },
     {
       "sku": "CHI-03",
       "producto": "Sor Juana Inés de la Cruz",
       "insumo": "Crema",
-      "cantidad": 30.0,
+      "cantidad": 30,
       "unidad": "ml"
     },
     {
       "sku": "CHI-03",
       "producto": "Sor Juana Inés de la Cruz",
       "insumo": "Queso adobera",
-      "cantidad": 30.0,
+      "cantidad": 30,
       "unidad": "g"
     },
     {
       "sku": "CHI-03",
       "producto": "Sor Juana Inés de la Cruz",
       "insumo": "Frijoles refritos",
-      "cantidad": 80.0,
+      "cantidad": 80,
       "unidad": "g"
     },
     {
       "sku": "CHI-03",
       "producto": "Sor Juana Inés de la Cruz",
       "insumo": "Huevo",
-      "cantidad": 2.0,
+      "cantidad": 2,
       "unidad": "pz"
     },
     {
       "sku": "CHI-04",
       "producto": "Carmen Serdán",
       "insumo": "Totopos",
-      "cantidad": 80.0,
+      "cantidad": 80,
       "unidad": "g"
     },
     {
       "sku": "CHI-04",
       "producto": "Carmen Serdán",
       "insumo": "Salsa verde tatemada (preparada)",
-      "cantidad": 250.0,
+      "cantidad": 250,
       "unidad": "ml"
     },
     {
       "sku": "CHI-04",
       "producto": "Carmen Serdán",
       "insumo": "Pechuga de pollo",
-      "cantidad": 100.0,
+      "cantidad": 100,
       "unidad": "g"
     },
     {
       "sku": "CHI-04",
       "producto": "Carmen Serdán",
       "insumo": "Queso panela",
-      "cantidad": 30.0,
+      "cantidad": 30,
       "unidad": "g"
     },
     {
       "sku": "CHI-04",
       "producto": "Carmen Serdán",
       "insumo": "Aguacate",
-      "cantidad": 50.0,
+      "cantidad": 50,
       "unidad": "g"
     },
     {
       "sku": "CHI-04",
       "producto": "Carmen Serdán",
       "insumo": "Crema ligera",
-      "cantidad": 30.0,
+      "cantidad": 30,
       "unidad": "ml"
     },
     {
       "sku": "CHI-04",
       "producto": "Carmen Serdán",
       "insumo": "Huevo",
-      "cantidad": 2.0,
+      "cantidad": 2,
       "unidad": "pz"
     },
     {
       "sku": "BAG-01",
       "producto": "Carlota de Bélgica",
       "insumo": "Baguette",
-      "cantidad": 1.0,
+      "cantidad": 1,
       "unidad": "pz"
     },
     {
       "sku": "BAG-01",
       "producto": "Carlota de Bélgica",
       "insumo": "Jamón serrano",
-      "cantidad": 30.0,
+      "cantidad": 30,
       "unidad": "g"
     },
     {
       "sku": "BAG-01",
       "producto": "Carlota de Bélgica",
       "insumo": "Queso adobera",
-      "cantidad": 40.0,
+      "cantidad": 40,
       "unidad": "g"
     },
     {
       "sku": "BAG-01",
       "producto": "Carlota de Bélgica",
       "insumo": "Arúgula",
-      "cantidad": 10.0,
+      "cantidad": 10,
       "unidad": "g"
     },
     {
       "sku": "BAG-01",
       "producto": "Carlota de Bélgica",
       "insumo": "Jitomate",
-      "cantidad": 40.0,
+      "cantidad": 40,
       "unidad": "g"
     },
     {
       "sku": "BAG-01",
       "producto": "Carlota de Bélgica",
       "insumo": "Aceite de oliva",
-      "cantidad": 5.0,
+      "cantidad": 5,
       "unidad": "ml"
     },
     {
       "sku": "BAG-02",
       "producto": "Matilde Montoya",
       "insumo": "Baguette",
-      "cantidad": 1.0,
+      "cantidad": 1,
       "unidad": "pz"
     },
     {
       "sku": "BAG-02",
       "producto": "Matilde Montoya",
       "insumo": "Pechuga de pollo",
-      "cantidad": 100.0,
+      "cantidad": 100,
       "unidad": "g"
     },
     {
       "sku": "BAG-02",
       "producto": "Matilde Montoya",
       "insumo": "Queso adobera",
-      "cantidad": 40.0,
+      "cantidad": 40,
       "unidad": "g"
     },
     {
       "sku": "BAG-02",
       "producto": "Matilde Montoya",
       "insumo": "Lechuga",
-      "cantidad": 20.0,
+      "cantidad": 20,
       "unidad": "g"
     },
     {
       "sku": "BAG-02",
       "producto": "Matilde Montoya",
       "insumo": "Jitomate",
-      "cantidad": 40.0,
+      "cantidad": 40,
       "unidad": "g"
     },
     {
       "sku": "BAG-02",
       "producto": "Matilde Montoya",
       "insumo": "Cebolla morada",
-      "cantidad": 15.0,
+      "cantidad": 15,
       "unidad": "g"
     },
     {
       "sku": "SAN-01",
       "producto": "Frida Kahlo",
       "insumo": "Pan artesanal (porción)",
-      "cantidad": 1.0,
+      "cantidad": 1,
       "unidad": "pz"
     },
     {
       "sku": "SAN-01",
       "producto": "Frida Kahlo",
       "insumo": "Jamón serrano",
-      "cantidad": 30.0,
+      "cantidad": 30,
       "unidad": "g"
     },
     {
       "sku": "SAN-01",
       "producto": "Frida Kahlo",
       "insumo": "Queso adobera",
-      "cantidad": 40.0,
+      "cantidad": 40,
       "unidad": "g"
     },
     {
       "sku": "SAN-01",
       "producto": "Frida Kahlo",
       "insumo": "Aguacate",
-      "cantidad": 35.0,
+      "cantidad": 35,
       "unidad": "g"
     },
     {
       "sku": "SAN-01",
       "producto": "Frida Kahlo",
       "insumo": "Pera",
-      "cantidad": 30.0,
+      "cantidad": 30,
       "unidad": "g"
     },
     {
       "sku": "SAN-01",
       "producto": "Frida Kahlo",
       "insumo": "Arúgula",
-      "cantidad": 10.0,
+      "cantidad": 10,
       "unidad": "g"
     },
     {
       "sku": "SAN-02",
       "producto": "Dolores del Río",
       "insumo": "Pan artesanal (porción)",
-      "cantidad": 1.0,
+      "cantidad": 1,
       "unidad": "pz"
     },
     {
       "sku": "SAN-02",
       "producto": "Dolores del Río",
       "insumo": "Pechuga de pollo",
-      "cantidad": 80.0,
+      "cantidad": 80,
       "unidad": "g"
     },
     {
       "sku": "SAN-02",
       "producto": "Dolores del Río",
       "insumo": "Queso adobera",
-      "cantidad": 50.0,
+      "cantidad": 50,
       "unidad": "g"
     },
     {
       "sku": "SAN-02",
       "producto": "Dolores del Río",
       "insumo": "Lechuga",
-      "cantidad": 20.0,
+      "cantidad": 20,
       "unidad": "g"
     },
     {
       "sku": "SAN-02",
       "producto": "Dolores del Río",
       "insumo": "Jitomate",
-      "cantidad": 40.0,
+      "cantidad": 40,
       "unidad": "g"
     },
     {
       "sku": "SAN-02",
       "producto": "Dolores del Río",
       "insumo": "Aguacate",
-      "cantidad": 35.0,
+      "cantidad": 35,
       "unidad": "g"
     },
     {
       "sku": "SAN-02",
       "producto": "Dolores del Río",
       "insumo": "Cebolla caramelizada (preparada)",
-      "cantidad": 25.0,
+      "cantidad": 25,
       "unidad": "g"
     },
     {
       "sku": "SAN-03",
       "producto": "Rosario Castellanos",
       "insumo": "Pan artesanal (porción)",
-      "cantidad": 1.0,
+      "cantidad": 1,
       "unidad": "pz"
     },
     {
       "sku": "SAN-03",
       "producto": "Rosario Castellanos",
       "insumo": "Jamón ahumado",
-      "cantidad": 60.0,
+      "cantidad": 60,
       "unidad": "g"
     },
     {
       "sku": "SAN-03",
       "producto": "Rosario Castellanos",
       "insumo": "Queso panela",
-      "cantidad": 50.0,
+      "cantidad": 50,
       "unidad": "g"
     },
     {
       "sku": "SAN-03",
       "producto": "Rosario Castellanos",
       "insumo": "Aguacate",
-      "cantidad": 35.0,
+      "cantidad": 35,
       "unidad": "g"
     },
     {
       "sku": "SAN-03",
       "producto": "Rosario Castellanos",
       "insumo": "Espinaca",
-      "cantidad": 15.0,
+      "cantidad": 15,
       "unidad": "g"
     },
     {
       "sku": "SAN-03",
       "producto": "Rosario Castellanos",
       "insumo": "Jitomate",
-      "cantidad": 40.0,
+      "cantidad": 40,
       "unidad": "g"
     },
     {
       "sku": "SAN-04",
       "producto": "María Izquierdo",
       "insumo": "Pan artesanal (porción)",
-      "cantidad": 1.0,
+      "cantidad": 1,
       "unidad": "pz"
     },
     {
       "sku": "SAN-04",
       "producto": "María Izquierdo",
       "insumo": "Tocino",
-      "cantidad": 40.0,
+      "cantidad": 40,
       "unidad": "g"
     },
     {
       "sku": "SAN-04",
       "producto": "María Izquierdo",
       "insumo": "Queso adobera",
-      "cantidad": 50.0,
+      "cantidad": 50,
       "unidad": "g"
     },
     {
       "sku": "SAN-04",
       "producto": "María Izquierdo",
       "insumo": "Lechuga",
-      "cantidad": 15.0,
+      "cantidad": 15,
       "unidad": "g"
     },
     {
       "sku": "SAN-04",
       "producto": "María Izquierdo",
       "insumo": "Espinaca",
-      "cantidad": 15.0,
+      "cantidad": 15,
       "unidad": "g"
     },
     {
       "sku": "SAN-04",
       "producto": "María Izquierdo",
       "insumo": "Jitomate",
-      "cantidad": 40.0,
+      "cantidad": 40,
       "unidad": "g"
     },
     {
       "sku": "SAN-04",
       "producto": "María Izquierdo",
       "insumo": "Aguacate",
-      "cantidad": 35.0,
+      "cantidad": 35,
       "unidad": "g"
     },
     {
       "sku": "SAN-04",
       "producto": "María Izquierdo",
       "insumo": "Cebolla caramelizada (preparada)",
-      "cantidad": 25.0,
+      "cantidad": 25,
       "unidad": "g"
     },
     {
       "sku": "SAN-05",
       "producto": "Elena Garro",
       "insumo": "Pan artesanal (porción)",
-      "cantidad": 1.0,
+      "cantidad": 1,
       "unidad": "pz"
     },
     {
       "sku": "SAN-05",
       "producto": "Elena Garro",
       "insumo": "Chistorra",
-      "cantidad": 80.0,
+      "cantidad": 80,
       "unidad": "g"
     },
     {
       "sku": "SAN-05",
       "producto": "Elena Garro",
       "insumo": "Queso adobera",
-      "cantidad": 50.0,
+      "cantidad": 50,
       "unidad": "g"
     },
     {
       "sku": "SAN-05",
       "producto": "Elena Garro",
       "insumo": "Lechuga",
-      "cantidad": 15.0,
+      "cantidad": 15,
       "unidad": "g"
     },
     {
       "sku": "SAN-05",
       "producto": "Elena Garro",
       "insumo": "Arúgula",
-      "cantidad": 10.0,
+      "cantidad": 10,
       "unidad": "g"
     },
     {
       "sku": "SAN-05",
       "producto": "Elena Garro",
       "insumo": "Jitomate",
-      "cantidad": 40.0,
+      "cantidad": 40,
       "unidad": "g"
     },
     {
       "sku": "SAN-05",
       "producto": "Elena Garro",
       "insumo": "Aguacate",
-      "cantidad": 35.0,
+      "cantidad": 35,
       "unidad": "g"
     },
     {
       "sku": "SAN-05",
       "producto": "Elena Garro",
       "insumo": "Cebolla caramelizada (preparada)",
-      "cantidad": 25.0,
+      "cantidad": 25,
       "unidad": "g"
     },
     {
       "sku": "SAN-06",
       "producto": "Antonieta Rivas Mercado",
       "insumo": "Pan artesanal (porción)",
-      "cantidad": 1.0,
+      "cantidad": 1,
       "unidad": "pz"
     },
     {
       "sku": "SAN-06",
       "producto": "Antonieta Rivas Mercado",
       "insumo": "Diezmillo",
-      "cantidad": 80.0,
+      "cantidad": 80,
       "unidad": "g"
     },
     {
       "sku": "SAN-06",
       "producto": "Antonieta Rivas Mercado",
       "insumo": "Queso adobera",
-      "cantidad": 50.0,
+      "cantidad": 50,
       "unidad": "g"
     },
     {
       "sku": "SAN-06",
       "producto": "Antonieta Rivas Mercado",
       "insumo": "Lechuga",
-      "cantidad": 15.0,
+      "cantidad": 15,
       "unidad": "g"
     },
     {
       "sku": "SAN-06",
       "producto": "Antonieta Rivas Mercado",
       "insumo": "Arúgula",
-      "cantidad": 10.0,
+      "cantidad": 10,
       "unidad": "g"
     },
     {
       "sku": "SAN-06",
       "producto": "Antonieta Rivas Mercado",
       "insumo": "Jitomate",
-      "cantidad": 40.0,
+      "cantidad": 40,
       "unidad": "g"
     },
     {
       "sku": "SAN-06",
       "producto": "Antonieta Rivas Mercado",
       "insumo": "Aguacate",
-      "cantidad": 35.0,
+      "cantidad": 35,
       "unidad": "g"
     },
     {
       "sku": "SAN-06",
       "producto": "Antonieta Rivas Mercado",
       "insumo": "Cebolla caramelizada (preparada)",
-      "cantidad": 25.0,
+      "cantidad": 25,
       "unidad": "g"
     },
     {
       "sku": "WAF-01",
       "producto": "Gertrudis Bocanegra",
       "insumo": "Mezcla de brownie (waffle)",
-      "cantidad": 1.0,
+      "cantidad": 1,
       "unidad": "waffle"
     },
     {
       "sku": "WAF-01",
       "producto": "Gertrudis Bocanegra",
       "insumo": "Plátano",
-      "cantidad": 50.0,
+      "cantidad": 50,
       "unidad": "g"
     },
     {
       "sku": "WAF-01",
       "producto": "Gertrudis Bocanegra",
       "insumo": "Fresas",
-      "cantidad": 50.0,
+      "cantidad": 50,
       "unidad": "g"
     },
     {
       "sku": "WAF-01",
       "producto": "Gertrudis Bocanegra",
       "insumo": "Nuez",
-      "cantidad": 15.0,
+      "cantidad": 15,
       "unidad": "g"
     },
     {
       "sku": "WAF-01",
       "producto": "Gertrudis Bocanegra",
       "insumo": "Lechera",
-      "cantidad": 20.0,
+      "cantidad": 20,
       "unidad": "g"
     },
     {
       "sku": "WAF-01",
       "producto": "Gertrudis Bocanegra",
       "insumo": "Azúcar glass",
-      "cantidad": 5.0,
+      "cantidad": 5,
       "unidad": "g"
     },
     {
       "sku": "WAF-02",
       "producto": "La Güera Rodríguez",
       "insumo": "Mezcla para hotcakes y waffles",
-      "cantidad": 1.0,
+      "cantidad": 1,
       "unidad": "porción"
     },
     {
       "sku": "WAF-02",
       "producto": "La Güera Rodríguez",
       "insumo": "Canela molida",
-      "cantidad": 1.0,
+      "cantidad": 1,
       "unidad": "g"
     },
     {
       "sku": "WAF-02",
       "producto": "La Güera Rodríguez",
       "insumo": "Fresas",
-      "cantidad": 60.0,
+      "cantidad": 60,
       "unidad": "g"
     },
     {
       "sku": "WAF-02",
       "producto": "La Güera Rodríguez",
       "insumo": "Miel de maple",
-      "cantidad": 30.0,
+      "cantidad": 30,
       "unidad": "ml"
     },
     {
       "sku": "WAF-02",
       "producto": "La Güera Rodríguez",
       "insumo": "Azúcar glass",
-      "cantidad": 5.0,
+      "cantidad": 5,
       "unidad": "g"
     },
     {
       "sku": "HOT-01",
       "producto": "Las Adelitas",
       "insumo": "Mezcla para hotcakes y waffles",
-      "cantidad": 1.0,
+      "cantidad": 1,
       "unidad": "porción"
     },
     {
       "sku": "HOT-01",
       "producto": "Las Adelitas",
       "insumo": "Mantequilla",
-      "cantidad": 10.0,
+      "cantidad": 10,
       "unidad": "g"
     },
     {
       "sku": "HOT-01",
       "producto": "Las Adelitas",
       "insumo": "Azúcar glass",
-      "cantidad": 5.0,
+      "cantidad": 5,
       "unidad": "g"
     },
     {
       "sku": "HOT-01",
       "producto": "Las Adelitas",
       "insumo": "Fresas",
-      "cantidad": 40.0,
+      "cantidad": 40,
       "unidad": "g"
     },
     {
       "sku": "HOT-01",
       "producto": "Las Adelitas",
       "insumo": "Kiwi",
-      "cantidad": 40.0,
+      "cantidad": 40,
       "unidad": "g"
     },
     {
       "sku": "HOT-01",
       "producto": "Las Adelitas",
       "insumo": "Nuez",
-      "cantidad": 15.0,
+      "cantidad": 15,
       "unidad": "g"
     },
     {
       "sku": "HOT-01",
       "producto": "Las Adelitas",
       "insumo": "Lechera",
-      "cantidad": 20.0,
+      "cantidad": 20,
       "unidad": "g"
     },
     {
       "sku": "QBI-01",
       "producto": "Rita Pérez de Moreno (pieza)",
       "insumo": "Tortilla de maíz",
-      "cantidad": 1.0,
+      "cantidad": 1,
       "unidad": "pz"
     },
     {
       "sku": "QBI-01",
       "producto": "Rita Pérez de Moreno (pieza)",
       "insumo": "Birria de res (preparada)",
-      "cantidad": 25.0,
+      "cantidad": 25,
       "unidad": "g"
     },
     {
       "sku": "QBI-01",
       "producto": "Rita Pérez de Moreno (pieza)",
       "insumo": "Queso adobera",
-      "cantidad": 20.0,
+      "cantidad": 20,
       "unidad": "g"
     },
     {
       "sku": "QBI-01",
       "producto": "Rita Pérez de Moreno (pieza)",
       "insumo": "Consomé de birria",
-      "cantidad": 80.0,
+      "cantidad": 80,
       "unidad": "ml"
     },
     {
       "sku": "QBI-01",
       "producto": "Rita Pérez de Moreno (pieza)",
       "insumo": "Cebolla blanca",
-      "cantidad": 5.0,
+      "cantidad": 5,
       "unidad": "g"
     },
     {
       "sku": "QBI-01",
       "producto": "Rita Pérez de Moreno (pieza)",
       "insumo": "Cilantro",
-      "cantidad": 2.0,
+      "cantidad": 2,
       "unidad": "g"
     },
     {
       "sku": "QBI-01",
       "producto": "Rita Pérez de Moreno (pieza)",
       "insumo": "Limón",
-      "cantidad": 10.0,
+      "cantidad": 10,
       "unidad": "g"
     },
     {
       "sku": "TAC-01",
       "producto": "Juana Belén Gutiérrez (taco)",
       "insumo": "Tortilla de maíz",
-      "cantidad": 1.0,
+      "cantidad": 1,
       "unidad": "pz"
     },
     {
       "sku": "TAC-01",
       "producto": "Juana Belén Gutiérrez (taco)",
       "insumo": "Guisado del día",
-      "cantidad": 60.0,
+      "cantidad": 60,
       "unidad": "g"
     },
     {
       "sku": "ENS-01",
       "producto": "Antonia Nava \"La Generala\"",
       "insumo": "Spring mix orgánico (Earthbound)",
-      "cantidad": 80.0,
+      "cantidad": 80,
       "unidad": "g"
     },
     {
       "sku": "ENS-01",
       "producto": "Antonia Nava \"La Generala\"",
       "insumo": "Pechuga de pollo",
-      "cantidad": 100.0,
+      "cantidad": 100,
       "unidad": "g"
     },
     {
       "sku": "ENS-01",
       "producto": "Antonia Nava \"La Generala\"",
       "insumo": "Jitomate cherry",
-      "cantidad": 50.0,
+      "cantidad": 50,
       "unidad": "g"
     },
     {
       "sku": "ENS-01",
       "producto": "Antonia Nava \"La Generala\"",
       "insumo": "Pepino",
-      "cantidad": 40.0,
+      "cantidad": 40,
       "unidad": "g"
     },
     {
       "sku": "ENS-01",
       "producto": "Antonia Nava \"La Generala\"",
       "insumo": "Aguacate",
-      "cantidad": 40.0,
+      "cantidad": 40,
       "unidad": "g"
     },
     {
       "sku": "ENS-01",
       "producto": "Antonia Nava \"La Generala\"",
       "insumo": "Queso panela",
-      "cantidad": 40.0,
+      "cantidad": 40,
       "unidad": "g"
     },
     {
       "sku": "ENS-01",
       "producto": "Antonia Nava \"La Generala\"",
       "insumo": "Aderezo de la casa (preparado)",
-      "cantidad": 40.0,
+      "cantidad": 40,
       "unidad": "ml"
     },
     {
       "sku": "ENS-02",
       "producto": "Mariana Rodríguez del Toro",
       "insumo": "Spring mix orgánico (Earthbound)",
-      "cantidad": 90.0,
+      "cantidad": 90,
       "unidad": "g"
     },
     {
       "sku": "ENS-02",
       "producto": "Mariana Rodríguez del Toro",
       "insumo": "Jamón serrano",
-      "cantidad": 30.0,
+      "cantidad": 30,
       "unidad": "g"
     },
     {
       "sku": "ENS-02",
       "producto": "Mariana Rodríguez del Toro",
       "insumo": "Queso panela",
-      "cantidad": 40.0,
+      "cantidad": 40,
       "unidad": "g"
     },
     {
       "sku": "ENS-02",
       "producto": "Mariana Rodríguez del Toro",
       "insumo": "Pera",
-      "cantidad": 40.0,
+      "cantidad": 40,
       "unidad": "g"
     },
     {
       "sku": "ENS-02",
       "producto": "Mariana Rodríguez del Toro",
       "insumo": "Fresas",
-      "cantidad": 40.0,
+      "cantidad": 40,
       "unidad": "g"
     },
     {
       "sku": "ENS-02",
       "producto": "Mariana Rodríguez del Toro",
       "insumo": "Nuez",
-      "cantidad": 15.0,
+      "cantidad": 15,
       "unidad": "g"
     },
     {
       "sku": "ENS-02",
       "producto": "Mariana Rodríguez del Toro",
       "insumo": "Vinagreta balsámica con miel (preparada)",
-      "cantidad": 40.0,
+      "cantidad": 40,
       "unidad": "ml"
     },
     {
       "sku": "EXT-01",
       "producto": "Extra pollo",
       "insumo": "Pechuga de pollo",
-      "cantidad": 60.0,
+      "cantidad": 60,
       "unidad": "g"
     },
     {
       "sku": "EXT-02",
       "producto": "Extra chistorra",
       "insumo": "Chistorra",
-      "cantidad": 60.0,
+      "cantidad": 60,
       "unidad": "g"
     },
     {
       "sku": "EXT-03",
       "producto": "Extra diezmillo",
       "insumo": "Diezmillo",
-      "cantidad": 50.0,
+      "cantidad": 50,
       "unidad": "g"
     },
     {
       "sku": "CAL-03-12",
       "producto": "Dolores del Río (latte) · 12 oz",
       "insumo": "Leche entera",
-      "cantidad": 265.0,
+      "cantidad": 265,
       "unidad": "ml"
     },
     {
       "sku": "CAL-03-12",
       "producto": "Dolores del Río (latte) · 12 oz",
       "insumo": "Café en grano",
-      "cantidad": 9.0,
+      "cantidad": 9,
       "unidad": "g"
     },
     {
       "sku": "CAL-03-16",
       "producto": "Dolores del Río (latte) · 16 oz",
       "insumo": "Leche entera",
-      "cantidad": 350.0,
+      "cantidad": 350,
       "unidad": "ml"
     },
     {
       "sku": "CAL-03-16",
       "producto": "Dolores del Río (latte) · 16 oz",
       "insumo": "Café en grano",
-      "cantidad": 18.0,
+      "cantidad": 18,
       "unidad": "g"
     },
     {
       "sku": "CAL-04-12",
       "producto": "Laura Esquivel (mocha) · 12 oz",
       "insumo": "Leche entera",
-      "cantidad": 265.0,
+      "cantidad": 265,
       "unidad": "ml"
     },
     {
       "sku": "CAL-04-12",
       "producto": "Laura Esquivel (mocha) · 12 oz",
       "insumo": "Polvo mocha",
-      "cantidad": 30.0,
+      "cantidad": 30,
       "unidad": "g"
     },
     {
       "sku": "CAL-04-12",
       "producto": "Laura Esquivel (mocha) · 12 oz",
       "insumo": "Café en grano",
-      "cantidad": 9.0,
+      "cantidad": 9,
       "unidad": "g"
     },
     {
       "sku": "CAL-04-16",
       "producto": "Laura Esquivel (mocha) · 16 oz",
       "insumo": "Leche entera",
-      "cantidad": 350.0,
+      "cantidad": 350,
       "unidad": "ml"
     },
     {
       "sku": "CAL-04-16",
       "producto": "Laura Esquivel (mocha) · 16 oz",
       "insumo": "Polvo mocha",
-      "cantidad": 45.0,
+      "cantidad": 45,
       "unidad": "g"
     },
     {
       "sku": "CAL-04-16",
       "producto": "Laura Esquivel (mocha) · 16 oz",
       "insumo": "Café en grano",
-      "cantidad": 18.0,
+      "cantidad": 18,
       "unidad": "g"
     },
     {
       "sku": "CAL-05-12",
       "producto": "Silvia Pinal (caramel) · 12 oz",
       "insumo": "Leche entera",
-      "cantidad": 265.0,
+      "cantidad": 265,
       "unidad": "ml"
     },
     {
       "sku": "CAL-05-12",
       "producto": "Silvia Pinal (caramel) · 12 oz",
       "insumo": "Polvo caramelo",
-      "cantidad": 30.0,
+      "cantidad": 30,
       "unidad": "g"
     },
     {
       "sku": "CAL-05-12",
       "producto": "Silvia Pinal (caramel) · 12 oz",
       "insumo": "Café en grano",
-      "cantidad": 9.0,
+      "cantidad": 9,
       "unidad": "g"
     },
     {
       "sku": "CAL-05-16",
       "producto": "Silvia Pinal (caramel) · 16 oz",
       "insumo": "Leche entera",
-      "cantidad": 350.0,
+      "cantidad": 350,
       "unidad": "ml"
     },
     {
       "sku": "CAL-05-16",
       "producto": "Silvia Pinal (caramel) · 16 oz",
       "insumo": "Polvo caramelo",
-      "cantidad": 45.0,
+      "cantidad": 45,
       "unidad": "g"
     },
     {
       "sku": "CAL-05-16",
       "producto": "Silvia Pinal (caramel) · 16 oz",
       "insumo": "Café en grano",
-      "cantidad": 18.0,
+      "cantidad": 18,
       "unidad": "g"
     },
     {
       "sku": "CAL-06-12",
       "producto": "Frida Kahlo (latte de sabor) · 12 oz",
       "insumo": "Leche entera",
-      "cantidad": 265.0,
+      "cantidad": 265,
       "unidad": "ml"
     },
     {
       "sku": "CAL-06-12",
       "producto": "Frida Kahlo (latte de sabor) · 12 oz",
       "insumo": "Café en grano",
-      "cantidad": 9.0,
+      "cantidad": 9,
       "unidad": "g"
     },
     {
       "sku": "CAL-06-12",
       "producto": "Frida Kahlo (latte de sabor) · 12 oz",
       "insumo": "Jarabe saborizado",
-      "cantidad": 20.0,
+      "cantidad": 20,
       "unidad": "ml"
     },
     {
       "sku": "CAL-06-16",
       "producto": "Frida Kahlo (latte de sabor) · 16 oz",
       "insumo": "Leche entera",
-      "cantidad": 350.0,
+      "cantidad": 350,
       "unidad": "ml"
     },
     {
       "sku": "CAL-06-16",
       "producto": "Frida Kahlo (latte de sabor) · 16 oz",
       "insumo": "Café en grano",
-      "cantidad": 18.0,
+      "cantidad": 18,
       "unidad": "g"
     },
     {
       "sku": "CAL-06-16",
       "producto": "Frida Kahlo (latte de sabor) · 16 oz",
       "insumo": "Jarabe saborizado",
-      "cantidad": 30.0,
+      "cantidad": 30,
       "unidad": "ml"
     },
     {
       "sku": "ESP-01-12",
       "producto": "Remedios Varo (matcha) · 12 oz",
       "insumo": "Leche entera",
-      "cantidad": 265.0,
+      "cantidad": 265,
       "unidad": "ml"
     },
     {
       "sku": "ESP-01-12",
       "producto": "Remedios Varo (matcha) · 12 oz",
       "insumo": "Matcha",
-      "cantidad": 40.0,
+      "cantidad": 40,
       "unidad": "g"
     },
     {
       "sku": "ESP-01-16",
       "producto": "Remedios Varo (matcha) · 16 oz",
       "insumo": "Leche entera",
-      "cantidad": 360.0,
+      "cantidad": 360,
       "unidad": "ml"
     },
     {
       "sku": "ESP-01-16",
       "producto": "Remedios Varo (matcha) · 16 oz",
       "insumo": "Matcha",
-      "cantidad": 60.0,
+      "cantidad": 60,
       "unidad": "g"
     },
     {
       "sku": "ESP-02-12",
       "producto": "Leonora Carrington (taro) · 12 oz",
       "insumo": "Leche entera",
-      "cantidad": 265.0,
+      "cantidad": 265,
       "unidad": "ml"
     },
     {
       "sku": "ESP-02-12",
       "producto": "Leonora Carrington (taro) · 12 oz",
       "insumo": "Taro en polvo",
-      "cantidad": 30.0,
+      "cantidad": 30,
       "unidad": "g"
     },
     {
       "sku": "ESP-02-16",
       "producto": "Leonora Carrington (taro) · 16 oz",
       "insumo": "Leche entera",
-      "cantidad": 350.0,
+      "cantidad": 350,
       "unidad": "ml"
     },
     {
       "sku": "ESP-02-16",
       "producto": "Leonora Carrington (taro) · 16 oz",
       "insumo": "Taro en polvo",
-      "cantidad": 45.0,
+      "cantidad": 45,
       "unidad": "g"
     },
     {
       "sku": "ESP-03-12",
       "producto": "Nahui Olin (chai) · 12 oz",
       "insumo": "Leche entera",
-      "cantidad": 265.0,
+      "cantidad": 265,
       "unidad": "ml"
     },
     {
       "sku": "ESP-03-12",
       "producto": "Nahui Olin (chai) · 12 oz",
       "insumo": "Chai en polvo",
-      "cantidad": 10.0,
+      "cantidad": 10,
       "unidad": "g"
     },
     {
       "sku": "ESP-03-16",
       "producto": "Nahui Olin (chai) · 16 oz",
       "insumo": "Leche entera",
-      "cantidad": 350.0,
+      "cantidad": 350,
       "unidad": "ml"
     },
     {
       "sku": "ESP-03-16",
       "producto": "Nahui Olin (chai) · 16 oz",
       "insumo": "Chai en polvo",
-      "cantidad": 15.0,
+      "cantidad": 15,
       "unidad": "g"
     },
     {
       "sku": "ESP-04-12",
       "producto": "Lupe Vélez (dirty chai) · 12 oz",
       "insumo": "Leche entera",
-      "cantidad": 265.0,
+      "cantidad": 265,
       "unidad": "ml"
     },
     {
       "sku": "ESP-04-12",
       "producto": "Lupe Vélez (dirty chai) · 12 oz",
       "insumo": "Chai en polvo",
-      "cantidad": 10.0,
+      "cantidad": 10,
       "unidad": "g"
     },
     {
       "sku": "ESP-04-12",
       "producto": "Lupe Vélez (dirty chai) · 12 oz",
       "insumo": "Café en grano",
-      "cantidad": 9.0,
+      "cantidad": 9,
       "unidad": "g"
     },
     {
       "sku": "ESP-04-16",
       "producto": "Lupe Vélez (dirty chai) · 16 oz",
       "insumo": "Leche entera",
-      "cantidad": 350.0,
+      "cantidad": 350,
       "unidad": "ml"
     },
     {
       "sku": "ESP-04-16",
       "producto": "Lupe Vélez (dirty chai) · 16 oz",
       "insumo": "Chai en polvo",
-      "cantidad": 15.0,
+      "cantidad": 15,
       "unidad": "g"
     },
     {
       "sku": "ESP-04-16",
       "producto": "Lupe Vélez (dirty chai) · 16 oz",
       "insumo": "Café en grano",
-      "cantidad": 18.0,
+      "cantidad": 18,
       "unidad": "g"
     },
     {
       "sku": "ESP-05-12",
       "producto": "Consuelo (coco) · 12 oz",
       "insumo": "Leche entera",
-      "cantidad": 265.0,
+      "cantidad": 265,
       "unidad": "ml"
     },
     {
       "sku": "ESP-05-12",
       "producto": "Consuelo (coco) · 12 oz",
       "insumo": "Polvo coco",
-      "cantidad": 30.0,
+      "cantidad": 30,
       "unidad": "g"
     },
     {
       "sku": "ESP-05-12",
       "producto": "Consuelo (coco) · 12 oz",
       "insumo": "Café en grano",
-      "cantidad": 9.0,
+      "cantidad": 9,
       "unidad": "g"
     },
     {
       "sku": "ESP-05-16",
       "producto": "Consuelo (coco) · 16 oz",
       "insumo": "Leche entera",
-      "cantidad": 350.0,
+      "cantidad": 350,
       "unidad": "ml"
     },
     {
       "sku": "ESP-05-16",
       "producto": "Consuelo (coco) · 16 oz",
       "insumo": "Polvo coco",
-      "cantidad": 45.0,
+      "cantidad": 45,
       "unidad": "g"
     },
     {
       "sku": "ESP-05-16",
       "producto": "Consuelo (coco) · 16 oz",
       "insumo": "Café en grano",
-      "cantidad": 18.0,
+      "cantidad": 18,
       "unidad": "g"
     },
     {
       "sku": "ESP-06-12",
       "producto": "Nellie (chocolate blanco) · 12 oz",
       "insumo": "Leche entera",
-      "cantidad": 265.0,
+      "cantidad": 265,
       "unidad": "ml"
     },
     {
       "sku": "ESP-06-12",
       "producto": "Nellie (chocolate blanco) · 12 oz",
       "insumo": "Polvo chocolate blanco",
-      "cantidad": 30.0,
+      "cantidad": 30,
       "unidad": "g"
     },
     {
       "sku": "ESP-06-12",
       "producto": "Nellie (chocolate blanco) · 12 oz",
       "insumo": "Café en grano",
-      "cantidad": 9.0,
+      "cantidad": 9,
       "unidad": "g"
     },
     {
       "sku": "ESP-06-16",
       "producto": "Nellie (chocolate blanco) · 16 oz",
       "insumo": "Leche entera",
-      "cantidad": 350.0,
+      "cantidad": 350,
       "unidad": "ml"
     },
     {
       "sku": "ESP-06-16",
       "producto": "Nellie (chocolate blanco) · 16 oz",
       "insumo": "Polvo chocolate blanco",
-      "cantidad": 45.0,
+      "cantidad": 45,
       "unidad": "g"
     },
     {
       "sku": "ESP-06-16",
       "producto": "Nellie (chocolate blanco) · 16 oz",
       "insumo": "Café en grano",
-      "cantidad": 18.0,
+      "cantidad": 18,
       "unidad": "g"
     },
     {
       "sku": "ESP-07-12",
       "producto": "María Sabina (chocolate mexicano) · 12 oz",
       "insumo": "Leche entera",
-      "cantidad": 265.0,
+      "cantidad": 265,
       "unidad": "ml"
     },
     {
       "sku": "ESP-07-12",
       "producto": "María Sabina (chocolate mexicano) · 12 oz",
       "insumo": "Polvo chocolate mexicano",
-      "cantidad": 30.0,
+      "cantidad": 30,
       "unidad": "g"
     },
     {
       "sku": "ESP-07-12",
       "producto": "María Sabina (chocolate mexicano) · 12 oz",
       "insumo": "Café en grano",
-      "cantidad": 9.0,
+      "cantidad": 9,
       "unidad": "g"
     },
     {
       "sku": "ESP-07-16",
       "producto": "María Sabina (chocolate mexicano) · 16 oz",
       "insumo": "Leche entera",
-      "cantidad": 350.0,
+      "cantidad": 350,
       "unidad": "ml"
     },
     {
       "sku": "ESP-07-16",
       "producto": "María Sabina (chocolate mexicano) · 16 oz",
       "insumo": "Polvo chocolate mexicano",
-      "cantidad": 45.0,
+      "cantidad": 45,
       "unidad": "g"
     },
     {
       "sku": "ESP-07-16",
       "producto": "María Sabina (chocolate mexicano) · 16 oz",
       "insumo": "Café en grano",
-      "cantidad": 18.0,
+      "cantidad": 18,
       "unidad": "g"
     },
     {
       "sku": "CAL-01-12",
       "producto": "Margarita Maza (americano) · 12 oz",
       "insumo": "Café en grano",
-      "cantidad": 18.0,
+      "cantidad": 18,
       "unidad": "g"
     },
     {
       "sku": "CAL-01-16",
       "producto": "Margarita Maza (americano) · 16 oz",
       "insumo": "Café en grano",
-      "cantidad": 27.0,
+      "cantidad": 27,
       "unidad": "g"
     },
     {
       "sku": "CAL-02-12",
       "producto": "María Félix (cappuccino) · 12 oz",
       "insumo": "Leche entera",
-      "cantidad": 140.0,
+      "cantidad": 140,
       "unidad": "ml"
     },
     {
       "sku": "CAL-02-12",
       "producto": "María Félix (cappuccino) · 12 oz",
       "insumo": "Café en grano",
-      "cantidad": 9.0,
+      "cantidad": 9,
       "unidad": "g"
     },
     {
       "sku": "CAL-02-16",
       "producto": "María Félix (cappuccino) · 16 oz",
       "insumo": "Leche entera",
-      "cantidad": 190.0,
+      "cantidad": 190,
       "unidad": "ml"
     },
     {
       "sku": "CAL-02-16",
       "producto": "María Félix (cappuccino) · 16 oz",
       "insumo": "Café en grano",
-      "cantidad": 18.0,
+      "cantidad": 18,
       "unidad": "g"
     },
     {
       "sku": "FRI-01",
       "producto": "Lola Beltrán (iced latte) · 16 oz / 400 ml",
       "insumo": "Leche entera",
-      "cantidad": 200.0,
+      "cantidad": 200,
       "unidad": "ml"
     },
     {
       "sku": "FRI-01",
       "producto": "Lola Beltrán (iced latte) · 16 oz / 400 ml",
       "insumo": "Café en grano",
-      "cantidad": 18.0,
+      "cantidad": 18,
       "unidad": "g"
     },
     {
       "sku": "FRI-02",
       "producto": "Juana Gallo (iced americano) · 16 oz / 400 ml",
       "insumo": "Café en grano",
-      "cantidad": 27.0,
+      "cantidad": 27,
       "unidad": "g"
     },
     {
       "sku": "LFR-01",
       "producto": "Laura Esquivel frío (mocha) · 16 oz / 400 ml",
       "insumo": "Leche entera",
-      "cantidad": 200.0,
+      "cantidad": 200,
       "unidad": "ml"
     },
     {
       "sku": "LFR-01",
       "producto": "Laura Esquivel frío (mocha) · 16 oz / 400 ml",
       "insumo": "Polvo mocha",
-      "cantidad": 45.0,
+      "cantidad": 45,
       "unidad": "g"
     },
     {
       "sku": "LFR-01",
       "producto": "Laura Esquivel frío (mocha) · 16 oz / 400 ml",
       "insumo": "Café en grano",
-      "cantidad": 18.0,
+      "cantidad": 18,
       "unidad": "g"
     },
     {
       "sku": "LFR-02",
       "producto": "Silvia Pinal frío (caramel) · 16 oz / 400 ml",
       "insumo": "Leche entera",
-      "cantidad": 200.0,
+      "cantidad": 200,
       "unidad": "ml"
     },
     {
       "sku": "LFR-02",
       "producto": "Silvia Pinal frío (caramel) · 16 oz / 400 ml",
       "insumo": "Polvo caramelo",
-      "cantidad": 45.0,
+      "cantidad": 45,
       "unidad": "g"
     },
     {
       "sku": "LFR-02",
       "producto": "Silvia Pinal frío (caramel) · 16 oz / 400 ml",
       "insumo": "Café en grano",
-      "cantidad": 18.0,
+      "cantidad": 18,
       "unidad": "g"
     },
     {
       "sku": "LFR-03",
       "producto": "Consuelo frío (coco) · 16 oz / 400 ml",
       "insumo": "Leche entera",
-      "cantidad": 200.0,
+      "cantidad": 200,
       "unidad": "ml"
     },
     {
       "sku": "LFR-03",
       "producto": "Consuelo frío (coco) · 16 oz / 400 ml",
       "insumo": "Polvo coco",
-      "cantidad": 45.0,
+      "cantidad": 45,
       "unidad": "g"
     },
     {
       "sku": "LFR-03",
       "producto": "Consuelo frío (coco) · 16 oz / 400 ml",
       "insumo": "Café en grano",
-      "cantidad": 18.0,
+      "cantidad": 18,
       "unidad": "g"
     },
     {
       "sku": "LFR-04",
       "producto": "Nellie frío (chocolate blanco) · 16 oz / 400 ml",
       "insumo": "Leche entera",
-      "cantidad": 200.0,
+      "cantidad": 200,
       "unidad": "ml"
     },
     {
       "sku": "LFR-04",
       "producto": "Nellie frío (chocolate blanco) · 16 oz / 400 ml",
       "insumo": "Polvo chocolate blanco",
-      "cantidad": 45.0,
+      "cantidad": 45,
       "unidad": "g"
     },
     {
       "sku": "LFR-04",
       "producto": "Nellie frío (chocolate blanco) · 16 oz / 400 ml",
       "insumo": "Café en grano",
-      "cantidad": 18.0,
+      "cantidad": 18,
       "unidad": "g"
     },
     {
       "sku": "LFR-05",
       "producto": "María Sabina frío (chocolate mexicano) · 16 oz / 400 ml",
       "insumo": "Leche entera",
-      "cantidad": 200.0,
+      "cantidad": 200,
       "unidad": "ml"
     },
     {
       "sku": "LFR-05",
       "producto": "María Sabina frío (chocolate mexicano) · 16 oz / 400 ml",
       "insumo": "Polvo chocolate mexicano",
-      "cantidad": 45.0,
+      "cantidad": 45,
       "unidad": "g"
     },
     {
       "sku": "LFR-05",
       "producto": "María Sabina frío (chocolate mexicano) · 16 oz / 400 ml",
       "insumo": "Café en grano",
-      "cantidad": 18.0,
+      "cantidad": 18,
       "unidad": "g"
     },
     {
       "sku": "LFR-06",
       "producto": "Leonora Carrington frío (taro) · 16 oz / 400 ml",
       "insumo": "Leche entera",
-      "cantidad": 200.0,
+      "cantidad": 200,
       "unidad": "ml"
     },
     {
       "sku": "LFR-06",
       "producto": "Leonora Carrington frío (taro) · 16 oz / 400 ml",
       "insumo": "Taro en polvo",
-      "cantidad": 45.0,
+      "cantidad": 45,
       "unidad": "g"
     },
     {
       "sku": "LFR-07",
       "producto": "Remedios Varo frío (matcha) · 16 oz / 400 ml",
       "insumo": "Leche entera",
-      "cantidad": 200.0,
+      "cantidad": 200,
       "unidad": "ml"
     },
     {
       "sku": "LFR-07",
       "producto": "Remedios Varo frío (matcha) · 16 oz / 400 ml",
       "insumo": "Matcha",
-      "cantidad": 50.0,
+      "cantidad": 50,
       "unidad": "g"
     },
     {
       "sku": "LFR-08",
       "producto": "Nahui Olin frío (chai) · 16 oz / 400 ml",
       "insumo": "Leche entera",
-      "cantidad": 200.0,
+      "cantidad": 200,
       "unidad": "ml"
     },
     {
       "sku": "LFR-08",
       "producto": "Nahui Olin frío (chai) · 16 oz / 400 ml",
       "insumo": "Chai en polvo",
-      "cantidad": 15.0,
+      "cantidad": 15,
       "unidad": "g"
     },
     {
       "sku": "LFR-09",
       "producto": "Lupe Vélez frío (dirty chai) · 16 oz / 400 ml",
       "insumo": "Leche entera",
-      "cantidad": 200.0,
+      "cantidad": 200,
       "unidad": "ml"
     },
     {
       "sku": "LFR-09",
       "producto": "Lupe Vélez frío (dirty chai) · 16 oz / 400 ml",
       "insumo": "Chai en polvo",
-      "cantidad": 15.0,
+      "cantidad": 15,
       "unidad": "g"
     },
     {
       "sku": "LFR-09",
       "producto": "Lupe Vélez frío (dirty chai) · 16 oz / 400 ml",
       "insumo": "Café en grano",
-      "cantidad": 18.0,
+      "cantidad": 18,
       "unidad": "g"
     },
     {
       "sku": "FRA-01",
       "producto": "Frappé chocolate blanco · 16 oz / 400 ml",
       "insumo": "Leche entera",
-      "cantidad": 240.0,
+      "cantidad": 240,
       "unidad": "ml"
     },
     {
       "sku": "FRA-01",
       "producto": "Frappé chocolate blanco · 16 oz / 400 ml",
       "insumo": "Polvo chocolate blanco",
-      "cantidad": 60.0,
+      "cantidad": 60,
       "unidad": "g"
     },
     {
       "sku": "FRA-01",
       "producto": "Frappé chocolate blanco · 16 oz / 400 ml",
       "insumo": "Azúcar",
-      "cantidad": 15.0,
+      "cantidad": 15,
       "unidad": "g"
     },
     {
       "sku": "FRA-02",
       "producto": "Frappé chocolate mexicano · 16 oz / 400 ml",
       "insumo": "Leche entera",
-      "cantidad": 240.0,
+      "cantidad": 240,
       "unidad": "ml"
     },
     {
       "sku": "FRA-02",
       "producto": "Frappé chocolate mexicano · 16 oz / 400 ml",
       "insumo": "Polvo chocolate mexicano",
-      "cantidad": 60.0,
+      "cantidad": 60,
       "unidad": "g"
     },
     {
       "sku": "FRA-02",
       "producto": "Frappé chocolate mexicano · 16 oz / 400 ml",
       "insumo": "Azúcar",
-      "cantidad": 15.0,
+      "cantidad": 15,
       "unidad": "g"
     },
     {
       "sku": "FRA-03",
       "producto": "Frappé chai · 16 oz / 400 ml",
       "insumo": "Leche entera",
-      "cantidad": 240.0,
+      "cantidad": 240,
       "unidad": "ml"
     },
     {
       "sku": "FRA-03",
       "producto": "Frappé chai · 16 oz / 400 ml",
       "insumo": "Chai en polvo",
-      "cantidad": 20.0,
+      "cantidad": 20,
       "unidad": "g"
     },
     {
       "sku": "FRA-03",
       "producto": "Frappé chai · 16 oz / 400 ml",
       "insumo": "Azúcar",
-      "cantidad": 15.0,
+      "cantidad": 15,
       "unidad": "g"
     },
     {
       "sku": "FRA-04",
       "producto": "Frappé dirty chai · 16 oz / 400 ml",
       "insumo": "Leche entera",
-      "cantidad": 180.0,
+      "cantidad": 180,
       "unidad": "ml"
     },
     {
       "sku": "FRA-04",
       "producto": "Frappé dirty chai · 16 oz / 400 ml",
       "insumo": "Chai en polvo",
-      "cantidad": 20.0,
+      "cantidad": 20,
       "unidad": "g"
     },
     {
       "sku": "FRA-04",
       "producto": "Frappé dirty chai · 16 oz / 400 ml",
       "insumo": "Café en grano",
-      "cantidad": 18.0,
+      "cantidad": 18,
       "unidad": "g"
     },
     {
       "sku": "FRA-04",
       "producto": "Frappé dirty chai · 16 oz / 400 ml",
       "insumo": "Azúcar",
-      "cantidad": 15.0,
+      "cantidad": 15,
       "unidad": "g"
     },
     {
       "sku": "FRA-05",
       "producto": "Frappé matcha · 16 oz / 400 ml",
       "insumo": "Leche entera",
-      "cantidad": 240.0,
+      "cantidad": 240,
       "unidad": "ml"
     },
     {
@@ -2394,252 +2412,280 @@ export const RECETARIO_DOMINICA: Recetario = {
       "sku": "FRA-06",
       "producto": "Frappé taro · 16 oz / 400 ml",
       "insumo": "Leche entera",
-      "cantidad": 240.0,
+      "cantidad": 240,
       "unidad": "ml"
     },
     {
       "sku": "FRA-06",
       "producto": "Frappé taro · 16 oz / 400 ml",
       "insumo": "Taro en polvo",
-      "cantidad": 60.0,
+      "cantidad": 60,
       "unidad": "g"
     },
     {
       "sku": "FRA-06",
       "producto": "Frappé taro · 16 oz / 400 ml",
       "insumo": "Azúcar",
-      "cantidad": 15.0,
+      "cantidad": 15,
       "unidad": "g"
     },
     {
       "sku": "FRA-07",
       "producto": "Frappé mocha · 16 oz / 400 ml",
       "insumo": "Leche entera",
-      "cantidad": 180.0,
+      "cantidad": 180,
       "unidad": "ml"
     },
     {
       "sku": "FRA-07",
       "producto": "Frappé mocha · 16 oz / 400 ml",
       "insumo": "Polvo mocha",
-      "cantidad": 60.0,
+      "cantidad": 60,
       "unidad": "g"
     },
     {
       "sku": "FRA-07",
       "producto": "Frappé mocha · 16 oz / 400 ml",
       "insumo": "Café en grano",
-      "cantidad": 18.0,
+      "cantidad": 18,
       "unidad": "g"
     },
     {
       "sku": "FRA-07",
       "producto": "Frappé mocha · 16 oz / 400 ml",
       "insumo": "Azúcar",
-      "cantidad": 15.0,
+      "cantidad": 15,
       "unidad": "g"
     },
     {
       "sku": "FRA-08",
       "producto": "Frappé caramel · 16 oz / 400 ml",
       "insumo": "Leche entera",
-      "cantidad": 180.0,
+      "cantidad": 180,
       "unidad": "ml"
     },
     {
       "sku": "FRA-08",
       "producto": "Frappé caramel · 16 oz / 400 ml",
       "insumo": "Polvo caramelo",
-      "cantidad": 60.0,
+      "cantidad": 60,
       "unidad": "g"
     },
     {
       "sku": "FRA-08",
       "producto": "Frappé caramel · 16 oz / 400 ml",
       "insumo": "Café en grano",
-      "cantidad": 18.0,
+      "cantidad": 18,
       "unidad": "g"
     },
     {
       "sku": "FRA-08",
       "producto": "Frappé caramel · 16 oz / 400 ml",
       "insumo": "Azúcar",
-      "cantidad": 15.0,
+      "cantidad": 15,
       "unidad": "g"
     },
     {
       "sku": "FRA-09",
       "producto": "Frappé coco · 16 oz / 400 ml",
       "insumo": "Leche entera",
-      "cantidad": 180.0,
+      "cantidad": 180,
       "unidad": "ml"
     },
     {
       "sku": "FRA-09",
       "producto": "Frappé coco · 16 oz / 400 ml",
       "insumo": "Polvo coco",
-      "cantidad": 60.0,
+      "cantidad": 60,
       "unidad": "g"
     },
     {
       "sku": "FRA-09",
       "producto": "Frappé coco · 16 oz / 400 ml",
       "insumo": "Café en grano",
-      "cantidad": 18.0,
+      "cantidad": 18,
       "unidad": "g"
     },
     {
       "sku": "FRA-09",
       "producto": "Frappé coco · 16 oz / 400 ml",
       "insumo": "Azúcar",
-      "cantidad": 15.0,
+      "cantidad": 15,
       "unidad": "g"
     },
     {
       "sku": "FRE-01",
       "producto": "Amalia Hernández (limonada natural) · 400 ml",
       "insumo": "Limón",
-      "cantidad": 60.0,
+      "cantidad": 60,
       "unidad": "g"
     },
     {
       "sku": "FRE-01",
       "producto": "Amalia Hernández (limonada natural) · 400 ml",
       "insumo": "Agua purificada (garrafón)",
-      "cantidad": 400.0,
+      "cantidad": 400,
       "unidad": "ml"
     },
     {
       "sku": "FRE-02",
       "producto": "Amalia Hernández (limonada mineral) · 400 ml",
       "insumo": "Limón",
-      "cantidad": 60.0,
+      "cantidad": 60,
       "unidad": "g"
     },
     {
       "sku": "FRE-02",
       "producto": "Amalia Hernández (limonada mineral) · 400 ml",
       "insumo": "Agua mineral",
-      "cantidad": 400.0,
+      "cantidad": 400,
       "unidad": "ml"
     },
     {
       "sku": "FRE-03",
       "producto": "Elvia Carrillo Puerto (naranjada natural) · 400 ml",
       "insumo": "Naranja",
-      "cantidad": 400.0,
+      "cantidad": 400,
       "unidad": "g"
     },
     {
       "sku": "FRE-03",
       "producto": "Elvia Carrillo Puerto (naranjada natural) · 400 ml",
       "insumo": "Agua purificada (garrafón)",
-      "cantidad": 200.0,
+      "cantidad": 200,
       "unidad": "ml"
     },
     {
       "sku": "FRE-04",
       "producto": "Elvia Carrillo Puerto (naranjada mineral) · 400 ml",
       "insumo": "Naranja",
-      "cantidad": 400.0,
+      "cantidad": 400,
       "unidad": "g"
     },
     {
       "sku": "FRE-04",
       "producto": "Elvia Carrillo Puerto (naranjada mineral) · 400 ml",
       "insumo": "Agua mineral",
-      "cantidad": 200.0,
+      "cantidad": 200,
       "unidad": "ml"
     },
     {
       "sku": "FRE-05",
       "producto": "Hermila Galindo (agua de sabor) · 400 ml",
       "insumo": "Saborizante para agua",
-      "cantidad": 20.0,
+      "cantidad": 20,
       "unidad": "ml"
     },
     {
       "sku": "FRE-05",
       "producto": "Hermila Galindo (agua de sabor) · 400 ml",
       "insumo": "Agua purificada (garrafón)",
-      "cantidad": 380.0,
+      "cantidad": 380,
+      "unidad": "ml"
+    },
+    {
+      "sku": "FRE-06",
+      "producto": "Hermila Galindo (agua de horchata) · 400 ml",
+      "insumo": "Agua de horchata (concentrado)",
+      "cantidad": 65,
+      "unidad": "ml"
+    },
+    {
+      "sku": "FRE-06",
+      "producto": "Hermila Galindo (agua de horchata) · 400 ml",
+      "insumo": "Agua purificada (garrafón)",
+      "cantidad": 335,
+      "unidad": "ml"
+    },
+    {
+      "sku": "FRE-07",
+      "producto": "Hermila Galindo (agua de jamaica) · 400 ml",
+      "insumo": "Agua de jamaica (concentrado)",
+      "cantidad": 40,
+      "unidad": "ml"
+    },
+    {
+      "sku": "FRE-07",
+      "producto": "Hermila Galindo (agua de jamaica) · 400 ml",
+      "insumo": "Agua purificada (garrafón)",
+      "cantidad": 360,
       "unidad": "ml"
     },
     {
       "sku": "REF-01",
       "producto": "Coca-Cola 600 ml",
       "insumo": "Coca-Cola 600 ml",
-      "cantidad": 1.0,
+      "cantidad": 1,
       "unidad": "pz"
     },
     {
       "sku": "REF-02",
       "producto": "Coca-Cola Zero 600 ml",
       "insumo": "Coca-Cola Zero 600 ml",
-      "cantidad": 1.0,
+      "cantidad": 1,
       "unidad": "pz"
     },
     {
       "sku": "MOD-01",
       "producto": "Shot extra de espresso",
       "insumo": "Café en grano",
-      "cantidad": 9.0,
+      "cantidad": 9,
       "unidad": "g"
     },
     {
       "sku": "MOD-02",
       "producto": "Leche vegetal (almendra, coco)",
       "insumo": "Leche vegetal",
-      "cantidad": 265.0,
+      "cantidad": 265,
       "unidad": "ml"
     },
     {
       "sku": "MOD-02",
       "producto": "Leche vegetal (almendra, coco)",
       "insumo": "Leche entera",
-      "cantidad": -265.0,
+      "cantidad": -265,
       "unidad": "ml"
     },
     {
       "sku": "MOD-03",
       "producto": "Deslactosada",
       "insumo": "Leche deslactosada",
-      "cantidad": 265.0,
+      "cantidad": 265,
       "unidad": "ml"
     },
     {
       "sku": "MOD-03",
       "producto": "Deslactosada",
       "insumo": "Leche entera",
-      "cantidad": -265.0,
+      "cantidad": -265,
       "unidad": "ml"
     },
     {
       "sku": "MOD-04",
       "producto": "Para llevar 12 oz",
       "insumo": "Vaso papel 12 oz",
-      "cantidad": 1.0,
+      "cantidad": 1,
       "unidad": "pz"
     },
     {
       "sku": "MOD-04",
       "producto": "Para llevar 12 oz",
       "insumo": "Tapa negra 10-20 oz",
-      "cantidad": 1.0,
+      "cantidad": 1,
       "unidad": "pz"
     },
     {
       "sku": "MOD-05",
       "producto": "Para llevar 16 oz",
       "insumo": "Vaso papel 16 oz",
-      "cantidad": 1.0,
+      "cantidad": 1,
       "unidad": "pz"
     },
     {
       "sku": "MOD-05",
       "producto": "Para llevar 16 oz",
       "insumo": "Tapa negra 10-20 oz",
-      "cantidad": 1.0,
+      "cantidad": 1,
       "unidad": "pz"
     }
   ],
@@ -3167,7 +3213,7 @@ export const RECETARIO_DOMINICA: Recetario = {
     {
       "insumo": "Agua de horchata (concentrado)",
       "unidad": "ml",
-      "cantidad": 3700,
+      "cantidad": 3710,
       "precio": 259,
       "rendimiento": 100,
       "categoria": "Barra & Bebidas"
