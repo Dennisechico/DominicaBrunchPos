@@ -4,6 +4,9 @@ import { INITIAL_CATEGORIES } from '../data/initialData';
 import { DishCostingManager } from './DishCostingManager';
 import { IngredientsManager } from './IngredientsManager';
 import { ProductEditModal } from './ProductEditModal';
+import type { RecetarioResumen } from '../utils/importRecetario';
+import type { Recetario } from '../recetario/recetarioDominica';
+import { RecetarioImportModal } from './RecetarioImportModal';
 import {
   Boxes,
   Calculator,
@@ -40,6 +43,7 @@ interface InventoryAppProps {
   onUpdateRecipe?: (productId: string, newRecipe: RecipeItem[], isOriginal?: boolean, recipeYieldPortions?: number) => void;
   onClearAllData?: () => void;
   onLoadSampleTemplates?: () => void;
+  onImportRecetario?: (recetario?: Recetario) => RecetarioResumen;
 }
 
 export const InventoryApp: React.FC<InventoryAppProps> = ({
@@ -55,7 +59,8 @@ export const InventoryApp: React.FC<InventoryAppProps> = ({
   onDeleteProduct,
   onUpdateRecipe,
   onClearAllData,
-  onLoadSampleTemplates
+  onLoadSampleTemplates,
+  onImportRecetario
 }) => {
   const [activeSubTab, setActiveSubTab] = useState<'costing' | 'catalog' | 'ingredients' | 'matrix' | 'stock'>('costing');
   const [editingStockId, setEditingStockId] = useState<string | null>(null);
@@ -63,6 +68,7 @@ export const InventoryApp: React.FC<InventoryAppProps> = ({
 
   // Product Edit / Create Modal State
   const [isProductModalOpen, setIsProductModalOpen] = useState<boolean>(false);
+  const [isImportOpen, setIsImportOpen] = useState<boolean>(false);
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
 
   // Success Toast
@@ -117,6 +123,18 @@ export const InventoryApp: React.FC<InventoryAppProps> = ({
         </div>
       )}
 
+      {onImportRecetario && (
+        <RecetarioImportModal
+          isOpen={isImportOpen}
+          onClose={() => setIsImportOpen(false)}
+          onImport={(recetario) => {
+            const r = onImportRecetario(recetario);
+            showToast('Recetario cargado.');
+            return r;
+          }}
+        />
+      )}
+
       {/* TOP HEADER */}
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-white p-6 rounded-3xl border border-stone-200 shadow-xl">
         <div className="space-y-1">
@@ -143,6 +161,17 @@ export const InventoryApp: React.FC<InventoryAppProps> = ({
             <Plus className="w-4 h-4" />
             <span>+ Nuevo Platillo</span>
           </button>
+
+          {onImportRecetario && (
+            <button
+              onClick={() => setIsImportOpen(true)}
+              className="py-2.5 px-4 bg-white hover:bg-[#1400B9]/5 text-[#1400B9] border border-[#1400B9]/30 rounded-2xl font-bold text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+              title="Sube tus CSV o carga el recetario de Dominica"
+            >
+              <Layers className="w-3.5 h-3.5" />
+              <span>Importar recetario</span>
+            </button>
+          )}
 
           {onClearAllData && (
             <button

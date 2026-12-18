@@ -58,6 +58,13 @@ export const INITIAL_CATEGORIES: Category[] = [
     printStation: 'kitchen'
   },
   {
+    id: 'cat-tacos',
+    name: 'Tacos de Guisado',
+    description: 'Taco de guisado del día en tortilla de maíz',
+    icon: 'UtensilsCrossed',
+    printStation: 'kitchen'
+  },
+  {
     id: 'cat-chai',
     name: 'Bebidas & Especialidades Chai',
     description: 'Infusiones especiadas con cardamomo, canela, jengibre y blends de autor',
@@ -68,6 +75,34 @@ export const INITIAL_CATEGORIES: Category[] = [
     id: 'cat-cafeteria',
     name: 'Cafetería Clásica',
     description: 'Granos de especialidad de Chiapas y Veracruz con tueste medio y extracción perfecta',
+    icon: 'Coffee',
+    printStation: 'bar'
+  },
+  {
+    id: 'cat-frios',
+    name: 'Fríos & Lattes Fríos',
+    description: 'Café y lattes con hielo; en el restaurante vaso de 400 ml, para llevar 16 oz',
+    icon: 'Coffee',
+    printStation: 'bar'
+  },
+  {
+    id: 'cat-frappes',
+    name: 'Frappés',
+    description: 'Nuestros sabores, en frappé',
+    icon: 'Coffee',
+    printStation: 'bar'
+  },
+  {
+    id: 'cat-bebidas-frescas',
+    name: 'Bebidas Frescas',
+    description: 'Limonadas, naranjadas y agua del día, 400 ml',
+    icon: 'Coffee',
+    printStation: 'bar'
+  },
+  {
+    id: 'cat-refrescos',
+    name: 'Refrescos',
+    description: 'Coca-Cola y Coca-Cola Zero de 600 ml',
     icon: 'Coffee',
     printStation: 'bar'
   }

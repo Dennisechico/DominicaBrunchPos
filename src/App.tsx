@@ -62,7 +62,8 @@ function MainApp() {
     clearAllData,
     loadSampleTemplates,
     resetSystem,
-    replaceProducts
+    replaceProducts,
+    importRecetario
   } = useDomenicaStore();
 
   const [receiptParamId, setReceiptParamId] = useState<string | null>(null);
@@ -453,6 +454,7 @@ function MainApp() {
             onUpdateRecipe={updateRecipeForProduct}
             onClearAllData={clearAllData}
             onLoadSampleTemplates={loadSampleTemplates}
+            onImportRecetario={importRecetario}
           />
         )}
 
