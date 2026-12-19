@@ -123,6 +123,8 @@ export const ComandasMonitor: React.FC<{ area?: 'cocina' | 'barra' }> = ({ area 
         onUpdateOrderStatus={updateStatus}
         onToggleItem={toggleItem}
         area={area}
+        sonido
+        cargado={loaded}
       />
     </div>
   );

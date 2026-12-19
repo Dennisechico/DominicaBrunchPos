@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 import { Order } from '../types';
 import { Tv, Bell, Clock, Sparkles, Volume2 } from 'lucide-react';
 import { SoundService } from '../utils/audio';
@@ -11,12 +11,6 @@ export const PatioDisplay: React.FC<PatioDisplayProps> = ({ orders }) => {
   const preparingOrders = orders.filter((o) => o.status === 'in_preparation' || o.status === 'pending');
   const readyOrders = orders.filter((o) => o.status === 'ready');
 
-  // Trigger sound when new order is ready
-  useEffect(() => {
-    if (readyOrders.length > 0) {
-      SoundService.playTurneroChime();
-    }
-  }, [readyOrders.length]);
 
   return (
     <div className="min-h-[calc(100vh-80px)] bg-stone-950 text-white p-4 sm:p-8 flex flex-col justify-between font-mono">

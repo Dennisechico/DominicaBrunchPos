@@ -15,7 +15,6 @@ import {
   INITIAL_INVENTORY,
   INITIAL_RECIPES
 } from '../data/initialData';
-import { SoundService } from '../utils/audio';
 import { calculateDishCostSummary } from '../utils/costingCalculator';
 import { aplicarRecetario } from '../utils/importRecetario';
 import type { Recetario } from '../recetario/recetarioDominica';
@@ -336,8 +335,6 @@ export function useDomenicaStore() {
     const handleMessage = (event: MessageEvent) => {
       if (event.data?.type === 'SYNC_ORDERS') {
         setOrders(event.data.orders);
-      } else if (event.data?.type === 'ORDER_READY') {
-        SoundService.playBuzzerAlert();
       }
     };
 
@@ -408,7 +405,6 @@ export function useDomenicaStore() {
         if (ord.id === orderId) {
           const isReadyNow = newStatus === 'ready' && ord.status !== 'ready';
           if (isReadyNow) {
-            SoundService.playBuzzerAlert();
             if (broadcastChannel) {
               broadcastChannel.postMessage({ type: 'ORDER_READY', orderId });
             }
@@ -449,7 +445,6 @@ export function useDomenicaStore() {
     setOrders((prev) => {
       const byId = new Map(remote.map((o) => [o.id, o]));
       let changed = false;
-      let becameReady = false;
       const next = prev.map((o) => {
         const r = byId.get(o.id);
         if (r && Date.parse(r.updatedAt) > Date.parse(o.updatedAt)) {
@@ -461,7 +456,7 @@ export function useDomenicaStore() {
             (r.readyAreas ?? []).slice().sort().join() !== (o.readyAreas ?? []).slice().sort().join();
           if (r.status === o.status && !itemsChanged && !areasChanged) return o;
           changed = true;
-          if (r.status === 'ready' && o.status !== 'ready') becameReady = true;
+
           return {
             ...o,
             status: r.status,
@@ -480,7 +475,6 @@ export function useDomenicaStore() {
       const localIds = new Set(prev.map((o) => o.id));
       const added = remote.filter((r) => !localIds.has(r.id));
       if (!changed && added.length === 0) return prev;
-      if (becameReady) SoundService.playBuzzerAlert();
       const merged =
         added.length > 0
           ? [...next, ...added].sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt))
