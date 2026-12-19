@@ -335,6 +335,65 @@ async function saveReportsStart(at: string | null) {
   }
 }
 
+// ---------- Cortes de caja ----------
+// Conteos manuales de efectivo y propinas. Se guardan en orders_state (fila 'cortes').
+const CORTES_ROW_ID = 'cortes';
+let cortes: any[] = [];
+
+async function loadCortes(): Promise<any[]> {
+  if (!SUPABASE_URL || !SUPABASE_KEY) return [];
+  try {
+    const res = await fetch(
+      `${SUPABASE_URL}/rest/v1/orders_state?id=eq.${CORTES_ROW_ID}&select=orders`,
+      { headers: supabaseHeaders(), signal: AbortSignal.timeout(10000) }
+    );
+    if (!res.ok) return [];
+    const rows = await res.json();
+    return Array.isArray(rows?.[0]?.orders) ? rows[0].orders : [];
+  } catch {
+    return [];
+  }
+}
+
+async function saveCortes(list: any[]) {
+  if (!SUPABASE_URL || !SUPABASE_KEY) return;
+  try {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/orders_state?on_conflict=id`, {
+      method: 'POST',
+      headers: { ...supabaseHeaders(), Prefer: 'resolution=merge-duplicates,return=minimal' },
+      body: JSON.stringify({ id: CORTES_ROW_ID, orders: list, updated_at: new Date().toISOString() }),
+      signal: AbortSignal.timeout(10000)
+    });
+    if (!res.ok) console.warn('Supabase no guardó los cortes:', res.status, await res.text());
+  } catch (err) {
+    console.warn('No se pudieron guardar los cortes:', err);
+  }
+}
+
+const isNum = (v: unknown) => typeof v === 'number' && Number.isFinite(v) && v >= 0 && v < 1e8;
+function cleanCorte(c: any) {
+  if (!c || typeof c !== 'object') return null;
+  if (typeof c.id !== 'string' || c.id.length > 80) return null;
+  if (typeof c.fecha !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(c.fecha)) return null;
+  if (![c.fondo, c.efectivoContado, c.propinasContadas].every(isNum)) return null;
+  if (c.terminalContado !== null && !isNum(c.terminalContado)) return null;
+  const s = c.sistema;
+  const keys = ['tickets', 'ventasEfectivo', 'propinasEfectivo', 'ventasTarjeta', 'propinasTarjeta', 'ventasOtros', 'propinasOtros', 'totalVentas', 'totalPropinas'];
+  if (!s || !keys.every((k) => isNum(s[k]))) return null;
+  return {
+    id: c.id,
+    fecha: c.fecha,
+    creadoEn: new Date().toISOString(),
+    responsable: String(c.responsable ?? '').slice(0, 80),
+    fondo: c.fondo,
+    efectivoContado: c.efectivoContado,
+    propinasContadas: c.propinasContadas,
+    terminalContado: c.terminalContado,
+    notas: String(c.notas ?? '').slice(0, 300),
+    sistema: Object.fromEntries(keys.map((k) => [k, s[k]]))
+  };
+}
+
 // ---------- App ----------
 
 const app = express();
@@ -608,6 +667,28 @@ app.put('/api/pos/reports-start', requireJson, async (_req, res) => {
   res.json({ at: reportsStartAt });
 });
 
+app.get('/api/pos/cortes', (_req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  res.json({ cortes });
+});
+
+app.post('/api/pos/cortes', requireJson, async (req, res) => {
+  const corte = cleanCorte(req.body?.corte);
+  if (!corte) {
+    res.status(400).json({ error: 'Corte inválido.' });
+    return;
+  }
+  cortes = [corte, ...cortes.filter((c) => c.id !== corte.id)].slice(0, 1000);
+  await saveCortes(cortes);
+  res.json({ ok: true, cortes });
+});
+
+app.delete('/api/pos/cortes/:id', requireJson, async (req, res) => {
+  cortes = cortes.filter((c) => c.id !== req.params.id);
+  await saveCortes(cortes);
+  res.json({ ok: true, cortes });
+});
+
 app.use('/api', (_req, res) => {
   res.status(404).json({ error: 'Ruta no encontrada.' });
 });
@@ -616,6 +697,7 @@ async function start() {
   const fromSupabase = await loadFromSupabase();
   if (fromSupabase) posProducts = fromSupabase;
   reportsStartAt = await loadReportsStart();
+  cortes = await loadCortes();
   const savedOrders = await loadOrdersFromSupabase();
   if (savedOrders) {
     posOrders = savedOrders;
