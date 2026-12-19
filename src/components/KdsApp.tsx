@@ -245,12 +245,31 @@ export const MOCK_KDS_ORDERS: Order[] = [
 /**
  * Síntesis de Sonido Web Audio API para Kitchen Display System
  */
-const playKitchenSound = (type: 'bell' | 'newOrder') => {
-  try {
+// Un solo AudioContext para toda la pantalla: el navegador lo deja sonar
+// después del primer toque/clic en la página (ver unlockKitchenAudio).
+let kitchenCtx: AudioContext | null = null;
+const getKitchenCtx = (): AudioContext => {
+  if (!kitchenCtx) {
     const AudioContextClass =
       window.AudioContext ||
       (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-    const ctx = new AudioContextClass();
+    kitchenCtx = new AudioContextClass();
+  }
+  return kitchenCtx;
+};
+const unlockKitchenAudio = () => {
+  try {
+    const ctx = getKitchenCtx();
+    if (ctx.state === 'suspended') void ctx.resume();
+  } catch {
+    /* sin audio */
+  }
+};
+
+const playKitchenSound = (type: 'bell' | 'newOrder') => {
+  try {
+    const ctx = getKitchenCtx();
+    if (ctx.state === 'suspended') void ctx.resume();
     const now = ctx.currentTime;
 
     if (type === 'bell') {
@@ -304,13 +323,19 @@ interface KdsAppProps {
   onToggleItem?: (orderId: string, itemId: string, done: boolean) => void;
   // Pantalla exclusiva de un área (links /cocina y /barra).
   area?: 'cocina' | 'barra';
+  // Solo las pantallas remotas de cocina/barra suenan al entrar una comanda nueva.
+  sonido?: boolean;
+  // false mientras la pantalla remota no ha recibido la primera lista (para no sonar al abrir).
+  cargado?: boolean;
 }
 
 export const KdsApp: React.FC<KdsAppProps> = ({
   orders: externalOrders,
   onUpdateOrderStatus,
   onToggleItem,
-  area
+  area,
+  sonido = false,
+  cargado
 }) => {
   // Solo se muestran las comandas reales de la caja (ya no las de ejemplo).
   const [ordersList, setOrdersList] = useState<Order[]>(() => externalOrders ?? []);
@@ -336,7 +361,8 @@ export const KdsApp: React.FC<KdsAppProps> = ({
 
   // Tick para actualizar cronómetros cada segundo
   const [currentTime, setCurrentTime] = useState<number>(Date.now());
-  const prevOrdersCountRef = useRef<number>(ordersList.length);
+  // Comandas ya vistas: solo suena cuando aparece un id nuevo (no por cada actualización).
+  const seenOrderIdsRef = useRef<Set<string> | null>(null);
 
   // Sincronizar si entran órdenes externas por props
   useEffect(() => {
@@ -385,21 +411,43 @@ export const KdsApp: React.FC<KdsAppProps> = ({
     return 'plancha_caliente';
   };
 
-  // Detectar nuevas órdenes para lanzar banner sonoro y visual
+  // Detectar comandas nuevas (por id) para lanzar banner y sonido una sola vez
   useEffect(() => {
-    if (ordersList.length > prevOrdersCountRef.current) {
-      const latestOrder = ordersList[ordersList.length - 1];
-      setNewOrderAlert({ show: true, orderNum: latestOrder.orderNumber });
-      if (soundEnabled) {
-        playKitchenSound('newOrder');
-      }
-      const timeout = setTimeout(() => {
-        setNewOrderAlert({ show: false });
-      }, 5000);
-      return () => clearTimeout(timeout);
+    if (cargado === false) return;
+    const lista = externalOrders ?? ordersList;
+    if (!seenOrderIdsRef.current) {
+      // Primera carga: lo que ya estaba en pantalla no suena.
+      seenOrderIdsRef.current = new Set(lista.map((o) => o.id));
+      return;
     }
-    prevOrdersCountRef.current = ordersList.length;
-  }, [ordersList, soundEnabled]);
+    const seen = seenOrderIdsRef.current;
+    const nuevas = lista.filter((o) => !seen.has(o.id));
+    lista.forEach((o) => seen.add(o.id));
+    const activas = nuevas.filter((o) => !['ready', 'completed', 'cancelled'].includes(o.status));
+    if (activas.length === 0) return;
+    setNewOrderAlert({ show: true, orderNum: activas[activas.length - 1].orderNumber });
+    if (sonido && soundEnabled) {
+      playKitchenSound('newOrder');
+    }
+  }, [externalOrders, ordersList, soundEnabled, sonido, cargado]);
+
+  useEffect(() => {
+    if (!newOrderAlert.show) return;
+    const timeout = setTimeout(() => setNewOrderAlert({ show: false }), 5000);
+    return () => clearTimeout(timeout);
+  }, [newOrderAlert]);
+
+  // El navegador solo deja sonar después de tocar la pantalla una vez.
+  useEffect(() => {
+    if (!sonido) return;
+    const unlock = () => unlockKitchenAudio();
+    window.addEventListener('pointerdown', unlock);
+    window.addEventListener('keydown', unlock);
+    return () => {
+      window.removeEventListener('pointerdown', unlock);
+      window.removeEventListener('keydown', unlock);
+    };
+  }, [sonido]);
 
   /**
    * Enrutamiento de Estaciones de Cocina:
@@ -513,9 +561,6 @@ export const KdsApp: React.FC<KdsAppProps> = ({
 
   // Marcar orden completa como lista en cocina
   const handleMarkOrderReady = (orderId: string) => {
-    if (soundEnabled) {
-      playKitchenSound('bell');
-    }
 
     // Actualizar estado local
     setOrdersList((prev) =>
