@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { Product, Order, OrderItem, PaymentMethod, SelectedOption, OptionGroup, SplitBillData } from '../types';
 import {
   CreditCard,
@@ -97,6 +97,9 @@ const QUICK_MODIFIERS = [
 
 export const PosApp: React.FC<PosAppProps> = ({ products, onCreateOrder }) => {
   const [cartItems, setCartItems] = useState<OrderItem[]>([]);
+  // 2x1 combinado: líneas elegidas para la promo (se cobra la más cara de cada par).
+  const [promoOpen, setPromoOpen] = useState(false);
+  const [promoIds, setPromoIds] = useState<string[]>([]);
   const [tableNumber, setTableNumber] = useState<string>('Mostrador / Caja');
   const [customerName, setCustomerName] = useState<string>('');
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('cash');
@@ -189,12 +192,14 @@ export const PosApp: React.FC<PosAppProps> = ({ products, onCreateOrder }) => {
     if (e) e.stopPropagation();
     setCartItems((prev) => {
       const existingIdx = prev.findIndex(
-        (i) => i.productId === product.id && i.selectedOptions.length === 0 && !i.notes
+        (i) =>
+          i.productId === product.id &&
+          i.selectedOptions.length === 0 &&
+          !i.notes &&
+          i.originalPrice === undefined
       );
       if (existingIdx !== -1) {
-        const updated = [...prev];
-        updated[existingIdx].quantity += 1;
-        return updated;
+        return prev.map((it, i) => (i === existingIdx ? { ...it, quantity: it.quantity + 1 } : it));
       }
       return [
         ...prev,
@@ -299,14 +304,86 @@ export const PosApp: React.FC<PosAppProps> = ({ products, onCreateOrder }) => {
 
   const handleUpdateQty = (idx: number, delta: number) => {
     setCartItems((prev) => {
-      const updated = [...prev];
-      const newQty = updated[idx].quantity + delta;
+      const newQty = prev[idx].quantity + delta;
       if (newQty <= 0) {
-        return updated.filter((_, i) => i !== idx);
+        return prev.filter((_, i) => i !== idx);
       }
-      updated[idx].quantity = newQty;
-      return updated;
+      return prev.map((it, i) => (i === idx ? { ...it, quantity: newQty } : it));
     });
+  };
+
+  // 2x1 / cortesía: deja una pieza en $0 (si hay varias, separa una en su propia línea).
+  const handleMakeFree = (idx: number) => {
+    setCartItems((prev) => {
+      const item = prev[idx];
+      if (!item || item.originalPrice !== undefined) return prev;
+      const free: OrderItem = {
+        ...item,
+        id: `pos-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+        quantity: 1,
+        unitPrice: 0,
+        originalPrice: item.unitPrice
+      };
+      if (item.quantity > 1) {
+        const updated = prev.map((it, i) => (i === idx ? { ...it, quantity: it.quantity - 1 } : it));
+        updated.splice(idx + 1, 0, free);
+        return updated;
+      }
+      return prev.map((it, i) => (i === idx ? { ...free, id: it.id } : it));
+    });
+  };
+
+  // Piezas en promo ordenadas de más cara a más barata: en cada par se cobra la 1.ª y la 2.ª va en $0.
+  const promoPlan = useMemo(() => {
+    const units = cartItems
+      .filter((it) => promoIds.includes(it.id) && it.originalPrice === undefined && it.unitPrice > 0)
+      .flatMap((it) => Array.from({ length: it.quantity }, () => ({ id: it.id, price: it.unitPrice })))
+      .sort((a, b) => b.price - a.price);
+    const freeById = new Map<string, number>();
+    let ahorro = 0;
+    units.forEach((u, i) => {
+      if (i % 2 === 1) {
+        freeById.set(u.id, (freeById.get(u.id) ?? 0) + 1);
+        ahorro += u.price;
+      }
+    });
+    return { piezas: units.length, freeById, ahorro };
+  }, [cartItems, promoIds]);
+
+  const openPromo = () => {
+    setPromoIds([]);
+    setPromoOpen(true);
+  };
+
+  const applyPromo = () => {
+    const { freeById } = promoPlan;
+    setCartItems((prev) =>
+      prev.flatMap((it) => {
+        const free = freeById.get(it.id) ?? 0;
+        if (free === 0) return [it];
+        const freeLine: OrderItem = {
+          ...it,
+          id: `pos-${Date.now()}-${Math.floor(Math.random() * 100000)}`,
+          quantity: free,
+          unitPrice: 0,
+          originalPrice: it.unitPrice
+        };
+        if (free >= it.quantity) return [{ ...freeLine, id: it.id }];
+        return [{ ...it, quantity: it.quantity - free }, freeLine];
+      })
+    );
+    setPromoOpen(false);
+  };
+
+  // Quitar el $0 y volver a cobrar el precio normal.
+  const handleRestorePrice = (idx: number) => {
+    setCartItems((prev) =>
+      prev.map((it, i) => {
+        if (i !== idx || it.originalPrice === undefined) return it;
+        const { originalPrice, ...rest } = it;
+        return { ...rest, unitPrice: originalPrice };
+      })
+    );
   };
 
   const handleRemoveItem = (idx: number) => {
@@ -530,6 +607,16 @@ export const PosApp: React.FC<PosAppProps> = ({ products, onCreateOrder }) => {
                   {cartItems.length > 0 && (
                     <button
                       type="button"
+                      onClick={openPromo}
+                      className="text-[10px] font-bold px-2 py-1 rounded-md border border-emerald-300 text-emerald-700 bg-emerald-50 hover:bg-emerald-100"
+                      title="Elegir productos del 2x1: se cobra el más caro"
+                    >
+                      2x1
+                    </button>
+                  )}
+                  {cartItems.length > 0 && (
+                    <button
+                      type="button"
                       onClick={() => setCartItems([])}
                       className="text-stone-400 hover:text-rose-600 text-xs flex items-center gap-0.5"
                       title="Vaciar comanda"
@@ -588,7 +675,34 @@ export const PosApp: React.FC<PosAppProps> = ({ products, onCreateOrder }) => {
                       <div className="flex items-start justify-between text-xs">
                         <div className="flex-1 pr-2">
                           <span className="font-bold text-stone-900 block">{item.productName}</span>
-                          <span className="text-[10px] text-stone-500">${item.unitPrice.toFixed(2)} c/u</span>
+                          {item.originalPrice !== undefined ? (
+                            <span className="text-[10px] text-emerald-700 font-bold">
+                              2x1 / cortesía · <s className="text-stone-400 font-normal">${item.originalPrice.toFixed(2)}</s> $0.00
+                            </span>
+                          ) : (
+                            <span className="text-[10px] text-stone-500">${item.unitPrice.toFixed(2)} c/u</span>
+                          )}
+                          <div className="pt-1">
+                            {item.originalPrice !== undefined ? (
+                              <button
+                                type="button"
+                                onClick={() => handleRestorePrice(idx)}
+                                className="text-[10px] font-bold px-2 py-0.5 rounded-md border border-stone-300 text-stone-600 hover:bg-stone-200"
+                                title="Volver a cobrar el precio normal"
+                              >
+                                Quitar $0
+                              </button>
+                            ) : (
+                              <button
+                                type="button"
+                                onClick={() => handleMakeFree(idx)}
+                                className="text-[10px] font-bold px-2 py-0.5 rounded-md border border-emerald-300 text-emerald-700 bg-emerald-50 hover:bg-emerald-100"
+                                title="Dejar una pieza en $0 (cortesía)"
+                              >
+                                Poner 1 en $0
+                              </button>
+                            )}
+                          </div>
                         </div>
 
                         <div className="flex items-center gap-2 shrink-0">
@@ -1178,6 +1292,84 @@ export const PosApp: React.FC<PosAppProps> = ({ products, onCreateOrder }) => {
       {/* ========================================================================= */}
       {/* MODAL: EDITAR NOTA / DESCRIPCIÓN EXTRA DIRECTO EN COMANDA ACTIVA */}
       {/* ========================================================================= */}
+      {promoOpen && (
+        <div
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setPromoOpen(false);
+          }}
+          className="fixed inset-0 bg-black/60 backdrop-blur-xs z-50 flex items-center justify-center p-4"
+        >
+          <div className="bg-white text-[#403F3F] rounded-3xl shadow-2xl max-w-md w-full p-5 space-y-4 border border-stone-200">
+            <div className="border-b border-stone-200 pb-3">
+              <h3 className="font-bold text-sm">2x1 combinado</h3>
+              <p className="text-[11px] text-stone-500">
+                Marca los productos de la promoción. Se cobra el más caro de cada par y el otro queda en $0.
+              </p>
+            </div>
+            <div className="space-y-1.5 max-h-72 overflow-y-auto">
+              {cartItems
+                .filter((it) => it.originalPrice === undefined && it.unitPrice > 0)
+                .map((it) => {
+                  const checked = promoIds.includes(it.id);
+                  const free = promoPlan.freeById.get(it.id) ?? 0;
+                  return (
+                    <label
+                      key={it.id}
+                      className={`flex items-center gap-2 p-2 rounded-xl border text-xs cursor-pointer ${
+                        checked ? 'border-emerald-400 bg-emerald-50' : 'border-stone-200'
+                      }`}
+                    >
+                      <input
+                        type="checkbox"
+                        checked={checked}
+                        onChange={() =>
+                          setPromoIds((prev) =>
+                            checked ? prev.filter((x) => x !== it.id) : [...prev, it.id]
+                          )
+                        }
+                      />
+                      <span className="flex-1 font-semibold">
+                        {it.quantity}x {it.productName}
+                      </span>
+                      <span className="font-mono">${it.unitPrice.toFixed(2)}</span>
+                      {free > 0 && (
+                        <span className="text-[10px] font-bold text-emerald-700">{free} en $0</span>
+                      )}
+                    </label>
+                  );
+                })}
+            </div>
+            <div className="text-xs bg-stone-50 rounded-xl p-2.5">
+              {promoPlan.piezas < 2 ? (
+                <span className="text-stone-500">Elige al menos 2 piezas.</span>
+              ) : (
+                <span>
+                  {promoPlan.piezas} piezas · se descuentan <b>${promoPlan.ahorro.toFixed(2)}</b>
+                  {promoPlan.piezas % 2 === 1 && ' (la pieza sobrante se cobra normal)'}
+                </span>
+              )}
+            </div>
+            <div className="flex gap-2">
+              <button
+                type="button"
+                onClick={() => setPromoOpen(false)}
+                className="flex-1 py-2 rounded-xl border border-stone-300 text-xs font-bold"
+              >
+                Cancelar
+              </button>
+              <button
+                type="button"
+                disabled={promoPlan.piezas < 2}
+                onClick={applyPromo}
+                className="flex-1 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold disabled:opacity-40"
+              >
+                Aplicar 2x1
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {editingCartItemIdx !== null && cartItems[editingCartItemIdx] && (
         <div
           onClick={(e) => {

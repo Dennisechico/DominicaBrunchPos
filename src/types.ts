@@ -65,6 +65,8 @@ export interface OrderItem {
   productId: string;
   productName: string;
   unitPrice: number;
+  // Precio normal cuando en caja se dejó en $0 (2x1 / cortesía).
+  originalPrice?: number;
   quantity: number;
   selectedOptions: SelectedOption[];
   notes?: string;
