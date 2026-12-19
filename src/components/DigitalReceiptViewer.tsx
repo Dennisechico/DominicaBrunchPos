@@ -269,7 +269,7 @@ export const DigitalReceiptViewer: React.FC<DigitalReceiptViewerProps> = ({ orde
               return (
                 <div key={idx} className="space-y-0.5">
                   <div className="flex justify-between font-medium">
-                    <span>{item.quantity}x {item.productName}</span>
+                    <span>{item.quantity}x {item.productName}{item.originalPrice !== undefined ? ' (2x1 / cortesía)' : ''}</span>
                     <span className="font-bold">${(item.unitPrice * item.quantity).toFixed(2)}</span>
                   </div>
                   {hasExtras && basePrice > 0 && optionsExtra > 0 && (

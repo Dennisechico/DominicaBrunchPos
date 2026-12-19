@@ -189,12 +189,14 @@ export const PosApp: React.FC<PosAppProps> = ({ products, onCreateOrder }) => {
     if (e) e.stopPropagation();
     setCartItems((prev) => {
       const existingIdx = prev.findIndex(
-        (i) => i.productId === product.id && i.selectedOptions.length === 0 && !i.notes
+        (i) =>
+          i.productId === product.id &&
+          i.selectedOptions.length === 0 &&
+          !i.notes &&
+          i.originalPrice === undefined
       );
       if (existingIdx !== -1) {
-        const updated = [...prev];
-        updated[existingIdx].quantity += 1;
-        return updated;
+        return prev.map((it, i) => (i === existingIdx ? { ...it, quantity: it.quantity + 1 } : it));
       }
       return [
         ...prev,
@@ -299,14 +301,44 @@ export const PosApp: React.FC<PosAppProps> = ({ products, onCreateOrder }) => {
 
   const handleUpdateQty = (idx: number, delta: number) => {
     setCartItems((prev) => {
-      const updated = [...prev];
-      const newQty = updated[idx].quantity + delta;
+      const newQty = prev[idx].quantity + delta;
       if (newQty <= 0) {
-        return updated.filter((_, i) => i !== idx);
+        return prev.filter((_, i) => i !== idx);
       }
-      updated[idx].quantity = newQty;
-      return updated;
+      return prev.map((it, i) => (i === idx ? { ...it, quantity: newQty } : it));
     });
+  };
+
+  // 2x1 / cortesía: deja una pieza en $0 (si hay varias, separa una en su propia línea).
+  const handleMakeFree = (idx: number) => {
+    setCartItems((prev) => {
+      const item = prev[idx];
+      if (!item || item.originalPrice !== undefined) return prev;
+      const free: OrderItem = {
+        ...item,
+        id: `pos-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+        quantity: 1,
+        unitPrice: 0,
+        originalPrice: item.unitPrice
+      };
+      if (item.quantity > 1) {
+        const updated = prev.map((it, i) => (i === idx ? { ...it, quantity: it.quantity - 1 } : it));
+        updated.splice(idx + 1, 0, free);
+        return updated;
+      }
+      return prev.map((it, i) => (i === idx ? { ...free, id: it.id } : it));
+    });
+  };
+
+  // Quitar el $0 y volver a cobrar el precio normal.
+  const handleRestorePrice = (idx: number) => {
+    setCartItems((prev) =>
+      prev.map((it, i) => {
+        if (i !== idx || it.originalPrice === undefined) return it;
+        const { originalPrice, ...rest } = it;
+        return { ...rest, unitPrice: originalPrice };
+      })
+    );
   };
 
   const handleRemoveItem = (idx: number) => {
@@ -588,7 +620,34 @@ export const PosApp: React.FC<PosAppProps> = ({ products, onCreateOrder }) => {
                       <div className="flex items-start justify-between text-xs">
                         <div className="flex-1 pr-2">
                           <span className="font-bold text-stone-900 block">{item.productName}</span>
-                          <span className="text-[10px] text-stone-500">${item.unitPrice.toFixed(2)} c/u</span>
+                          {item.originalPrice !== undefined ? (
+                            <span className="text-[10px] text-emerald-700 font-bold">
+                              2x1 / cortesía · <s className="text-stone-400 font-normal">${item.originalPrice.toFixed(2)}</s> $0.00
+                            </span>
+                          ) : (
+                            <span className="text-[10px] text-stone-500">${item.unitPrice.toFixed(2)} c/u</span>
+                          )}
+                          <div className="pt-1">
+                            {item.originalPrice !== undefined ? (
+                              <button
+                                type="button"
+                                onClick={() => handleRestorePrice(idx)}
+                                className="text-[10px] font-bold px-2 py-0.5 rounded-md border border-stone-300 text-stone-600 hover:bg-stone-200"
+                                title="Volver a cobrar el precio normal"
+                              >
+                                Quitar $0
+                              </button>
+                            ) : (
+                              <button
+                                type="button"
+                                onClick={() => handleMakeFree(idx)}
+                                className="text-[10px] font-bold px-2 py-0.5 rounded-md border border-emerald-300 text-emerald-700 bg-emerald-50 hover:bg-emerald-100"
+                                title="Dejar una pieza en $0 (2x1 o cortesía)"
+                              >
+                                2x1 · Poner 1 en $0
+                              </button>
+                            )}
+                          </div>
                         </div>
 
                         <div className="flex items-center gap-2 shrink-0">
