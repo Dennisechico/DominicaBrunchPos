@@ -11,13 +11,14 @@ import {
   Bell,
   Fingerprint,
   BarChart3,
+  Wallet,
   LogOut
 } from 'lucide-react';
 import { DominicaLogo } from './DominicaLogo';
 
 interface NavbarProps {
-  activeTab: 'client' | 'pos' | 'kds' | 'patio' | 'inventory' | 'reports' | 'timeclock' | 'tribute';
-  setActiveTab: (tab: 'client' | 'pos' | 'kds' | 'patio' | 'inventory' | 'reports' | 'timeclock' | 'tribute') => void;
+  activeTab: 'client' | 'pos' | 'kds' | 'patio' | 'inventory' | 'reports' | 'corte' | 'timeclock' | 'tribute';
+  setActiveTab: (tab: 'client' | 'pos' | 'kds' | 'patio' | 'inventory' | 'reports' | 'corte' | 'timeclock' | 'tribute') => void;
   activeOrdersCount: number;
   readyOrdersCount: number;
   onReset: () => void;
@@ -158,6 +159,18 @@ export const Navbar: React.FC<NavbarProps> = ({
             >
               <BarChart3 className="w-4 h-4 text-[#1400B9]" />
               <span>📊 Reportes & Rentabilidad</span>
+            </button>
+
+            <button
+              onClick={() => setActiveTab('corte')}
+              className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all ${
+                activeTab === 'corte'
+                  ? 'bg-[#1400B9] text-white shadow-sm ring-1 ring-[#1400B9]'
+                  : 'text-[#403F3F] hover:bg-stone-200/80 hover:text-stone-900'
+              }`}
+            >
+              <Wallet className="w-4 h-4 text-[#1400B9]" />
+              <span>💵 Corte de Caja</span>
             </button>
 
             <button

@@ -9,6 +9,7 @@ import { InventoryApp } from './components/InventoryApp';
 import { CulturalTribute } from './components/CulturalTribute';
 import { BiometricTimeclock } from './components/BiometricTimeclock';
 import { ReportsApp } from './components/ReportsApp';
+import { CorteCaja } from './components/CorteCaja';
 import { DigitalReceiptViewer } from './components/DigitalReceiptViewer';
 import { decodeOrderReceipt } from './utils/receiptEncoder';
 import { Order } from './types';
@@ -467,6 +468,8 @@ function MainApp() {
             categories={categories}
           />
         )}
+
+        {activeTab === 'corte' && <CorteCaja orders={orders} />}
 
         {activeTab === 'timeclock' && <BiometricTimeclock />}
 
