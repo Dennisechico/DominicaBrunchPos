@@ -139,6 +139,47 @@ export const PosApp: React.FC<PosAppProps> = ({ products, onCreateOrder }) => {
   };
   // 2x1 combinado: líneas elegidas para la promo (se cobra la más cara de cada par).
   const [promoOpen, setPromoOpen] = useState(false);
+  // Ajuste manual: sumar o restar un monto a la cuenta con un concepto.
+  const [ajusteOpen, setAjusteOpen] = useState(false);
+  const [ajusteTipo, setAjusteTipo] = useState<'sumar' | 'restar'>('restar');
+  const [ajusteMonto, setAjusteMonto] = useState('');
+  const [ajusteConcepto, setAjusteConcepto] = useState('');
+  const [ajusteError, setAjusteError] = useState<string | null>(null);
+
+  const abrirAjuste = () => {
+    setAjusteTipo('restar');
+    setAjusteMonto('');
+    setAjusteConcepto('');
+    setAjusteError(null);
+    setAjusteOpen(true);
+  };
+
+  const agregarAjuste = () => {
+    const monto = Math.round(parseFloat(ajusteMonto.replace(/[^0-9.]/g, '')) * 100) / 100;
+    if (!Number.isFinite(monto) || monto <= 0) {
+      setAjusteError('Escribe un monto mayor a 0.');
+      return;
+    }
+    if (!ajusteConcepto.trim()) {
+      setAjusteError('Escribe el concepto (por qué se suma o se resta).');
+      return;
+    }
+    setCartItems((prev) => [
+      ...prev,
+      {
+        id: `ajuste-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+        productId: 'ajuste-caja',
+        productName: `${ajusteTipo === 'sumar' ? 'Cargo' : 'Descuento'}: ${ajusteConcepto.trim()}`,
+        unitPrice: ajusteTipo === 'sumar' ? monto : -monto,
+        quantity: 1,
+        selectedOptions: [],
+        station: 'kitchen',
+        ajuste: true,
+        notes: ''
+      }
+    ]);
+    setAjusteOpen(false);
+  };
   const [promoIds, setPromoIds] = useState<string[]>([]);
   const [tableNumber, setTableNumber] = useState<string>('Mostrador / Caja');
   const [customerName, setCustomerName] = useState<string>('');
@@ -376,7 +417,7 @@ export const PosApp: React.FC<PosAppProps> = ({ products, onCreateOrder }) => {
   // Piezas en promo ordenadas de más cara a más barata: en cada par se cobra la 1.ª y la 2.ª va en $0.
   const promoPlan = useMemo(() => {
     const units = cartItems
-      .filter((it) => promoIds.includes(it.id) && it.originalPrice === undefined && it.unitPrice > 0)
+      .filter((it) => promoIds.includes(it.id) && it.originalPrice === undefined && !it.ajuste && it.unitPrice > 0)
       .flatMap((it) => Array.from({ length: it.quantity }, () => ({ id: it.id, price: it.unitPrice })))
       .sort((a, b) => b.price - a.price);
     const freeById = new Map<string, number>();
@@ -466,7 +507,7 @@ export const PosApp: React.FC<PosAppProps> = ({ products, onCreateOrder }) => {
 
   const handleSubmitPosOrder = (e: React.FormEvent) => {
     e.preventDefault();
-    if (cartItems.length === 0) return;
+    if (cartItems.length === 0 || subtotal < 0) return;
 
     const order = onCreateOrder(
       tableNumber,
@@ -650,8 +691,18 @@ export const PosApp: React.FC<PosAppProps> = ({ products, onCreateOrder }) => {
                 </span>
                 <div className="flex items-center gap-2">
                   <span className="text-xs font-bold text-stone-500 bg-stone-100 px-2.5 py-1 rounded-lg">
-                    {cartItems.reduce((acc, i) => acc + i.quantity, 0)} piezas
+                    {cartItems.reduce((acc, i) => acc + (i.ajuste ? 0 : i.quantity), 0)} piezas
                   </span>
+                  {cartItems.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={abrirAjuste}
+                      className="text-[10px] font-bold px-2 py-1 rounded-md border border-amber-300 text-amber-800 bg-amber-50 hover:bg-amber-100"
+                      title="Sumar o restar un monto a la cuenta"
+                    >
+                      ± Ajuste
+                    </button>
+                  )}
                   {cartItems.length > 0 && (
                     <button
                       type="button"
@@ -715,7 +766,30 @@ export const PosApp: React.FC<PosAppProps> = ({ products, onCreateOrder }) => {
                     <span>Selecciona platillos del catálogo para armar la comanda.</span>
                   </div>
                 ) : (
-                  cartItems.map((item, idx) => (
+                  cartItems.map((item, idx) => item.ajuste ? (
+                    <div
+                      key={item.id}
+                      className="p-3 rounded-2xl border border-amber-300 bg-amber-50 flex items-center justify-between gap-2 text-xs"
+                    >
+                      <div>
+                        <span className="font-bold text-amber-900 block">{item.productName}</span>
+                        <span className="text-[10px] text-amber-700">Ajuste manual de caja</span>
+                      </div>
+                      <div className="flex items-center gap-2 shrink-0">
+                        <span className={`font-extrabold font-mono ${item.unitPrice < 0 ? 'text-rose-700' : 'text-[#403F3F]'}`}>
+                          {item.unitPrice < 0 ? '−' : '+'}${Math.abs(item.unitPrice * item.quantity).toFixed(2)}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => handleRemoveItem(idx)}
+                          className="p-1 text-stone-400 hover:text-rose-600"
+                          title="Quitar ajuste"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    </div>
+                  ) : (
                     <div
                       key={item.id}
                       className="p-3 bg-stone-50/90 rounded-2xl border border-stone-200 space-y-1.5 transition hover:border-stone-300"
@@ -1083,6 +1157,9 @@ export const PosApp: React.FC<PosAppProps> = ({ products, onCreateOrder }) => {
                     ))}
                   </>
                 )}
+                {subtotal < 0 && (
+                  <div className="text-[11px] text-rose-700 font-bold">El total no puede quedar negativo: revisa los ajustes.</div>
+                )}
                 <div className="flex justify-between text-[11px] text-stone-500">
                   <span>Subtotal:</span>
                   <span className="font-mono font-bold">${subtotal.toFixed(2)}</span>
@@ -1104,7 +1181,7 @@ export const PosApp: React.FC<PosAppProps> = ({ products, onCreateOrder }) => {
                 <button
                   type="button"
                   onClick={() => setIsSplitModalOpen(true)}
-                  disabled={cartItems.length === 0}
+                  disabled={cartItems.length === 0 || subtotal < 0}
                   className="py-3 px-3 rounded-2xl font-bold text-xs bg-stone-100 hover:bg-stone-200 text-[#1400B9] border border-stone-300 flex items-center justify-center gap-1.5 transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   <Divide className="w-4 h-4" />
@@ -1113,7 +1190,7 @@ export const PosApp: React.FC<PosAppProps> = ({ products, onCreateOrder }) => {
 
                 <button
                   type="submit"
-                  disabled={cartItems.length === 0}
+                  disabled={cartItems.length === 0 || subtotal < 0}
                   className={`py-3 px-3 rounded-2xl font-extrabold text-xs shadow-md flex items-center justify-center gap-1.5 transition ${
                     cartItems.length > 0
                       ? 'bg-[#1400B9] hover:bg-[#0f008c] text-white cursor-pointer'
@@ -1394,6 +1471,70 @@ export const PosApp: React.FC<PosAppProps> = ({ products, onCreateOrder }) => {
       {/* ========================================================================= */}
       {/* MODAL: EDITAR NOTA / DESCRIPCIÓN EXTRA DIRECTO EN COMANDA ACTIVA */}
       {/* ========================================================================= */}
+      {ajusteOpen && (
+        <div
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setAjusteOpen(false);
+          }}
+          className="fixed inset-0 bg-black/60 backdrop-blur-xs z-50 flex items-center justify-center p-4"
+        >
+          <div className="bg-white text-[#403F3F] rounded-3xl shadow-2xl max-w-sm w-full p-5 space-y-4 border border-stone-200">
+            <div className="border-b border-stone-200 pb-3">
+              <h3 className="font-bold text-sm">Ajuste a la cuenta</h3>
+              <p className="text-[11px] text-stone-500">Suma o resta un monto que no está en el menú. Sale en el ticket con su concepto.</p>
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              {(['restar', 'sumar'] as const).map((t) => (
+                <button
+                  key={t}
+                  type="button"
+                  onClick={() => setAjusteTipo(t)}
+                  className={`py-2 rounded-xl border text-xs font-bold ${
+                    ajusteTipo === t
+                      ? t === 'restar'
+                        ? 'bg-rose-600 text-white border-rose-600'
+                        : 'bg-[#1400B9] text-white border-[#1400B9]'
+                      : 'border-stone-300 text-stone-600'
+                  }`}
+                >
+                  {t === 'restar' ? '− Restar' : '+ Sumar'}
+                </button>
+              ))}
+            </div>
+            <div>
+              <label className="text-[10px] font-bold text-stone-500 uppercase block mb-1">Monto</label>
+              <input
+                inputMode="decimal"
+                autoFocus
+                value={ajusteMonto}
+                onChange={(e) => setAjusteMonto(e.target.value)}
+                className="w-full border border-stone-300 rounded-xl px-3 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-[#1400B9]/40"
+                placeholder="$0.00"
+              />
+            </div>
+            <div>
+              <label className="text-[10px] font-bold text-stone-500 uppercase block mb-1">Concepto</label>
+              <input
+                value={ajusteConcepto}
+                onChange={(e) => setAjusteConcepto(e.target.value)}
+                onKeyDown={(e) => e.key === 'Enter' && agregarAjuste()}
+                className="w-full border border-stone-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#1400B9]/40"
+                placeholder={ajusteTipo === 'restar' ? 'Ej. platillo tardó, descuento cliente frecuente' : 'Ej. pastel de cumpleaños, servicio de evento'}
+              />
+            </div>
+            {ajusteError && <p className="text-xs text-rose-700">{ajusteError}</p>}
+            <div className="flex gap-2">
+              <button type="button" onClick={() => setAjusteOpen(false)} className="flex-1 py-2 rounded-xl border border-stone-300 text-xs font-bold">
+                Cancelar
+              </button>
+              <button type="button" onClick={agregarAjuste} className="flex-1 py-2 rounded-xl bg-[#1400B9] text-white text-xs font-bold">
+                Agregar ajuste
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {promoOpen && (
         <div
           onClick={(e) => {
@@ -1410,7 +1551,7 @@ export const PosApp: React.FC<PosAppProps> = ({ products, onCreateOrder }) => {
             </div>
             <div className="space-y-1.5 max-h-72 overflow-y-auto">
               {cartItems
-                .filter((it) => it.originalPrice === undefined && it.unitPrice > 0)
+                .filter((it) => it.originalPrice === undefined && !it.ajuste && it.unitPrice > 0)
                 .map((it) => {
                   const checked = promoIds.includes(it.id);
                   const free = promoPlan.freeById.get(it.id) ?? 0;

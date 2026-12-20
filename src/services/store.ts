@@ -310,6 +310,7 @@ export function useDomenicaStore() {
     setInventory((prevInv) => {
       const updatedInv = [...prevInv];
       orderItems.forEach((item) => {
+        if (item.ajuste) return;
         // Find BOM recipes for this product
         const boms = INITIAL_RECIPES.filter((r) => r.productId === item.productId);
         boms.forEach((bom) => {

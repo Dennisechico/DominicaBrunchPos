@@ -456,14 +456,15 @@ export const KdsApp: React.FC<KdsAppProps> = ({
   const stationOrders = useMemo(() => {
     return ordersList
       .map((order) => {
-        let stationItems = order.items;
+        const platillos = order.items.filter((item) => !item.ajuste);
+        let stationItems = platillos;
 
         if (selectedStation === 'plancha_caliente') {
-          stationItems = order.items.filter((item) => getItemStation(item) === 'plancha_caliente');
+          stationItems = platillos.filter((item) => getItemStation(item) === 'plancha_caliente');
         } else if (selectedStation === 'fria_reposteria') {
-          stationItems = order.items.filter((item) => getItemStation(item) === 'fria_reposteria');
+          stationItems = platillos.filter((item) => getItemStation(item) === 'fria_reposteria');
         } else if (selectedStation === 'barra_cafe') {
-          stationItems = order.items.filter((item) => getItemStation(item) === 'barra_cafe');
+          stationItems = platillos.filter((item) => getItemStation(item) === 'barra_cafe');
         }
 
         return {

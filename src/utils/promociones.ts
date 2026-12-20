@@ -112,7 +112,8 @@ export function aplicarPromociones(
       unidades.push({ lineIdx, precio: it.unitPrice, original: it.unitPrice });
     }
   });
-  const libre = (u: Unidad) => u.etiqueta === undefined && items[u.lineIdx].originalPrice === undefined && u.precio > 0;
+  const libre = (u: Unidad) =>
+    u.etiqueta === undefined && items[u.lineIdx].originalPrice === undefined && !items[u.lineIdx].ajuste && u.precio > 0;
 
   const descuentos: DescuentoAplicado[] = [];
   for (const promo of data.promos) {
