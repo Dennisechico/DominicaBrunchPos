@@ -32,6 +32,7 @@ export const CulturalTribute: React.FC<{ products?: Product[] }> = ({ products =
     return (
       sinAcentos(m.nombre).includes(q) ||
       sinAcentos(m.titulo).includes(q) ||
+      sinAcentos(m.quienEs).includes(q) ||
       (platillosDe.get(m.clave) ?? []).some((n) => sinAcentos(n).includes(q))
     );
   });
@@ -107,7 +108,14 @@ export const CulturalTribute: React.FC<{ products?: Product[] }> = ({ products =
                   <p className="text-[11px] text-stone-500">
                     {m.años} · {m.origen}
                   </p>
-                  <p className="text-xs text-stone-700 leading-relaxed">{m.historia}</p>
+                  <div>
+                    <span className="text-[10px] font-black uppercase tracking-wider text-stone-500">¿Quién fue?</span>
+                    <p className="text-xs text-stone-800 leading-relaxed font-semibold">{m.quienEs}</p>
+                  </div>
+                  <div>
+                    <span className="text-[10px] font-black uppercase tracking-wider text-stone-500">¿Qué hizo?</span>
+                    <p className="text-xs text-stone-700 leading-relaxed">{m.historia}</p>
+                  </div>
                   {platillos.length > 0 && (
                     <div className="pt-1 flex flex-wrap gap-1">
                       {platillos.map((n) => (
