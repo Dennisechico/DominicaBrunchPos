@@ -335,18 +335,19 @@ async function saveReportsStart(at: string | null) {
   }
 }
 
-// ---------- Cortes de caja ----------
-// Conteos manuales de efectivo y propinas. Se guardan en orders_state (fila 'cortes').
-const CORTES_ROW_ID = 'cortes';
+// ---------- Cortes de caja y gastos ----------
+// Conteos manuales de efectivo/terminal y gastos pagados con dinero de caja.
+// Se guardan en orders_state (filas 'cortes' y 'gastos').
 let cortes: any[] = [];
+let gastos: any[] = [];
 
-async function loadCortes(): Promise<any[]> {
+async function loadRow(id: string): Promise<any[]> {
   if (!SUPABASE_URL || !SUPABASE_KEY) return [];
   try {
-    const res = await fetch(
-      `${SUPABASE_URL}/rest/v1/orders_state?id=eq.${CORTES_ROW_ID}&select=orders`,
-      { headers: supabaseHeaders(), signal: AbortSignal.timeout(10000) }
-    );
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/orders_state?id=eq.${id}&select=orders`, {
+      headers: supabaseHeaders(),
+      signal: AbortSignal.timeout(10000)
+    });
     if (!res.ok) return [];
     const rows = await res.json();
     return Array.isArray(rows?.[0]?.orders) ? rows[0].orders : [];
@@ -355,31 +356,54 @@ async function loadCortes(): Promise<any[]> {
   }
 }
 
-async function saveCortes(list: any[]) {
+async function saveRow(id: string, list: any[]) {
   if (!SUPABASE_URL || !SUPABASE_KEY) return;
   try {
     const res = await fetch(`${SUPABASE_URL}/rest/v1/orders_state?on_conflict=id`, {
       method: 'POST',
       headers: { ...supabaseHeaders(), Prefer: 'resolution=merge-duplicates,return=minimal' },
-      body: JSON.stringify({ id: CORTES_ROW_ID, orders: list, updated_at: new Date().toISOString() }),
+      body: JSON.stringify({ id, orders: list, updated_at: new Date().toISOString() }),
       signal: AbortSignal.timeout(10000)
     });
-    if (!res.ok) console.warn('Supabase no guardó los cortes:', res.status, await res.text());
+    if (!res.ok) console.warn(`Supabase no guardó ${id}:`, res.status, await res.text());
   } catch (err) {
-    console.warn('No se pudieron guardar los cortes:', err);
+    console.warn(`No se pudo guardar ${id}:`, err);
   }
 }
 
 const isNum = (v: unknown) => typeof v === 'number' && Number.isFinite(v) && v >= 0 && v < 1e8;
+const isNumOrNull = (v: unknown) => v === null || isNum(v);
+const isFecha = (v: unknown) => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v);
+const isId = (v: unknown) => typeof v === 'string' && v.length > 0 && v.length <= 80;
+
+const SISTEMA_KEYS = ['tickets', 'ventasEfectivo', 'propinasEfectivo', 'ventasTarjeta', 'propinasTarjeta', 'ventasOtros', 'propinasOtros', 'totalVentas', 'totalPropinas'];
+
+function cleanGasto(g: any) {
+  if (!g || typeof g !== 'object' || !isId(g.id) || !isFecha(g.fecha) || !isNum(g.monto)) return null;
+  const concepto = String(g.concepto ?? '').trim().slice(0, 120);
+  if (!concepto) return null;
+  return {
+    id: g.id,
+    fecha: g.fecha,
+    concepto,
+    monto: g.monto,
+    responsable: String(g.responsable ?? '').trim().slice(0, 80),
+    creadoEn: new Date().toISOString()
+  };
+}
+
 function cleanCorte(c: any) {
-  if (!c || typeof c !== 'object') return null;
-  if (typeof c.id !== 'string' || c.id.length > 80) return null;
-  if (typeof c.fecha !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(c.fecha)) return null;
-  if (![c.fondo, c.efectivoContado, c.propinasContadas].every(isNum)) return null;
-  if (c.terminalContado !== null && !isNum(c.terminalContado)) return null;
+  if (!c || typeof c !== 'object' || !isId(c.id) || !isFecha(c.fecha)) return null;
+  if (![c.fondo, c.efectivoContado, c.propinasEfectivo, c.totalGastos].every(isNum)) return null;
+  if (![c.terminalVentas, c.terminalPropinas].every(isNumOrNull)) return null;
   const s = c.sistema;
-  const keys = ['tickets', 'ventasEfectivo', 'propinasEfectivo', 'ventasTarjeta', 'propinasTarjeta', 'ventasOtros', 'propinasOtros', 'totalVentas', 'totalPropinas'];
-  if (!s || !keys.every((k) => isNum(s[k]))) return null;
+  if (!s || !SISTEMA_KEYS.every((k) => isNum(s[k]))) return null;
+  const gastosCorte = Array.isArray(c.gastos)
+    ? c.gastos
+        .slice(0, 200)
+        .filter((g: any) => g && isNum(g.monto))
+        .map((g: any) => ({ concepto: String(g.concepto ?? '').slice(0, 120), monto: g.monto }))
+    : [];
   return {
     id: c.id,
     fecha: c.fecha,
@@ -387,10 +411,13 @@ function cleanCorte(c: any) {
     responsable: String(c.responsable ?? '').slice(0, 80),
     fondo: c.fondo,
     efectivoContado: c.efectivoContado,
-    propinasContadas: c.propinasContadas,
-    terminalContado: c.terminalContado,
+    propinasEfectivo: c.propinasEfectivo,
+    terminalVentas: c.terminalVentas,
+    terminalPropinas: c.terminalPropinas,
+    gastos: gastosCorte,
+    totalGastos: c.totalGastos,
     notas: String(c.notas ?? '').slice(0, 300),
-    sistema: Object.fromEntries(keys.map((k) => [k, s[k]]))
+    sistema: Object.fromEntries(SISTEMA_KEYS.map((k) => [k, s[k]]))
   };
 }
 
@@ -669,7 +696,7 @@ app.put('/api/pos/reports-start', requireJson, async (_req, res) => {
 
 app.get('/api/pos/cortes', (_req, res) => {
   res.setHeader('Cache-Control', 'no-store');
-  res.json({ cortes });
+  res.json({ cortes, gastos });
 });
 
 app.post('/api/pos/cortes', requireJson, async (req, res) => {
@@ -679,14 +706,31 @@ app.post('/api/pos/cortes', requireJson, async (req, res) => {
     return;
   }
   cortes = [corte, ...cortes.filter((c) => c.id !== corte.id)].slice(0, 1000);
-  await saveCortes(cortes);
+  await saveRow('cortes', cortes);
   res.json({ ok: true, cortes });
 });
 
 app.delete('/api/pos/cortes/:id', requireJson, async (req, res) => {
   cortes = cortes.filter((c) => c.id !== req.params.id);
-  await saveCortes(cortes);
+  await saveRow('cortes', cortes);
   res.json({ ok: true, cortes });
+});
+
+app.post('/api/pos/gastos', requireJson, async (req, res) => {
+  const gasto = cleanGasto(req.body?.gasto);
+  if (!gasto) {
+    res.status(400).json({ error: 'Escribe el concepto y el monto del gasto.' });
+    return;
+  }
+  gastos = [gasto, ...gastos.filter((g) => g.id !== gasto.id)].slice(0, 5000);
+  await saveRow('gastos', gastos);
+  res.json({ ok: true, gastos });
+});
+
+app.delete('/api/pos/gastos/:id', requireJson, async (req, res) => {
+  gastos = gastos.filter((g) => g.id !== req.params.id);
+  await saveRow('gastos', gastos);
+  res.json({ ok: true, gastos });
 });
 
 app.use('/api', (_req, res) => {
@@ -697,7 +741,8 @@ async function start() {
   const fromSupabase = await loadFromSupabase();
   if (fromSupabase) posProducts = fromSupabase;
   reportsStartAt = await loadReportsStart();
-  cortes = await loadCortes();
+  cortes = await loadRow('cortes');
+  gastos = await loadRow('gastos');
   const savedOrders = await loadOrdersFromSupabase();
   if (savedOrders) {
     posOrders = savedOrders;
