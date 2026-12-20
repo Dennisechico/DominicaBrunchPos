@@ -69,6 +69,8 @@ export interface OrderItem {
   originalPrice?: number;
   // Nombre de la promoción o código que cambió el precio.
   promoLabel?: string;
+  // Ajuste manual de caja (suma o resta un monto); no va a cocina/barra ni a inventario.
+  ajuste?: boolean;
   quantity: number;
   selectedOptions: SelectedOption[];
   notes?: string;

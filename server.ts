@@ -264,8 +264,11 @@ function parseArea(v: unknown): Area | undefined {
   return v === 'cocina' || v === 'barra' ? v : undefined;
 }
 
+// Platillos reales de la comanda (sin ajustes manuales de caja).
+const platillosDe = (o: any): any[] => (Array.isArray(o?.items) ? o.items.filter((i: any) => !i?.ajuste) : []);
+
 function toKitchenOrder(o: any, area?: Area) {
-  const allItems: any[] = Array.isArray(o.items) ? o.items : [];
+  const allItems: any[] = platillosDe(o);
   const items = area ? allItems.filter((i) => itemArea(i) === area) : allItems;
   // Estado visto por cada área: lista cuando esa área ya terminó (o toda la comanda).
   const status =
@@ -612,7 +615,7 @@ app.get('/api/comandas', (req, res) => {
   }
   const area = parseArea(req.query.area);
   const orders = (posOrders as any[])
-    .filter((o) => !area || (Array.isArray(o.items) && o.items.some((i: any) => itemArea(i) === area)))
+    .filter((o) => platillosDe(o).length > 0 && (!area || platillosDe(o).some((i: any) => itemArea(i) === area)))
     .map((o) => toKitchenOrder(o, area));
   res.json({ updatedAt: posOrdersUpdatedAt, orders });
 });
@@ -650,7 +653,7 @@ app.post('/api/comandas/status', requireJson, async (req, res) => {
     const readyAreas = (
       status === 'ready' ? [...new Set([...current, area])] : current.filter((a) => a !== area)
     ) as Area[];
-    const needed = new Set<Area>((list[idx].items || []).map(itemArea));
+    const needed = new Set<Area>(platillosDe(list[idx]).map(itemArea));
     const allReady = [...needed].every((a) => readyAreas.includes(a));
     list[idx] = {
       ...list[idx],

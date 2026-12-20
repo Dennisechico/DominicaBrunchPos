@@ -252,6 +252,7 @@ export function generateAnalytics(
     grossSales += o.subtotal || 0;
     totalTips += o.tipAmount || 0;
     o.items.forEach(i => {
+      if (i.ajuste) return; // ajuste manual de caja: no es un platillo
       totalItemsSold += i.quantity;
       let st = stats.get(i.productId);
       if (!st) {
