@@ -476,7 +476,7 @@ function MainApp() {
 
         {activeTab === 'timeclock' && <BiometricTimeclock />}
 
-        {activeTab === 'tribute' && <CulturalTribute />}
+        {activeTab === 'tribute' && <CulturalTribute products={products} />}
       </main>
     </div>
   );
