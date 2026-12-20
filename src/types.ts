@@ -67,6 +67,8 @@ export interface OrderItem {
   unitPrice: number;
   // Precio normal cuando en caja se dejó en $0 (2x1 / cortesía).
   originalPrice?: number;
+  // Nombre de la promoción o código que cambió el precio.
+  promoLabel?: string;
   quantity: number;
   selectedOptions: SelectedOption[];
   notes?: string;

@@ -235,7 +235,7 @@ export const ThermalReceipt: React.FC<ThermalReceiptProps> = ({ order, onClose, 
                     return (
                       <div key={idx} className="space-y-0.5">
                         <div className="flex justify-between font-medium">
-                          <span>{item.quantity}x {item.productName}{item.originalPrice !== undefined ? ' (2x1 / cortesía)' : ''}</span>
+                          <span>{item.quantity}x {item.productName}{item.originalPrice !== undefined ? ` (${item.promoLabel ?? '2x1 / cortesía'})` : ''}</span>
                           <span>${(item.unitPrice * item.quantity).toFixed(2)}</span>
                         </div>
                         {hasExtras && basePrice > 0 && optionsExtra > 0 && (

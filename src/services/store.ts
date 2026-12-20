@@ -224,7 +224,7 @@ const SAMPLE_INITIAL_ORDERS: Order[] = [
 
 export function useDomenicaStore() {
   // Navigation mode
-  const [activeTab, setActiveTab] = useState<'client' | 'pos' | 'kds' | 'patio' | 'inventory' | 'reports' | 'corte' | 'timeclock' | 'tribute'>('client');
+  const [activeTab, setActiveTab] = useState<'client' | 'pos' | 'kds' | 'patio' | 'inventory' | 'reports' | 'corte' | 'promos' | 'timeclock' | 'tribute'>('client');
 
   // Orders State (Empty for real production orders)
   const [orders, setOrders] = useState<Order[]>(() => {
