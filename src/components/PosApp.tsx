@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { Product, Order, OrderItem, PaymentMethod, SelectedOption, OptionGroup, SplitBillData } from '../types';
+import { CodigoDescuento, PromosData, aplicarPromociones, codigoVigente, normalizarCodigo } from '../utils/promociones';
 import {
   CreditCard,
   Plus,
@@ -97,6 +98,45 @@ const QUICK_MODIFIERS = [
 
 export const PosApp: React.FC<PosAppProps> = ({ products, onCreateOrder }) => {
   const [cartItems, setCartItems] = useState<OrderItem[]>([]);
+  // Promociones automáticas y código de descuento (se configuran en la pestaña Promociones).
+  const [promosData, setPromosData] = useState<PromosData>({ promos: [], codigos: [] });
+  const [codigoTxt, setCodigoTxt] = useState('');
+  const [codigoAplicado, setCodigoAplicado] = useState<CodigoDescuento | null>(null);
+  const [codigoError, setCodigoError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let stop = false;
+    const cargar = () =>
+      fetch('/api/pos/promos', { credentials: 'same-origin', cache: 'no-store' })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((d: PromosData | null) => {
+          if (!stop && d && Array.isArray(d.promos) && Array.isArray(d.codigos)) setPromosData(d);
+        })
+        .catch(() => {});
+    cargar();
+    const t = setInterval(cargar, 60000);
+    return () => {
+      stop = true;
+      clearInterval(t);
+    };
+  }, []);
+
+  const aplicarCodigo = () => {
+    const code = normalizarCodigo(codigoTxt);
+    if (!code) return;
+    const c = promosData.codigos.find((x) => x.codigo === code);
+    if (!c) {
+      setCodigoError('Ese código no existe.');
+      return;
+    }
+    if (!codigoVigente(c, new Date())) {
+      setCodigoError('Ese código está pausado o vencido.');
+      return;
+    }
+    setCodigoAplicado(c);
+    setCodigoError(null);
+    setCodigoTxt('');
+  };
   // 2x1 combinado: líneas elegidas para la promo (se cobra la más cara de cada par).
   const [promoOpen, setPromoOpen] = useState(false);
   const [promoIds, setPromoIds] = useState<string[]>([]);
@@ -407,7 +447,13 @@ export const PosApp: React.FC<PosAppProps> = ({ products, onCreateOrder }) => {
     setEditingCartItemIdx(null);
   };
 
-  const subtotal = cartItems.reduce((acc, i) => acc + i.unitPrice * i.quantity, 0);
+  const conPromos = useMemo(
+    () => aplicarPromociones(cartItems, products, promosData, codigoAplicado),
+    [cartItems, products, promosData, codigoAplicado]
+  );
+  const itemsACobrar = conPromos.items;
+  const subtotalBruto = cartItems.reduce((acc, i) => acc + i.unitPrice * i.quantity, 0);
+  const subtotal = Math.round(itemsACobrar.reduce((acc, i) => acc + i.unitPrice * i.quantity, 0) * 100) / 100;
   const calculatedTipAmount =
     customTipAmount !== null
       ? customTipAmount
@@ -424,7 +470,7 @@ export const PosApp: React.FC<PosAppProps> = ({ products, onCreateOrder }) => {
 
     const order = onCreateOrder(
       tableNumber,
-      cartItems,
+      itemsACobrar,
       paymentMethod,
       customerName.trim() || 'Cliente Caja',
       tipPercentage,
@@ -433,6 +479,7 @@ export const PosApp: React.FC<PosAppProps> = ({ products, onCreateOrder }) => {
     );
 
     setCartItems([]);
+    setCodigoAplicado(null);
     setCustomerName('');
     setCashTendered(null);
     setSplitBillData(null);
@@ -446,7 +493,7 @@ export const PosApp: React.FC<PosAppProps> = ({ products, onCreateOrder }) => {
     // If split bill confirmed, automatically register order
     const order = onCreateOrder(
       tableNumber,
-      cartItems,
+      itemsACobrar,
       paymentMethod,
       customerName.trim() || 'Cuenta Dividida',
       tipPercentage,
@@ -455,6 +502,7 @@ export const PosApp: React.FC<PosAppProps> = ({ products, onCreateOrder }) => {
     );
 
     setCartItems([]);
+    setCodigoAplicado(null);
     setCustomerName('');
     setCashTendered(null);
     setCompletedOrderForReceipt(order);
@@ -979,8 +1027,62 @@ export const PosApp: React.FC<PosAppProps> = ({ products, onCreateOrder }) => {
                 </div>
               )}
 
+              {/* Código de descuento */}
+              <div className="space-y-1">
+                {codigoAplicado ? (
+                  <div className="flex items-center justify-between gap-2 text-xs bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2">
+                    <span>
+                      🎟️ <b className="font-mono">{codigoAplicado.codigo}</b> · {codigoAplicado.cliente} · −{codigoAplicado.porcentaje}%
+                    </span>
+                    <button type="button" onClick={() => setCodigoAplicado(null)} className="text-stone-500 hover:text-rose-600 font-bold" title="Quitar código">
+                      ✕
+                    </button>
+                  </div>
+                ) : (
+                  <div className="flex gap-2">
+                    <input
+                      value={codigoTxt}
+                      onChange={(e) => {
+                        setCodigoTxt(e.target.value.toUpperCase());
+                        setCodigoError(null);
+                      }}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') {
+                          e.preventDefault();
+                          aplicarCodigo();
+                        }
+                      }}
+                      placeholder="Código de descuento"
+                      className="flex-1 min-w-0 border border-stone-200 rounded-xl px-3 py-2 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-[#1400B9]/30"
+                    />
+                    <button
+                      type="button"
+                      onClick={aplicarCodigo}
+                      className="px-3 rounded-xl border border-[#1400B9] text-[#1400B9] text-xs font-bold hover:bg-[#1400B9]/5"
+                    >
+                      Aplicar
+                    </button>
+                  </div>
+                )}
+                {codigoError && <p className="text-[11px] text-rose-700">{codigoError}</p>}
+              </div>
+
               {/* Subtotal & Total Display */}
               <div className="bg-[#FAF8F5] p-3 rounded-2xl border border-stone-200 space-y-1">
+                {conPromos.descuentos.length > 0 && (
+                  <>
+                    <div className="flex justify-between text-[11px] text-stone-500">
+                      <span>Subtotal sin descuentos:</span>
+                      <span className="font-mono">${subtotalBruto.toFixed(2)}</span>
+                    </div>
+                    {conPromos.descuentos.map((d) => (
+                      <div key={d.etiqueta} className="flex justify-between text-[11px] text-emerald-700 font-semibold">
+                        <span>🏷️ {d.etiqueta}</span>
+                        <span className="font-mono">−${d.monto.toFixed(2)}</span>
+                      </div>
+                    ))}
+                  </>
+                )}
                 <div className="flex justify-between text-[11px] text-stone-500">
                   <span>Subtotal:</span>
                   <span className="font-mono font-bold">${subtotal.toFixed(2)}</span>
@@ -1037,7 +1139,7 @@ export const PosApp: React.FC<PosAppProps> = ({ products, onCreateOrder }) => {
       {isSplitModalOpen && (
         <SplitBillModal
           order={{
-            items: cartItems,
+            items: itemsACobrar,
             subtotal,
             tableNumber,
             customerName

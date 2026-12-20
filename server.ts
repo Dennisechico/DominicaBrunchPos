@@ -421,6 +421,80 @@ function cleanCorte(c: any) {
   };
 }
 
+// ---------- Promociones y códigos de descuento ----------
+// Se guardan en orders_state (fila 'promos') como { promos, codigos }.
+let promosData: { promos: any[]; codigos: any[] } = { promos: [], codigos: [] };
+
+async function loadPromos() {
+  if (!SUPABASE_URL || !SUPABASE_KEY) return;
+  try {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/orders_state?id=eq.promos&select=orders`, {
+      headers: supabaseHeaders(),
+      signal: AbortSignal.timeout(10000)
+    });
+    if (!res.ok) return;
+    const rows = await res.json();
+    const d = rows?.[0]?.orders;
+    if (d && Array.isArray(d.promos) && Array.isArray(d.codigos)) promosData = d;
+  } catch {
+    /* sin promos guardadas */
+  }
+}
+
+async function savePromos() {
+  if (!SUPABASE_URL || !SUPABASE_KEY) return;
+  try {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/orders_state?on_conflict=id`, {
+      method: 'POST',
+      headers: { ...supabaseHeaders(), Prefer: 'resolution=merge-duplicates,return=minimal' },
+      body: JSON.stringify({ id: 'promos', orders: promosData, updated_at: new Date().toISOString() }),
+      signal: AbortSignal.timeout(10000)
+    });
+    if (!res.ok) console.warn('Supabase no guardó las promociones:', res.status, await res.text());
+  } catch (err) {
+    console.warn('No se pudieron guardar las promociones:', err);
+  }
+}
+
+const fechaOVacia = (v: unknown) => (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : '');
+const pct = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? Math.min(100, Math.max(0, v)) : 0);
+const listaIds = (v: unknown) =>
+  Array.isArray(v) ? v.filter((x) => typeof x === 'string' && x.length <= 120).slice(0, 300) : [];
+const alcanceLimpio = (a: any) => ({ categorias: listaIds(a?.categorias), productos: listaIds(a?.productos) });
+
+function limpiarPromos(body: any) {
+  if (!body || !Array.isArray(body.promos) || !Array.isArray(body.codigos)) return null;
+  if (body.promos.length > 200 || body.codigos.length > 1000) return null;
+  const promos = body.promos
+    .filter((p: any) => p && typeof p.id === 'string')
+    .map((p: any) => ({
+      id: String(p.id).slice(0, 80),
+      nombre: String(p.nombre ?? '').trim().slice(0, 80) || 'Promoción',
+      activa: !!p.activa,
+      tipo: p.tipo === 'porcentaje' ? 'porcentaje' : '2x1',
+      porcentaje: pct(p.porcentaje),
+      alcance: alcanceLimpio(p.alcance),
+      dias: Array.isArray(p.dias)
+        ? [...new Set(p.dias.filter((d: unknown) => Number.isInteger(d) && (d as number) >= 0 && (d as number) <= 6))]
+        : [],
+      desde: fechaOVacia(p.desde),
+      hasta: fechaOVacia(p.hasta)
+    }));
+  const codigos = body.codigos
+    .filter((c: any) => c && typeof c.id === 'string' && typeof c.codigo === 'string')
+    .map((c: any) => ({
+      id: String(c.id).slice(0, 80),
+      codigo: String(c.codigo).trim().toUpperCase().replace(/\s+/g, '').slice(0, 30),
+      cliente: String(c.cliente ?? '').trim().slice(0, 80),
+      activo: !!c.activo,
+      porcentaje: pct(c.porcentaje),
+      alcance: alcanceLimpio(c.alcance),
+      hasta: fechaOVacia(c.hasta)
+    }))
+    .filter((c: any) => c.codigo.length > 0);
+  return { promos, codigos };
+}
+
 // ---------- App ----------
 
 const app = express();
@@ -733,6 +807,29 @@ app.delete('/api/pos/gastos/:id', requireJson, async (req, res) => {
   res.json({ ok: true, gastos });
 });
 
+app.get('/api/pos/promos', (_req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  res.json(promosData);
+});
+
+app.put('/api/pos/promos', requireJson, async (req, res) => {
+  const limpio = limpiarPromos(req.body);
+  if (!limpio) {
+    res.status(400).json({ error: 'Promociones inválidas.' });
+    return;
+  }
+  const repetido = limpio.codigos.find(
+    (c: any, i: number) => limpio.codigos.findIndex((x: any) => x.codigo === c.codigo) !== i
+  );
+  if (repetido) {
+    res.status(400).json({ error: `El código ${repetido.codigo} está repetido.` });
+    return;
+  }
+  promosData = limpio;
+  await savePromos();
+  res.json(promosData);
+});
+
 app.use('/api', (_req, res) => {
   res.status(404).json({ error: 'Ruta no encontrada.' });
 });
@@ -741,6 +838,7 @@ async function start() {
   const fromSupabase = await loadFromSupabase();
   if (fromSupabase) posProducts = fromSupabase;
   reportsStartAt = await loadReportsStart();
+  await loadPromos();
   cortes = await loadRow('cortes');
   gastos = await loadRow('gastos');
   const savedOrders = await loadOrdersFromSupabase();
