@@ -417,6 +417,8 @@ function cleanCorte(c: any) {
     gastos: gastosCorte,
     totalGastos: c.totalGastos,
     notas: String(c.notas ?? '').slice(0, 300),
+    comisionPct: isNum(c.comisionPct) && c.comisionPct <= 20 ? c.comisionPct : 0,
+    comision: isNum(c.comision) ? c.comision : 0,
     sistema: Object.fromEntries(SISTEMA_KEYS.map((k) => [k, s[k]]))
   };
 }
