@@ -40,12 +40,21 @@ export interface Corte {
   totalGastos: number;
   notas: string;
   sistema: CorteSistema;
+  // Comisión de la terminal (Mercado Pago) en % y monto.
+  comisionPct?: number;
+  comision?: number;
   // Cortes guardados con la versión anterior.
   propinasContadas?: number;
   terminalContado?: number | null;
 }
 
 const DENOMINACIONES = [1000, 500, 200, 100, 50, 20];
+// Tasas de Mercado Pago: 3.5 % neta de promoción por dos meses, luego 4.06 %.
+const TASA_PROMO = 3.5;
+const TASA_NORMAL = 4.06;
+const PROMO_HASTA = '2027-02-20'; // último día con la tasa de promoción
+const tasaPorFecha = (fecha: string) => (fecha <= PROMO_HASTA ? TASA_PROMO : TASA_NORMAL);
+type ModoComision = 'auto' | 'promo' | 'normal' | 'otra';
 
 const money = (n: number) =>
   `${n < 0 ? '-' : ''}$${Math.abs(n).toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
@@ -159,6 +168,8 @@ export const CorteCaja: React.FC<{ orders: Order[] }> = ({ orders }) => {
   const [termVentas, setTermVentas] = useState('');
   const [termPropinas, setTermPropinas] = useState('');
   const [notas, setNotas] = useState('');
+  const [modoComision, setModoComision] = useState<ModoComision>('auto');
+  const [comisionOtra, setComisionOtra] = useState('');
   const [cortes, setCortes] = useState<Corte[]>([]);
   const [gastos, setGastos] = useState<Gasto[]>([]);
   const [gastoConcepto, setGastoConcepto] = useState('');
@@ -190,6 +201,25 @@ export const CorteCaja: React.FC<{ orders: Order[] }> = ({ orders }) => {
   const termVentasN = numOrNull(termVentas);
   const termPropinasN = numOrNull(termPropinas);
   const propinasTotalesContadas = (propinasEfN ?? 0) + (termPropinasN ?? 0);
+
+  // Comisión de Mercado Pago sobre lo cobrado con tarjeta (voucher si se capturó, si no lo del sistema).
+  const comisionPct =
+    modoComision === 'promo'
+      ? TASA_PROMO
+      : modoComision === 'normal'
+        ? TASA_NORMAL
+        : modoComision === 'otra'
+          ? Math.min(20, num(comisionOtra))
+          : tasaPorFecha(fecha);
+  const baseVentasTarjeta = termVentasN ?? sistema.ventasTarjeta;
+  const basePropinasTarjeta = termPropinasN ?? sistema.propinasTarjeta;
+  const comisionVentas = Math.round(baseVentasTarjeta * comisionPct) / 100;
+  const comisionPropinas = Math.round(basePropinasTarjeta * comisionPct) / 100;
+  const comision = comisionVentas + comisionPropinas;
+  const depositoMP = baseVentasTarjeta + basePropinasTarjeta - comision;
+  const ventasNetas = sistema.totalVentas - comisionVentas - totalGastos;
+  const propinasNetas = sistema.totalPropinas - comisionPropinas;
+
 
   const agregarGasto = async () => {
     setEstadoGasto(null);
@@ -243,7 +273,9 @@ export const CorteCaja: React.FC<{ orders: Order[] }> = ({ orders }) => {
           gastos: gastosDia.map((g) => ({ concepto: g.concepto, monto: g.monto })),
           totalGastos,
           notas: notas.trim(),
-          sistema
+          sistema,
+          comisionPct,
+          comision
         }
       });
       setCortes(data.cortes);
@@ -450,6 +482,53 @@ export const CorteCaja: React.FC<{ orders: Order[] }> = ({ orders }) => {
           <div className="text-xs text-stone-600">
             Total voucher: <b className="font-mono">{money((termVentasN ?? 0) + (termPropinasN ?? 0))}</b>
           </div>
+          <div className="space-y-1.5 text-xs">
+            <label className={label + ' mb-0'}>Comisión Mercado Pago</label>
+            <div className="flex flex-wrap items-center gap-1.5">
+              {(
+                [
+                  ['auto', `Automática (${tasaPorFecha(fecha)} %)`],
+                  ['promo', `${TASA_PROMO} % promo`],
+                  ['normal', `${TASA_NORMAL} %`],
+                  ['otra', 'Otra']
+                ] as [ModoComision, string][]
+              ).map(([m, txt]) => (
+                <button
+                  key={m}
+                  type="button"
+                  onClick={() => setModoComision(m)}
+                  className={`px-2 py-1 rounded-lg border text-[11px] font-bold ${
+                    modoComision === m
+                      ? 'bg-[#1400B9] text-white border-[#1400B9]'
+                      : 'border-stone-300 text-stone-600 hover:bg-stone-100'
+                  }`}
+                >
+                  {txt}
+                </button>
+              ))}
+              {modoComision === 'otra' && (
+                <>
+                  <input
+                    inputMode="decimal"
+                    value={comisionOtra}
+                    onChange={(e) => setComisionOtra(e.target.value)}
+                    className="w-16 border border-stone-300 rounded-lg px-2 py-1 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-[#1400B9]/40"
+                    placeholder="0.00"
+                  />
+                  <span>%</span>
+                </>
+              )}
+            </div>
+            {modoComision === 'auto' && (
+              <p className="text-[10px] text-stone-500">
+                Hasta el 20 feb 2027 se usa la tasa de promoción de {TASA_PROMO} %; después, {TASA_NORMAL} %.
+              </p>
+            )}
+            <div>
+              Comisión ({comisionPct} %): <b className="font-mono text-rose-700">{money(-comision)}</b> · deposita{' '}
+              <b className="font-mono">{money(depositoMP)}</b>
+            </div>
+          </div>
           <div>
             <label className={label}>Notas</label>
             <input value={notas} onChange={(e) => setNotas(e.target.value)} className={input + ' font-sans'} placeholder="Algo que aclarar del corte" />
@@ -499,6 +578,32 @@ export const CorteCaja: React.FC<{ orders: Order[] }> = ({ orders }) => {
           terminal) · sistema <b className="font-mono">{money(sistema.propinasEfectivo + sistema.propinasTarjeta)}</b>
           {sistema.propinasOtros > 0 && <> · además {money(sistema.propinasOtros)} por transferencia/QR</>}
         </div>
+        <div className="grid sm:grid-cols-2 gap-3 text-xs">
+          <div className="rounded-2xl border border-stone-200 p-3 space-y-1">
+            <div className="font-bold">Ventas netas del día</div>
+            <div className="flex justify-between"><span>Ventas totales</span><span className="font-mono">{money(sistema.totalVentas)}</span></div>
+            <div className="flex justify-between text-rose-700">
+              <span>− Comisión Mercado Pago ({comisionPct}% de {money(baseVentasTarjeta)})</span>
+              <span className="font-mono">{money(-comisionVentas)}</span>
+            </div>
+            <div className="flex justify-between text-rose-700"><span>− Gastos de caja</span><span className="font-mono">{money(-totalGastos)}</span></div>
+            <div className="flex justify-between font-bold border-t border-stone-200 pt-1">
+              <span>= Ventas netas</span><span className="font-mono">{money(ventasNetas)}</span>
+            </div>
+          </div>
+          <div className="rounded-2xl border border-stone-200 p-3 space-y-1">
+            <div className="font-bold">Propinas netas del día</div>
+            <div className="flex justify-between"><span>Propinas totales</span><span className="font-mono">{money(sistema.totalPropinas)}</span></div>
+            <div className="flex justify-between text-rose-700">
+              <span>− Comisión Mercado Pago ({comisionPct}% de {money(basePropinasTarjeta)})</span>
+              <span className="font-mono">{money(-comisionPropinas)}</span>
+            </div>
+            <div className="flex justify-between font-bold border-t border-stone-200 pt-1">
+              <span>= Propinas netas</span><span className="font-mono">{money(propinasNetas)}</span>
+            </div>
+            <div className="text-[10px] text-stone-500">Total neto (ventas + propinas): {money(ventasNetas + propinasNetas)}</div>
+          </div>
+        </div>
         <div className="flex items-center justify-end gap-3">
           {estado && <span className="text-xs text-stone-600">{estado}</span>}
           <button
@@ -525,6 +630,7 @@ export const CorteCaja: React.FC<{ orders: Order[] }> = ({ orders }) => {
                   <th className="py-1">Día</th>
                   <th className="py-1">Quién</th>
                   <th className="py-1 text-right">Gastos</th>
+                  <th className="py-1 text-right pl-3">Comisión MP</th>
                   <th className="py-1 text-right pl-3">Efectivo</th>
                   <th className="py-1 text-right pl-3">Propinas ef.</th>
                   <th className="py-1 text-right pl-3">Terminal ventas</th>
@@ -545,6 +651,7 @@ export const CorteCaja: React.FC<{ orders: Order[] }> = ({ orders }) => {
                       <td className="text-right font-mono" title={(c.gastos ?? []).map((g) => `${g.concepto}: ${money(g.monto)}`).join('\n')}>
                         {money(gastosC)}
                       </td>
+                      <td className="text-right font-mono pl-3">{c.comision !== undefined ? money(c.comision) : '—'}</td>
                       <td className="text-right pl-3">
                         <Diferencia contado={c.efectivoContado} esperado={c.fondo + c.sistema.ventasEfectivo - gastosC} />
                       </td>
