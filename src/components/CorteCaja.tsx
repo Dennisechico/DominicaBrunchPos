@@ -49,8 +49,12 @@ export interface Corte {
 }
 
 const DENOMINACIONES = [1000, 500, 200, 100, 50, 20];
-const COMISION_KEY = 'dominica_comision_tarjeta';
-const COMISION_DEFAULT = 4.06;
+// Tasas de Mercado Pago: 3.5 % neta de promoción por dos meses, luego 4.06 %.
+const TASA_PROMO = 3.5;
+const TASA_NORMAL = 4.06;
+const PROMO_HASTA = '2027-02-20'; // último día con la tasa de promoción
+const tasaPorFecha = (fecha: string) => (fecha <= PROMO_HASTA ? TASA_PROMO : TASA_NORMAL);
+type ModoComision = 'auto' | 'promo' | 'normal' | 'otra';
 
 const money = (n: number) =>
   `${n < 0 ? '-' : ''}$${Math.abs(n).toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
@@ -164,13 +168,8 @@ export const CorteCaja: React.FC<{ orders: Order[] }> = ({ orders }) => {
   const [termVentas, setTermVentas] = useState('');
   const [termPropinas, setTermPropinas] = useState('');
   const [notas, setNotas] = useState('');
-  const [comisionTxt, setComisionTxt] = useState(() => {
-    try {
-      return localStorage.getItem(COMISION_KEY) ?? String(COMISION_DEFAULT);
-    } catch {
-      return String(COMISION_DEFAULT);
-    }
-  });
+  const [modoComision, setModoComision] = useState<ModoComision>('auto');
+  const [comisionOtra, setComisionOtra] = useState('');
   const [cortes, setCortes] = useState<Corte[]>([]);
   const [gastos, setGastos] = useState<Gasto[]>([]);
   const [gastoConcepto, setGastoConcepto] = useState('');
@@ -204,7 +203,14 @@ export const CorteCaja: React.FC<{ orders: Order[] }> = ({ orders }) => {
   const propinasTotalesContadas = (propinasEfN ?? 0) + (termPropinasN ?? 0);
 
   // Comisión de Mercado Pago sobre lo cobrado con tarjeta (voucher si se capturó, si no lo del sistema).
-  const comisionPct = Math.min(20, num(comisionTxt));
+  const comisionPct =
+    modoComision === 'promo'
+      ? TASA_PROMO
+      : modoComision === 'normal'
+        ? TASA_NORMAL
+        : modoComision === 'otra'
+          ? Math.min(20, num(comisionOtra))
+          : tasaPorFecha(fecha);
   const baseVentasTarjeta = termVentasN ?? sistema.ventasTarjeta;
   const basePropinasTarjeta = termPropinasN ?? sistema.propinasTarjeta;
   const comisionVentas = Math.round(baseVentasTarjeta * comisionPct) / 100;
@@ -214,14 +220,6 @@ export const CorteCaja: React.FC<{ orders: Order[] }> = ({ orders }) => {
   const ventasNetas = sistema.totalVentas - comisionVentas - totalGastos;
   const propinasNetas = sistema.totalPropinas - comisionPropinas;
 
-  const cambiarComision = (v: string) => {
-    setComisionTxt(v);
-    try {
-      localStorage.setItem(COMISION_KEY, v);
-    } catch {
-      /* sin almacenamiento */
-    }
-  };
 
   const agregarGasto = async () => {
     setEstadoGasto(null);
@@ -484,19 +482,52 @@ export const CorteCaja: React.FC<{ orders: Order[] }> = ({ orders }) => {
           <div className="text-xs text-stone-600">
             Total voucher: <b className="font-mono">{money((termVentasN ?? 0) + (termPropinasN ?? 0))}</b>
           </div>
-          <div className="flex items-center gap-2 text-xs">
-            <label className="text-stone-600 whitespace-nowrap">Comisión Mercado Pago</label>
-            <input
-              inputMode="decimal"
-              value={comisionTxt}
-              onChange={(e) => cambiarComision(e.target.value)}
-              className="w-20 border border-stone-300 rounded-lg px-2 py-1 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-[#1400B9]/40"
-            />
-            <span>%</span>
-            <span className="ml-auto">
-              − <b className="font-mono text-rose-700">{money(comision)}</b> · deposita{' '}
+          <div className="space-y-1.5 text-xs">
+            <label className={label + ' mb-0'}>Comisión Mercado Pago</label>
+            <div className="flex flex-wrap items-center gap-1.5">
+              {(
+                [
+                  ['auto', `Automática (${tasaPorFecha(fecha)} %)`],
+                  ['promo', `${TASA_PROMO} % promo`],
+                  ['normal', `${TASA_NORMAL} %`],
+                  ['otra', 'Otra']
+                ] as [ModoComision, string][]
+              ).map(([m, txt]) => (
+                <button
+                  key={m}
+                  type="button"
+                  onClick={() => setModoComision(m)}
+                  className={`px-2 py-1 rounded-lg border text-[11px] font-bold ${
+                    modoComision === m
+                      ? 'bg-[#1400B9] text-white border-[#1400B9]'
+                      : 'border-stone-300 text-stone-600 hover:bg-stone-100'
+                  }`}
+                >
+                  {txt}
+                </button>
+              ))}
+              {modoComision === 'otra' && (
+                <>
+                  <input
+                    inputMode="decimal"
+                    value={comisionOtra}
+                    onChange={(e) => setComisionOtra(e.target.value)}
+                    className="w-16 border border-stone-300 rounded-lg px-2 py-1 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-[#1400B9]/40"
+                    placeholder="0.00"
+                  />
+                  <span>%</span>
+                </>
+              )}
+            </div>
+            {modoComision === 'auto' && (
+              <p className="text-[10px] text-stone-500">
+                Hasta el 20 feb 2027 se usa la tasa de promoción de {TASA_PROMO} %; después, {TASA_NORMAL} %.
+              </p>
+            )}
+            <div>
+              Comisión ({comisionPct} %): <b className="font-mono text-rose-700">{money(-comision)}</b> · deposita{' '}
               <b className="font-mono">{money(depositoMP)}</b>
-            </span>
+            </div>
           </div>
           <div>
             <label className={label}>Notas</label>
