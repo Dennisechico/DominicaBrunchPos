@@ -189,7 +189,7 @@ export const PosApp: React.FC<PosAppProps> = ({ products, onCreateOrder }) => {
   const [completedOrderForReceipt, setCompletedOrderForReceipt] = useState<Order | null>(null);
 
   // Tip & Split Bill state
-  const [tipPercentage, setTipPercentage] = useState<number>(15);
+  const [tipPercentage, setTipPercentage] = useState<number>(0);
   const [customTipAmount, setCustomTipAmount] = useState<number | null>(null);
   const [cashTendered, setCashTendered] = useState<number | null>(null);
   const [isSplitModalOpen, setIsSplitModalOpen] = useState<boolean>(false);
@@ -521,6 +521,8 @@ export const PosApp: React.FC<PosAppProps> = ({ products, onCreateOrder }) => {
 
     setCartItems([]);
     setCodigoAplicado(null);
+    setTipPercentage(0);
+    setCustomTipAmount(null);
     setCustomerName('');
     setCashTendered(null);
     setSplitBillData(null);
@@ -544,6 +546,8 @@ export const PosApp: React.FC<PosAppProps> = ({ products, onCreateOrder }) => {
 
     setCartItems([]);
     setCodigoAplicado(null);
+    setTipPercentage(0);
+    setCustomTipAmount(null);
     setCustomerName('');
     setCashTendered(null);
     setCompletedOrderForReceipt(order);
