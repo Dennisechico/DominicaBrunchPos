@@ -404,24 +404,41 @@ export function useDomenicaStore() {
   // Cobrar una cuenta abierta: todas sus rondas pendientes quedan pagadas.
   // La propina se guarda en la ronda más reciente. Regresa la cuenta junta para el ticket.
   const cobrarCuenta = useCallback(
-    (cuentaId: string, paymentMethod: PaymentMethod, tipPercentage: number, tipAmount: number): Order | null => {
-      const rondas = orders
+    (
+      cuentaId: string,
+      paymentMethod: PaymentMethod,
+      tipPercentage: number,
+      tipAmount: number,
+      itemsPorRonda?: Record<string, OrderItem[]>
+    ): Order | null => {
+      const rondasOrig = orders
         .filter((o) => o.cuentaId === cuentaId && o.paymentStatus === 'pending' && o.status !== 'cancelled')
         .sort((a, b) => Date.parse(a.createdAt) - Date.parse(b.createdAt));
-      if (rondas.length === 0) return null;
+      if (rondasOrig.length === 0) return null;
+      // Si al cobrar se aplicó un código de descuento, cada ronda trae sus platillos con precio nuevo.
+      const rondas = rondasOrig.map((r) => {
+        const items = itemsPorRonda?.[r.id];
+        if (!items) return r;
+        const subtotal = Math.round(items.reduce((a, i) => a + i.unitPrice * i.quantity, 0) * 100) / 100;
+        return { ...r, items, subtotal };
+      });
+      const porId = new Map<string, Order>(rondas.map((r) => [r.id, r]));
       const ultima = rondas[rondas.length - 1].id;
       const now = new Date().toISOString();
       const ids = new Set(rondas.map((r) => r.id));
       const updated = orders.map((o) => {
         if (!ids.has(o.id)) return o;
         const tip = o.id === ultima ? tipAmount : 0;
+        const r = porId.get(o.id)!;
         return {
           ...o,
+          items: r.items,
+          subtotal: r.subtotal,
           paymentMethod,
           paymentStatus: 'paid' as const,
           tipPercentage,
           tipAmount: tip,
-          total: o.subtotal + tip,
+          total: r.subtotal + tip,
           updatedAt: now
         };
       });

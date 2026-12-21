@@ -39,7 +39,13 @@ interface PosAppProps {
   ) => Order;
   // Cuentas abiertas: comandas enviadas a cocina que se cobran al final.
   orders?: Order[];
-  onCobrarCuenta?: (cuentaId: string, paymentMethod: PaymentMethod, tipPercentage: number, tipAmount: number) => Order | null;
+  onCobrarCuenta?: (
+    cuentaId: string,
+    paymentMethod: PaymentMethod,
+    tipPercentage: number,
+    tipAmount: number,
+    itemsPorRonda?: Record<string, OrderItem[]>
+  ) => Order | null;
 }
 
 interface CuentaAbierta {
@@ -207,6 +213,9 @@ export const PosApp: React.FC<PosAppProps> = ({ products, onCreateOrder, orders 
   const [cobrandoCuentaId, setCobrandoCuentaId] = useState<string | null>(null);
   const [cuentaTipPct, setCuentaTipPct] = useState(0);
   const [cuentaPago, setCuentaPago] = useState<PaymentMethod>('cash');
+  const [cuentaCodigoTxt, setCuentaCodigoTxt] = useState('');
+  const [cuentaCodigo, setCuentaCodigo] = useState<CodigoDescuento | null>(null);
+  const [cuentaCodigoError, setCuentaCodigoError] = useState<string | null>(null);
 
   const cuentasAbiertas = useMemo(() => {
     const m = new Map<string, CuentaAbierta>();
@@ -230,7 +239,38 @@ export const PosApp: React.FC<PosAppProps> = ({ products, onCreateOrder, orders 
   }, [orders]);
 
   const cuentaCobrando = cuentasAbiertas.find((c) => c.id === cobrandoCuentaId) ?? null;
-  const cuentaTipMonto = cuentaCobrando ? Math.round(cuentaCobrando.subtotal * cuentaTipPct) / 100 : 0;
+  // Código de descuento aplicado al cobrar la cuenta (a lo que no tiene ya promoción).
+  const cuentaConCodigo = useMemo(() => {
+    if (!cuentaCobrando) return null;
+    const porRonda: Record<string, OrderItem[]> = {};
+    let descuento = 0;
+    cuentaCobrando.rondas.forEach((r) => {
+      const res = aplicarPromociones(r.items, products, { promos: [], codigos: [] }, cuentaCodigo);
+      porRonda[r.id] = res.items;
+      descuento += res.totalDescuento;
+    });
+    descuento = Math.round(descuento * 100) / 100;
+    return { porRonda, descuento, subtotal: Math.round((cuentaCobrando.subtotal - descuento) * 100) / 100 };
+  }, [cuentaCobrando, cuentaCodigo, products]);
+  const cuentaSubtotal = cuentaConCodigo?.subtotal ?? 0;
+  const cuentaTipMonto = cuentaCobrando ? Math.round(cuentaSubtotal * cuentaTipPct) / 100 : 0;
+
+  const aplicarCodigoCuenta = () => {
+    const code = normalizarCodigo(cuentaCodigoTxt);
+    if (!code) return;
+    const c = promosData.codigos.find((x) => x.codigo === code);
+    if (!c) {
+      setCuentaCodigoError('Ese código no existe.');
+      return;
+    }
+    if (!codigoVigente(c, new Date())) {
+      setCuentaCodigoError('Ese código está pausado o vencido.');
+      return;
+    }
+    setCuentaCodigo(c);
+    setCuentaCodigoError(null);
+    setCuentaCodigoTxt('');
+  };
 
   // Si la cuenta que se estaba usando ya se cobró (en ésta u otra caja), se suelta.
   useEffect(() => {
@@ -581,7 +621,14 @@ export const PosApp: React.FC<PosAppProps> = ({ products, onCreateOrder, orders 
 
   const confirmarCobroCuenta = () => {
     if (!cuentaCobrando || !onCobrarCuenta) return;
-    const order = onCobrarCuenta(cuentaCobrando.id, cuentaPago, cuentaTipPct, cuentaTipMonto);
+    const order = onCobrarCuenta(
+      cuentaCobrando.id,
+      cuentaPago,
+      cuentaTipPct,
+      cuentaTipMonto,
+      cuentaCodigo && cuentaConCodigo ? cuentaConCodigo.porRonda : undefined
+    );
+    setCuentaCodigo(null);
     setCobrandoCuentaId(null);
     if (order) setCompletedOrderForReceipt(order);
   };
@@ -806,6 +853,9 @@ export const PosApp: React.FC<PosAppProps> = ({ products, onCreateOrder, orders 
                           onClick={() => {
                             setCobrandoCuentaId(c.id);
                             setCuentaTipPct(0);
+                            setCuentaCodigo(null);
+                            setCuentaCodigoTxt('');
+                            setCuentaCodigoError(null);
                             setCuentaPago('cash');
                           }}
                           className="px-2 py-1 rounded-lg bg-[#1400B9] text-white font-bold text-[10px]"
@@ -1917,13 +1967,59 @@ export const PosApp: React.FC<PosAppProps> = ({ products, onCreateOrder, orders 
                 ))}
               </div>
             </div>
+            <div className="space-y-1">
+              <span className="text-[10px] font-bold text-stone-500 uppercase block">Código de descuento</span>
+              {cuentaCodigo ? (
+                <div className="flex items-center justify-between gap-2 text-xs bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2">
+                  <span>
+                    🎟️ <b className="font-mono">{cuentaCodigo.codigo}</b> · {cuentaCodigo.cliente} · −{cuentaCodigo.porcentaje}%
+                  </span>
+                  <button type="button" onClick={() => setCuentaCodigo(null)} className="text-stone-500 hover:text-rose-600 font-bold" title="Quitar código">
+                    ✕
+                  </button>
+                </div>
+              ) : (
+                <div className="flex gap-2">
+                  <input
+                    value={cuentaCodigoTxt}
+                    onChange={(e) => {
+                      setCuentaCodigoTxt(e.target.value.toUpperCase());
+                      setCuentaCodigoError(null);
+                    }}
+                    onKeyDown={(e) => e.key === 'Enter' && aplicarCodigoCuenta()}
+                    placeholder="Escribe el código"
+                    className="flex-1 min-w-0 border border-stone-200 rounded-xl px-3 py-2 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-[#1400B9]/30"
+                  />
+                  <button
+                    type="button"
+                    onClick={aplicarCodigoCuenta}
+                    className="px-3 rounded-xl border border-[#1400B9] text-[#1400B9] text-xs font-bold hover:bg-[#1400B9]/5"
+                  >
+                    Aplicar
+                  </button>
+                </div>
+              )}
+              {cuentaCodigoError && <p className="text-[11px] text-rose-700">{cuentaCodigoError}</p>}
+              {cuentaCodigo && cuentaConCodigo && cuentaConCodigo.descuento === 0 && (
+                <p className="text-[11px] text-amber-700">Este código no aplica a nada de esta cuenta.</p>
+              )}
+            </div>
             <div className="bg-[#FAF8F5] p-3 rounded-2xl border border-stone-200 space-y-1 text-xs">
-              <div className="flex justify-between"><span>Subtotal</span><span className="font-mono">${cuentaCobrando.subtotal.toFixed(2)}</span></div>
+              <div className="flex justify-between"><span>{cuentaConCodigo && cuentaConCodigo.descuento > 0 ? 'Subtotal sin descuento' : 'Subtotal'}</span><span className="font-mono">${cuentaCobrando.subtotal.toFixed(2)}</span></div>
+              {cuentaCodigo && cuentaConCodigo && cuentaConCodigo.descuento > 0 && (
+                <>
+                  <div className="flex justify-between text-emerald-700 font-semibold">
+                    <span>🏷️ Código {cuentaCodigo.codigo} −{cuentaCodigo.porcentaje}%</span>
+                    <span className="font-mono">−${cuentaConCodigo.descuento.toFixed(2)}</span>
+                  </div>
+                  <div className="flex justify-between"><span>Subtotal</span><span className="font-mono">${cuentaSubtotal.toFixed(2)}</span></div>
+                </>
+              )}
               {cuentaTipMonto > 0 && (
                 <div className="flex justify-between text-[#1400B9]"><span>Propina ({cuentaTipPct}%)</span><span className="font-mono">+${cuentaTipMonto.toFixed(2)}</span></div>
               )}
               <div className="flex justify-between font-black text-base pt-1 border-t border-stone-200">
-                <span>Total</span><span className="text-[#1400B9]">${(cuentaCobrando.subtotal + cuentaTipMonto).toFixed(2)}</span>
+                <span>Total</span><span className="text-[#1400B9]">${(cuentaSubtotal + cuentaTipMonto).toFixed(2)}</span>
               </div>
             </div>
             <div className="flex gap-2">
@@ -1931,7 +2027,7 @@ export const PosApp: React.FC<PosAppProps> = ({ products, onCreateOrder, orders 
                 Cancelar
               </button>
               <button type="button" onClick={confirmarCobroCuenta} className="flex-1 py-2.5 rounded-xl bg-[#1400B9] text-white text-xs font-bold">
-                Cobrar ${(cuentaCobrando.subtotal + cuentaTipMonto).toFixed(2)}
+                Cobrar ${(cuentaSubtotal + cuentaTipMonto).toFixed(2)}
               </button>
             </div>
           </div>
