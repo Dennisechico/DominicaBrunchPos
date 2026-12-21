@@ -360,7 +360,8 @@ export function useDomenicaStore() {
       customerName?: string,
       tipPercentage: number = 0,
       tipAmount: number = 0,
-      splitBill?: any
+      splitBill?: any,
+      opciones?: { pendiente?: boolean; cuentaId?: string; cuentaNombre?: string }
     ): Order => {
       const nextNum = orders.length > 0 ? Math.max(...orders.map((o) => o.orderNumber)) + 1 : 101;
       const subtotal = items.reduce((acc, i) => acc + i.unitPrice * i.quantity, 0);
@@ -383,7 +384,8 @@ export function useDomenicaStore() {
         splitBill,
         luckyReward,
         paymentMethod,
-        paymentStatus: 'paid',
+        paymentStatus: opciones?.pendiente ? 'pending' : 'paid',
+        ...(opciones?.cuentaId ? { cuentaId: opciones.cuentaId, cuentaNombre: opciones.cuentaNombre } : {}),
         createdAt: new Date().toISOString(),
         updatedAt: new Date().toISOString()
       };
@@ -397,6 +399,48 @@ export function useDomenicaStore() {
       return newOrder;
     },
     [orders, deductInventoryForOrder]
+  );
+
+  // Cobrar una cuenta abierta: todas sus rondas pendientes quedan pagadas.
+  // La propina se guarda en la ronda más reciente. Regresa la cuenta junta para el ticket.
+  const cobrarCuenta = useCallback(
+    (cuentaId: string, paymentMethod: PaymentMethod, tipPercentage: number, tipAmount: number): Order | null => {
+      const rondas = orders
+        .filter((o) => o.cuentaId === cuentaId && o.paymentStatus === 'pending' && o.status !== 'cancelled')
+        .sort((a, b) => Date.parse(a.createdAt) - Date.parse(b.createdAt));
+      if (rondas.length === 0) return null;
+      const ultima = rondas[rondas.length - 1].id;
+      const now = new Date().toISOString();
+      const ids = new Set(rondas.map((r) => r.id));
+      const updated = orders.map((o) => {
+        if (!ids.has(o.id)) return o;
+        const tip = o.id === ultima ? tipAmount : 0;
+        return {
+          ...o,
+          paymentMethod,
+          paymentStatus: 'paid' as const,
+          tipPercentage,
+          tipAmount: tip,
+          total: o.subtotal + tip,
+          updatedAt: now
+        };
+      });
+      setOrders(updated);
+      broadcastSync(updated);
+      const subtotal = rondas.reduce((a, r) => a + r.subtotal, 0);
+      return {
+        ...rondas[0],
+        items: rondas.flatMap((r) => r.items),
+        subtotal,
+        tipPercentage,
+        tipAmount,
+        total: subtotal + tipAmount,
+        paymentMethod,
+        paymentStatus: 'paid',
+        updatedAt: now
+      };
+    },
+    [orders]
   );
 
   // Update order status (KDS or Admin)
@@ -455,12 +499,19 @@ export function useDomenicaStore() {
           );
           const areasChanged =
             (r.readyAreas ?? []).slice().sort().join() !== (o.readyAreas ?? []).slice().sort().join();
-          if (r.status === o.status && !itemsChanged && !areasChanged) return o;
+          const pagoChanged =
+            r.paymentStatus !== o.paymentStatus || r.paymentMethod !== o.paymentMethod || (r.tipAmount ?? 0) !== (o.tipAmount ?? 0);
+          if (r.status === o.status && !itemsChanged && !areasChanged && !pagoChanged) return o;
           changed = true;
 
           return {
             ...o,
             status: r.status,
+            paymentStatus: r.paymentStatus ?? o.paymentStatus,
+            paymentMethod: r.paymentMethod ?? o.paymentMethod,
+            tipPercentage: r.tipPercentage ?? o.tipPercentage,
+            tipAmount: r.tipAmount ?? o.tipAmount,
+            total: r.total ?? o.total,
             updatedAt: r.updatedAt,
             readyAt: r.readyAt,
             readyAreas: r.readyAreas,
@@ -714,6 +765,7 @@ export function useDomenicaStore() {
     setActiveClientOrderId,
     activeClientOrder,
     createOrder,
+    cobrarCuenta,
     updateOrderStatus,
     applyRemoteOrders,
     toggleOrderItem,
