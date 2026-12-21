@@ -34,8 +34,21 @@ interface PosAppProps {
     customerName?: string,
     tipPercentage?: number,
     tipAmount?: number,
-    splitBill?: SplitBillData
+    splitBill?: SplitBillData,
+    opciones?: { pendiente?: boolean; cuentaId?: string; cuentaNombre?: string }
   ) => Order;
+  // Cuentas abiertas: comandas enviadas a cocina que se cobran al final.
+  orders?: Order[];
+  onCobrarCuenta?: (cuentaId: string, paymentMethod: PaymentMethod, tipPercentage: number, tipAmount: number) => Order | null;
+}
+
+interface CuentaAbierta {
+  id: string;
+  nombre: string;
+  mesa: string;
+  rondas: Order[];
+  subtotal: number;
+  desde: string;
 }
 
 // Predefined quick modification tags for fast touchscreen operation in POS
@@ -96,7 +109,7 @@ const QUICK_MODIFIERS = [
   }
 ];
 
-export const PosApp: React.FC<PosAppProps> = ({ products, onCreateOrder }) => {
+export const PosApp: React.FC<PosAppProps> = ({ products, onCreateOrder, orders = [], onCobrarCuenta }) => {
   const [cartItems, setCartItems] = useState<OrderItem[]>([]);
   // Promociones automáticas y código de descuento (se configuran en la pestaña Promociones).
   const [promosData, setPromosData] = useState<PromosData>({ promos: [], codigos: [] });
@@ -187,6 +200,46 @@ export const PosApp: React.FC<PosAppProps> = ({ products, onCreateOrder }) => {
   const [searchTerm, setSearchTerm] = useState<string>('');
   const [selectedCategoryFilter, setSelectedCategoryFilter] = useState<string>('all');
   const [completedOrderForReceipt, setCompletedOrderForReceipt] = useState<Order | null>(null);
+
+  // ---- Cuentas abiertas ----
+  const [cuentaActiva, setCuentaActiva] = useState<{ id: string; nombre: string } | null>(null);
+  const [cuentaMsg, setCuentaMsg] = useState<string | null>(null);
+  const [cobrandoCuentaId, setCobrandoCuentaId] = useState<string | null>(null);
+  const [cuentaTipPct, setCuentaTipPct] = useState(0);
+  const [cuentaPago, setCuentaPago] = useState<PaymentMethod>('cash');
+
+  const cuentasAbiertas = useMemo(() => {
+    const m = new Map<string, CuentaAbierta>();
+    orders
+      .filter((o) => o.cuentaId && o.paymentStatus === 'pending' && o.status !== 'cancelled')
+      .forEach((o) => {
+        const c = m.get(o.cuentaId!) ?? {
+          id: o.cuentaId!,
+          nombre: o.cuentaNombre || o.customerName || 'Cuenta',
+          mesa: o.tableNumber,
+          rondas: [],
+          subtotal: 0,
+          desde: o.createdAt
+        };
+        c.rondas.push(o);
+        c.subtotal += o.subtotal;
+        if (o.createdAt < c.desde) c.desde = o.createdAt;
+        m.set(c.id, c);
+      });
+    return [...m.values()].sort((a, b) => a.desde.localeCompare(b.desde));
+  }, [orders]);
+
+  const cuentaCobrando = cuentasAbiertas.find((c) => c.id === cobrandoCuentaId) ?? null;
+  const cuentaTipMonto = cuentaCobrando ? Math.round(cuentaCobrando.subtotal * cuentaTipPct) / 100 : 0;
+
+  // Si la cuenta que se estaba usando ya se cobró (en ésta u otra caja), se suelta.
+  useEffect(() => {
+    if (cuentaActiva && !cuentasAbiertas.some((c) => c.id === cuentaActiva.id)) {
+      // Puede ser una cuenta nueva que aún no tiene rondas: solo se suelta si ya tuvo.
+      const tuvo = orders.some((o) => o.cuentaId === cuentaActiva.id);
+      if (tuvo) setCuentaActiva(null);
+    }
+  }, [cuentasAbiertas, cuentaActiva, orders]);
 
   // Tip & Split Bill state
   const [tipPercentage, setTipPercentage] = useState<number>(0);
@@ -505,6 +558,34 @@ export const PosApp: React.FC<PosAppProps> = ({ products, onCreateOrder }) => {
       ? Number((cashTendered - finalTotalWithTip).toFixed(2))
       : 0;
 
+  // Manda lo del carrito a cocina/barra como una ronda de una cuenta abierta (sin cobrar).
+  const enviarACuenta = () => {
+    if (cartItems.length === 0 || subtotal < 0) return;
+    const nombre = (cuentaActiva?.nombre || customerName).trim();
+    if (!nombre) {
+      setCuentaMsg('Escribe el nombre del comensal o de la mesa para abrir la cuenta.');
+      return;
+    }
+    const id = cuentaActiva?.id ?? `cuenta-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
+    onCreateOrder(tableNumber, itemsACobrar, paymentMethod, nombre, 0, 0, undefined, {
+      pendiente: true,
+      cuentaId: id,
+      cuentaNombre: nombre
+    });
+    setCartItems([]);
+    setCodigoAplicado(null);
+    setCustomerName('');
+    setCuentaActiva(null);
+    setCuentaMsg(`Enviado a cocina/barra en la cuenta de ${nombre}. Se cobra al final.`);
+  };
+
+  const confirmarCobroCuenta = () => {
+    if (!cuentaCobrando || !onCobrarCuenta) return;
+    const order = onCobrarCuenta(cuentaCobrando.id, cuentaPago, cuentaTipPct, cuentaTipMonto);
+    setCobrandoCuentaId(null);
+    if (order) setCompletedOrderForReceipt(order);
+  };
+
   const handleSubmitPosOrder = (e: React.FormEvent) => {
     e.preventDefault();
     if (cartItems.length === 0 || subtotal < 0) return;
@@ -686,6 +767,69 @@ export const PosApp: React.FC<PosAppProps> = ({ products, onCreateOrder }) => {
           
           <form onSubmit={handleSubmitPosOrder} className="flex flex-col h-full justify-between space-y-4">
             
+            {/* Cuentas abiertas */}
+            {(cuentasAbiertas.length > 0 || cuentaMsg) && (
+              <div className="space-y-2">
+                {cuentaMsg && (
+                  <div className="text-[11px] bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-xl px-3 py-2 flex justify-between gap-2">
+                    <span>{cuentaMsg}</span>
+                    <button type="button" onClick={() => setCuentaMsg(null)} className="font-bold">✕</button>
+                  </div>
+                )}
+                {cuentasAbiertas.length > 0 && (
+                  <div className="rounded-2xl border border-amber-300 bg-amber-50 p-3 space-y-2">
+                    <div className="text-xs font-black text-amber-900">🧾 Cuentas abiertas ({cuentasAbiertas.length})</div>
+                    {cuentasAbiertas.map((c) => (
+                      <div key={c.id} className="bg-white rounded-xl border border-amber-200 p-2 flex items-center gap-2 text-xs">
+                        <div className="flex-1 min-w-0">
+                          <div className="font-bold truncate">{c.nombre}</div>
+                          <div className="text-[10px] text-stone-500 truncate">
+                            {c.mesa} · {c.rondas.length} {c.rondas.length === 1 ? 'ronda' : 'rondas'} · desde{' '}
+                            {new Date(c.desde).toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' })}
+                          </div>
+                        </div>
+                        <span className="font-mono font-bold">${c.subtotal.toFixed(2)}</span>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setCuentaActiva({ id: c.id, nombre: c.nombre });
+                            setCustomerName(c.nombre);
+                            setTableNumber(c.mesa);
+                            setCuentaMsg(null);
+                          }}
+                          className="px-2 py-1 rounded-lg border border-[#1400B9] text-[#1400B9] font-bold text-[10px]"
+                        >
+                          + Agregar
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setCobrandoCuentaId(c.id);
+                            setCuentaTipPct(0);
+                            setCuentaPago('cash');
+                          }}
+                          className="px-2 py-1 rounded-lg bg-[#1400B9] text-white font-bold text-[10px]"
+                        >
+                          Cobrar
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+
+            {cuentaActiva && (
+              <div className="rounded-2xl border-2 border-[#1400B9] bg-[#1400B9]/5 px-3 py-2 text-xs flex items-center justify-between gap-2">
+                <span>
+                  Agregando a la cuenta de <b>{cuentaActiva.nombre}</b>
+                </span>
+                <button type="button" onClick={() => setCuentaActiva(null)} className="font-bold text-stone-500 hover:text-rose-600">
+                  Salir
+                </button>
+              </div>
+            )}
+
             {/* Tray Header */}
             <div>
               <div className="flex items-center justify-between border-b border-stone-200 pb-3 mb-3">
@@ -1185,7 +1329,7 @@ export const PosApp: React.FC<PosAppProps> = ({ products, onCreateOrder }) => {
                 <button
                   type="button"
                   onClick={() => setIsSplitModalOpen(true)}
-                  disabled={cartItems.length === 0 || subtotal < 0}
+                  disabled={cartItems.length === 0 || subtotal < 0 || !!cuentaActiva}
                   className="py-3 px-3 rounded-2xl font-bold text-xs bg-stone-100 hover:bg-stone-200 text-[#1400B9] border border-stone-300 flex items-center justify-center gap-1.5 transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   <Divide className="w-4 h-4" />
@@ -1194,7 +1338,7 @@ export const PosApp: React.FC<PosAppProps> = ({ products, onCreateOrder }) => {
 
                 <button
                   type="submit"
-                  disabled={cartItems.length === 0 || subtotal < 0}
+                  disabled={cartItems.length === 0 || subtotal < 0 || !!cuentaActiva}
                   className={`py-3 px-3 rounded-2xl font-extrabold text-xs shadow-md flex items-center justify-center gap-1.5 transition ${
                     cartItems.length > 0
                       ? 'bg-[#1400B9] hover:bg-[#0f008c] text-white cursor-pointer'
@@ -1205,6 +1349,15 @@ export const PosApp: React.FC<PosAppProps> = ({ products, onCreateOrder }) => {
                   <span>Cobrar Orden</span>
                 </button>
               </div>
+
+              <button
+                type="button"
+                onClick={enviarACuenta}
+                disabled={cartItems.length === 0 || subtotal < 0}
+                className="w-full py-2.5 rounded-2xl font-bold text-xs border-2 border-amber-400 bg-amber-50 text-amber-900 hover:bg-amber-100 disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                {cuentaActiva ? `🧾 Enviar a la cuenta de ${cuentaActiva.nombre}` : '🧾 Abrir cuenta (enviar a cocina y cobrar al final)'}
+              </button>
 
             </div>
 
@@ -1695,6 +1848,96 @@ export const PosApp: React.FC<PosAppProps> = ({ products, onCreateOrder }) => {
       )}
 
       {/* Thermal Receipt Preview Modal */}
+      {cuentaCobrando && (
+        <div
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setCobrandoCuentaId(null);
+          }}
+          className="fixed inset-0 bg-black/60 backdrop-blur-xs z-50 flex items-center justify-center p-4"
+        >
+          <div className="bg-white text-[#403F3F] rounded-3xl shadow-2xl max-w-md w-full p-5 space-y-4 border border-stone-200 max-h-[90vh] overflow-y-auto">
+            <div className="border-b border-stone-200 pb-3">
+              <h3 className="font-bold text-sm">Cobrar cuenta de {cuentaCobrando.nombre}</h3>
+              <p className="text-[11px] text-stone-500">
+                {cuentaCobrando.mesa} · {cuentaCobrando.rondas.length} {cuentaCobrando.rondas.length === 1 ? 'ronda' : 'rondas'}
+              </p>
+            </div>
+            <div className="space-y-1 text-xs max-h-56 overflow-y-auto">
+              {cuentaCobrando.rondas.flatMap((r) =>
+                r.items.map((it) => (
+                  <div key={`${r.id}-${it.id}`} className="flex justify-between gap-2">
+                    <span>
+                      {it.quantity}x {it.productName}
+                      {it.promoLabel ? <span className="text-emerald-700"> ({it.promoLabel})</span> : null}
+                    </span>
+                    <span className="font-mono">
+                      {it.unitPrice < 0 ? '-' : ''}${Math.abs(it.unitPrice * it.quantity).toFixed(2)}
+                    </span>
+                  </div>
+                ))
+              )}
+            </div>
+            <div>
+              <span className="text-[10px] font-bold text-stone-500 uppercase block mb-1">Propina</span>
+              <div className="grid grid-cols-4 gap-1">
+                {[0, 10, 15, 20].map((pct) => (
+                  <button
+                    key={pct}
+                    type="button"
+                    onClick={() => setCuentaTipPct(pct)}
+                    className={`py-1 rounded-lg text-xs font-bold border ${
+                      cuentaTipPct === pct ? 'bg-[#1400B9] text-white border-[#1400B9]' : 'border-stone-200 text-stone-600'
+                    }`}
+                  >
+                    {pct}%
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div>
+              <span className="text-[10px] font-bold text-stone-500 uppercase block mb-1">Método de cobro</span>
+              <div className="grid grid-cols-3 gap-1">
+                {(
+                  [
+                    ['cash', 'Efectivo'],
+                    ['pos_card', 'Terminal'],
+                    ['spei', 'SPEI / QR']
+                  ] as [PaymentMethod, string][]
+                ).map(([id, txt]) => (
+                  <button
+                    key={id}
+                    type="button"
+                    onClick={() => setCuentaPago(id)}
+                    className={`py-1.5 rounded-lg text-xs font-bold border ${
+                      cuentaPago === id ? 'bg-[#1400B9] text-white border-[#1400B9]' : 'border-stone-200 text-stone-600'
+                    }`}
+                  >
+                    {txt}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className="bg-[#FAF8F5] p-3 rounded-2xl border border-stone-200 space-y-1 text-xs">
+              <div className="flex justify-between"><span>Subtotal</span><span className="font-mono">${cuentaCobrando.subtotal.toFixed(2)}</span></div>
+              {cuentaTipMonto > 0 && (
+                <div className="flex justify-between text-[#1400B9]"><span>Propina ({cuentaTipPct}%)</span><span className="font-mono">+${cuentaTipMonto.toFixed(2)}</span></div>
+              )}
+              <div className="flex justify-between font-black text-base pt-1 border-t border-stone-200">
+                <span>Total</span><span className="text-[#1400B9]">${(cuentaCobrando.subtotal + cuentaTipMonto).toFixed(2)}</span>
+              </div>
+            </div>
+            <div className="flex gap-2">
+              <button type="button" onClick={() => setCobrandoCuentaId(null)} className="flex-1 py-2.5 rounded-xl border border-stone-300 text-xs font-bold">
+                Cancelar
+              </button>
+              <button type="button" onClick={confirmarCobroCuenta} className="flex-1 py-2.5 rounded-xl bg-[#1400B9] text-white text-xs font-bold">
+                Cobrar ${(cuentaCobrando.subtotal + cuentaTipMonto).toFixed(2)}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {completedOrderForReceipt && (
         <ThermalReceipt
           order={completedOrderForReceipt}

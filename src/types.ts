@@ -130,6 +130,9 @@ export interface Order {
   readyAt?: string;
   // Áreas (cocina / barra) que ya terminaron su parte de la comanda.
   readyAreas?: string[];
+  // Cuenta abierta: varias comandas (rondas) que se cobran juntas al final.
+  cuentaId?: string;
+  cuentaNombre?: string;
 }
 
 // Biometric & Timeclock types
