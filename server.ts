@@ -430,8 +430,24 @@ function cleanCorte(c: any) {
 // Se guardan en orders_state (fila 'promos') como { promos, codigos }.
 let promosData: { promos: any[]; codigos: any[] } = { promos: [], codigos: [] };
 
+// true cuando ya se leyeron las promos guardadas (o no hay Supabase).
+let promosCargadas = false;
+
+// Los waffles se separaron de Hotcakes: los códigos y promos que cubrían
+// Hotcakes también cubren Waffles.
+function conWaffles(d: any) {
+  for (const x of [...d.promos, ...d.codigos]) {
+    const cats = x?.alcance?.categorias;
+    if (Array.isArray(cats) && cats.includes('cat-hotcakes') && !cats.includes('cat-waffles')) cats.push('cat-waffles');
+  }
+  return d;
+}
+
 async function loadPromos() {
-  if (!SUPABASE_URL || !SUPABASE_KEY) return;
+  if (!SUPABASE_URL || !SUPABASE_KEY) {
+    promosCargadas = true;
+    return;
+  }
   try {
     const res = await fetch(`${SUPABASE_URL}/rest/v1/orders_state?id=eq.promos&select=orders`, {
       headers: supabaseHeaders(),
@@ -440,7 +456,8 @@ async function loadPromos() {
     if (!res.ok) return;
     const rows = await res.json();
     const d = rows?.[0]?.orders;
-    if (d && Array.isArray(d.promos) && Array.isArray(d.codigos)) promosData = d;
+    if (d && Array.isArray(d.promos) && Array.isArray(d.codigos)) promosData = conWaffles(d);
+    promosCargadas = true;
   } catch {
     /* sin promos guardadas */
   }
@@ -812,12 +829,22 @@ app.delete('/api/pos/gastos/:id', requireJson, async (req, res) => {
   res.json({ ok: true, gastos });
 });
 
-app.get('/api/pos/promos', (_req, res) => {
+app.get('/api/pos/promos', async (_req, res) => {
   res.setHeader('Cache-Control', 'no-store');
+  if (!promosCargadas) await loadPromos();
+  if (!promosCargadas) {
+    res.status(503).json({ error: 'No se pudieron leer las promociones guardadas.' });
+    return;
+  }
   res.json(promosData);
 });
 
 app.put('/api/pos/promos', requireJson, async (req, res) => {
+  if (!promosCargadas) await loadPromos();
+  if (!promosCargadas) {
+    res.status(503).json({ error: 'No se pudieron leer las promociones guardadas; intenta de nuevo.' });
+    return;
+  }
   const limpio = limpiarPromos(req.body);
   if (!limpio) {
     res.status(400).json({ error: 'Promociones inválidas.' });
