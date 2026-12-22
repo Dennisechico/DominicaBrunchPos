@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Product } from '../types';
 import {
   Alcance,
@@ -104,15 +104,35 @@ export const PromocionesApp: React.FC<{ products: Product[] }> = ({ products }) 
   const [editCodigo, setEditCodigo] = useState<CodigoDescuento | null>(null);
   const [estado, setEstado] = useState<string | null>(null);
 
-  useEffect(() => {
-    fetch('/api/pos/promos', { credentials: 'same-origin', cache: 'no-store' })
-      .then((r) => (r.ok ? r.json() : null))
-      .then((d: PromosData | null) => {
-        if (d && Array.isArray(d.promos)) setData(d);
-        setCargado(true);
-      })
-      .catch(() => setEstado('No se pudieron cargar las promociones.'));
+  const [errorCarga, setErrorCarga] = useState<string | null>(null);
+  const cargadoRef = useRef(false);
+  cargadoRef.current = cargado;
+
+  // Solo se permite agregar o editar cuando ya se cargaron los códigos guardados:
+  // así nunca se guarda una lista vacía encima de la que ya existe.
+  const cargar = useCallback(async () => {
+    try {
+      const r = await fetch('/api/pos/promos', { credentials: 'same-origin', cache: 'no-store' });
+      if (r.status === 401) throw new Error('Tu sesión expiró. Recarga la página e inicia sesión.');
+      if (!r.ok) throw new Error('El servidor no respondió.');
+      const d = (await r.json()) as PromosData;
+      if (!d || !Array.isArray(d.promos) || !Array.isArray(d.codigos)) throw new Error('Respuesta inválida.');
+      setData(d);
+      setCargado(true);
+      setErrorCarga(null);
+    } catch (e) {
+      setErrorCarga(e instanceof Error ? e.message : 'No se pudieron cargar.');
+    }
   }, []);
+
+  useEffect(() => {
+    cargar();
+    // Si la conexión falla, se reintenta solo cada 5 s hasta cargar.
+    const t = setInterval(() => {
+      if (!cargadoRef.current) cargar();
+    }, 5000);
+    return () => clearInterval(t);
+  }, [cargar]);
 
   const guardar = async (nuevo: PromosData) => {
     setEstado(null);
@@ -169,6 +189,19 @@ export const PromocionesApp: React.FC<{ products: Product[] }> = ({ products }) 
         </div>
         {estado && <span className="text-xs text-stone-600">{estado}</span>}
       </div>
+
+      {!cargado && (
+        <div className="rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 text-xs text-amber-900 flex flex-wrap items-center justify-between gap-2">
+          <span>
+            {errorCarga ? `⚠️ No se pudieron cargar tus promociones y códigos: ${errorCarga}` : 'Cargando tus promociones y códigos…'}
+          </span>
+          {errorCarga && (
+            <button type="button" onClick={cargar} className="px-3 py-1 rounded-lg bg-amber-700 text-white font-bold">
+              Reintentar
+            </button>
+          )}
+        </div>
+      )}
 
       {/* PROMOCIONES */}
       <div className={card}>
