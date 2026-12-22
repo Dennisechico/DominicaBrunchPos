@@ -133,6 +133,8 @@ export interface Order {
   // Cuenta abierta: varias comandas (rondas) que se cobran juntas al final.
   cuentaId?: string;
   cuentaNombre?: string;
+  // Motivo cuando se elimina una cuenta abierta por error.
+  motivoCancelacion?: string;
 }
 
 // Biometric & Timeclock types

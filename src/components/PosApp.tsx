@@ -46,6 +46,7 @@ interface PosAppProps {
     tipAmount: number,
     itemsPorRonda?: Record<string, OrderItem[]>
   ) => Order | null;
+  onEliminarCuenta?: (cuentaId: string, motivo?: string) => void;
 }
 
 interface CuentaAbierta {
@@ -115,7 +116,7 @@ const QUICK_MODIFIERS = [
   }
 ];
 
-export const PosApp: React.FC<PosAppProps> = ({ products, onCreateOrder, orders = [], onCobrarCuenta }) => {
+export const PosApp: React.FC<PosAppProps> = ({ products, onCreateOrder, orders = [], onCobrarCuenta, onEliminarCuenta }) => {
   const [cartItems, setCartItems] = useState<OrderItem[]>([]);
   // Promociones automáticas y código de descuento (se configuran en la pestaña Promociones).
   const [promosData, setPromosData] = useState<PromosData>({ promos: [], codigos: [] });
@@ -216,6 +217,8 @@ export const PosApp: React.FC<PosAppProps> = ({ products, onCreateOrder, orders 
   const [cuentaCodigoTxt, setCuentaCodigoTxt] = useState('');
   const [cuentaCodigo, setCuentaCodigo] = useState<CodigoDescuento | null>(null);
   const [cuentaCodigoError, setCuentaCodigoError] = useState<string | null>(null);
+  const [eliminandoCuentaId, setEliminandoCuentaId] = useState<string | null>(null);
+  const [motivoEliminar, setMotivoEliminar] = useState('');
 
   const cuentasAbiertas = useMemo(() => {
     const m = new Map<string, CuentaAbierta>();
@@ -862,6 +865,20 @@ export const PosApp: React.FC<PosAppProps> = ({ products, onCreateOrder, orders 
                         >
                           Cobrar
                         </button>
+                        {onEliminarCuenta && (
+                          <button
+                            type="button"
+                            title="Eliminar cuenta"
+                            aria-label={`Eliminar cuenta de ${c.nombre}`}
+                            onClick={() => {
+                              setEliminandoCuentaId(c.id);
+                              setMotivoEliminar('');
+                            }}
+                            className="px-2 py-1 rounded-lg border border-red-300 text-red-600 font-bold text-[10px] hover:bg-red-50"
+                          >
+                            🗑
+                          </button>
+                        )}
                       </div>
                     ))}
                   </div>
@@ -1896,6 +1913,63 @@ export const PosApp: React.FC<PosAppProps> = ({ products, onCreateOrder, orders 
           </div>
         </div>
       )}
+
+      {/* Confirmar eliminar cuenta abierta */}
+      {(() => {
+        const c = cuentasAbiertas.find((x) => x.id === eliminandoCuentaId);
+        if (!c) return null;
+        return (
+          <div
+            onClick={(e) => {
+              if (e.target === e.currentTarget) setEliminandoCuentaId(null);
+            }}
+            className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4"
+          >
+            <div className="bg-white rounded-2xl p-5 w-full max-w-sm space-y-3 shadow-xl">
+              <h3 className="font-black text-lg text-red-700">🗑 Eliminar cuenta de {c.nombre}</h3>
+              <p className="text-xs text-stone-600">
+                Se cancelan {c.rondas.length === 1 ? 'su ronda' : `sus ${c.rondas.length} rondas`} (${c.subtotal.toFixed(2)}): salen de
+                cocina y barra y no cuentan como venta. No se puede deshacer.
+              </p>
+              <ul className="text-[11px] bg-stone-50 rounded-xl p-2 max-h-40 overflow-auto space-y-0.5">
+                {c.rondas.flatMap((r) => r.items).map((i) => (
+                  <li key={i.id} className="flex justify-between gap-2">
+                    <span className="truncate">{i.quantity}× {i.productName}</span>
+                    <span className="font-mono">${(i.unitPrice * i.quantity).toFixed(2)}</span>
+                  </li>
+                ))}
+              </ul>
+              <input
+                value={motivoEliminar}
+                onChange={(e) => setMotivoEliminar(e.target.value)}
+                placeholder="Motivo (opcional): ej. me equivoqué de mesa"
+                className="w-full border border-stone-300 rounded-xl px-3 py-2 text-sm"
+              />
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  onClick={() => setEliminandoCuentaId(null)}
+                  className="flex-1 py-2 rounded-xl border border-stone-300 font-bold text-sm"
+                >
+                  No, regresar
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    onEliminarCuenta?.(c.id, motivoEliminar);
+                    setEliminandoCuentaId(null);
+                    if (cuentaActiva?.id === c.id) setCuentaActiva(null);
+                    setCuentaMsg(`Se eliminó la cuenta de ${c.nombre}.`);
+                  }}
+                  className="flex-1 py-2 rounded-xl bg-red-600 text-white font-bold text-sm"
+                >
+                  Sí, eliminar
+                </button>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
 
       {/* Thermal Receipt Preview Modal */}
       {cuentaCobrando && (

@@ -51,6 +51,7 @@ function MainApp() {
     setActiveClientOrderId,
     createOrder,
     cobrarCuenta,
+    eliminarCuenta,
     updateOrderStatus,
     applyRemoteOrders,
     toggleOrderItem,
@@ -429,7 +430,7 @@ function MainApp() {
         )}
 
         {activeTab === 'pos' && (
-          <PosApp products={products} onCreateOrder={createOrder} orders={orders} onCobrarCuenta={cobrarCuenta} />
+          <PosApp products={products} onCreateOrder={createOrder} orders={orders} onCobrarCuenta={cobrarCuenta} onEliminarCuenta={eliminarCuenta} />
         )}
 
         {activeTab === 'kds' && (

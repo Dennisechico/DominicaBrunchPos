@@ -460,6 +460,21 @@ export function useDomenicaStore() {
     [orders]
   );
 
+  // Eliminar una cuenta abierta (por error): sus rondas pendientes quedan canceladas,
+  // salen de cocina/barra y no cuentan como venta.
+  const eliminarCuenta = useCallback((cuentaId: string, motivo?: string) => {
+    setOrders((prev) => {
+      const now = new Date().toISOString();
+      const updated = prev.map((o) =>
+        o.cuentaId === cuentaId && o.paymentStatus === 'pending' && o.status !== 'cancelled'
+          ? { ...o, status: 'cancelled' as const, motivoCancelacion: motivo?.trim() || undefined, updatedAt: now }
+          : o
+      );
+      broadcastSync(updated);
+      return updated;
+    });
+  }, []);
+
   // Update order status (KDS or Admin)
   const updateOrderStatus = useCallback((orderId: string, newStatus: OrderStatus) => {
     setOrders((prev) => {
@@ -783,6 +798,7 @@ export function useDomenicaStore() {
     activeClientOrder,
     createOrder,
     cobrarCuenta,
+    eliminarCuenta,
     updateOrderStatus,
     applyRemoteOrders,
     toggleOrderItem,
