@@ -218,6 +218,7 @@ export const PosApp: React.FC<PosAppProps> = ({ products, onCreateOrder, orders 
   const [cuentaCodigo, setCuentaCodigo] = useState<CodigoDescuento | null>(null);
   const [cuentaCodigoError, setCuentaCodigoError] = useState<string | null>(null);
   const [eliminandoCuentaId, setEliminandoCuentaId] = useState<string | null>(null);
+  const [cuentaEfectivo, setCuentaEfectivo] = useState<number | null>(null);
   const [motivoEliminar, setMotivoEliminar] = useState('');
 
   const cuentasAbiertas = useMemo(() => {
@@ -624,6 +625,7 @@ export const PosApp: React.FC<PosAppProps> = ({ products, onCreateOrder, orders 
 
   const confirmarCobroCuenta = () => {
     if (!cuentaCobrando || !onCobrarCuenta) return;
+    if (cuentaPago === 'cash' && cuentaEfectivo !== null && cuentaEfectivo < cuentaSubtotal + cuentaTipMonto) return;
     const order = onCobrarCuenta(
       cuentaCobrando.id,
       cuentaPago,
@@ -632,6 +634,7 @@ export const PosApp: React.FC<PosAppProps> = ({ products, onCreateOrder, orders 
       cuentaCodigo && cuentaConCodigo ? cuentaConCodigo.porRonda : undefined
     );
     setCuentaCodigo(null);
+    setCuentaEfectivo(null);
     setCobrandoCuentaId(null);
     if (order) setCompletedOrderForReceipt(order);
   };
@@ -860,6 +863,7 @@ export const PosApp: React.FC<PosAppProps> = ({ products, onCreateOrder, orders 
                             setCuentaCodigoTxt('');
                             setCuentaCodigoError(null);
                             setCuentaPago('cash');
+                            setCuentaEfectivo(null);
                           }}
                           className="px-2 py-1 rounded-lg bg-[#1400B9] text-white font-bold text-[10px]"
                         >
@@ -2041,6 +2045,72 @@ export const PosApp: React.FC<PosAppProps> = ({ products, onCreateOrder, orders 
                 ))}
               </div>
             </div>
+            {cuentaPago === 'cash' && (() => {
+              const total = cuentaSubtotal + cuentaTipMonto;
+              const redondeo = Math.ceil(total / 50) * 50;
+              const atajos = [...new Set([redondeo, 100, 200, 500, 1000].filter((b) => b >= total))].slice(0, 4);
+              return (
+                <div className="bg-amber-50 p-3 rounded-2xl border border-amber-300 space-y-2 text-xs">
+                  <div className="flex justify-between items-center">
+                    <span className="text-[10px] font-bold text-amber-900 uppercase">💵 Efectivo recibido</span>
+                    {cuentaEfectivo !== null && (
+                      <button type="button" onClick={() => setCuentaEfectivo(null)} className="text-[10px] text-amber-800 font-bold underline">
+                        Limpiar
+                      </button>
+                    )}
+                  </div>
+                  <div className="relative flex items-center">
+                    <span className="absolute left-3 font-bold text-stone-500 text-sm">$</span>
+                    <input
+                      type="number"
+                      step="any"
+                      min="0"
+                      inputMode="decimal"
+                      value={cuentaEfectivo ?? ''}
+                      onChange={(e) => setCuentaEfectivo(e.target.value === '' ? null : Math.max(0, parseFloat(e.target.value)))}
+                      placeholder={`Ej. ${redondeo.toFixed(2)}`}
+                      className="w-full pl-7 pr-3 py-2 bg-white border border-amber-300 rounded-xl text-sm font-black font-mono focus:outline-none focus:ring-2 focus:ring-amber-500"
+                    />
+                  </div>
+                  <div className="flex flex-wrap gap-1">
+                    {atajos.map((b) => (
+                      <button
+                        key={b}
+                        type="button"
+                        onClick={() => setCuentaEfectivo(b)}
+                        className={`flex-1 min-w-[50px] py-1 rounded-lg text-[11px] font-bold border ${
+                          cuentaEfectivo === b ? 'bg-amber-700 text-white border-amber-700' : 'bg-white text-amber-900 border-amber-200'
+                        }`}
+                      >
+                        ${b}
+                      </button>
+                    ))}
+                    <button
+                      type="button"
+                      onClick={() => setCuentaEfectivo(total)}
+                      className={`px-2 py-1 rounded-lg text-[11px] font-bold border ${
+                        cuentaEfectivo === total ? 'bg-amber-700 text-white border-amber-700' : 'bg-amber-100 text-amber-900 border-amber-300'
+                      }`}
+                    >
+                      Exacto
+                    </button>
+                  </div>
+                  {cuentaEfectivo !== null && cuentaEfectivo > 0 && (
+                    cuentaEfectivo >= total ? (
+                      <div className="flex justify-between items-center bg-emerald-50 border border-emerald-300 rounded-xl px-3 py-2 text-emerald-900">
+                        <span className="font-bold">Cambio a entregar</span>
+                        <span className="font-black text-lg font-mono">${(cuentaEfectivo - total).toFixed(2)}</span>
+                      </div>
+                    ) : (
+                      <div className="flex justify-between items-center bg-rose-50 border border-rose-300 rounded-xl px-3 py-2 text-rose-900">
+                        <span className="font-bold">Faltan</span>
+                        <span className="font-black text-lg font-mono">${(total - cuentaEfectivo).toFixed(2)}</span>
+                      </div>
+                    )
+                  )}
+                </div>
+              );
+            })()}
             <div className="space-y-1">
               <span className="text-[10px] font-bold text-stone-500 uppercase block">Código de descuento</span>
               {cuentaCodigo ? (
@@ -2100,7 +2170,12 @@ export const PosApp: React.FC<PosAppProps> = ({ products, onCreateOrder, orders 
               <button type="button" onClick={() => setCobrandoCuentaId(null)} className="flex-1 py-2.5 rounded-xl border border-stone-300 text-xs font-bold">
                 Cancelar
               </button>
-              <button type="button" onClick={confirmarCobroCuenta} className="flex-1 py-2.5 rounded-xl bg-[#1400B9] text-white text-xs font-bold">
+              <button
+                type="button"
+                onClick={confirmarCobroCuenta}
+                disabled={cuentaPago === 'cash' && cuentaEfectivo !== null && cuentaEfectivo < cuentaSubtotal + cuentaTipMonto}
+                className="flex-1 py-2.5 rounded-xl bg-[#1400B9] text-white text-xs font-bold disabled:opacity-40 disabled:cursor-not-allowed"
+              >
                 Cobrar ${(cuentaSubtotal + cuentaTipMonto).toFixed(2)}
               </button>
             </div>
