@@ -113,6 +113,7 @@ const CATEGORY_COLORS: Record<string, string> = {
   'cat-baguettes': '#B45309',
   'cat-ensaladas': '#15803D',
   'cat-dulces': '#E11D48',
+  'cat-waffles': '#A16207',
   'cat-especiales': '#7C3AED',
   'cat-chai': '#EA580C',
   'cat-cafeteria': '#4F46E5',

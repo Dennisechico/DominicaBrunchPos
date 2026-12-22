@@ -44,6 +44,13 @@ export const INITIAL_CATEGORIES: Category[] = [
     printStation: 'kitchen'
   },
   {
+    id: 'cat-waffles',
+    name: 'Waffles',
+    description: 'Waffles hechos al momento con harinas alternativas',
+    icon: 'Cake',
+    printStation: 'kitchen'
+  },
+  {
     id: 'cat-dulces',
     name: 'Dulces & Repostería',
     description: 'Hot cakes, waffles belgas y french toast elaborados al momento con ingredientes puros',
