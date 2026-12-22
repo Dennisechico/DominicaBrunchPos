@@ -19,6 +19,8 @@ import { ShieldAlert, FileQuestion } from 'lucide-react';
 import { StaffLogin, fetchStaffSession, logoutStaff } from './components/StaffLogin';
 import { PublicMenu } from './components/PublicMenu';
 import { INITIAL_PRODUCTS } from './data/initialData';
+import { corregirMenu, CORRECCION_MENU_KEY } from './utils/correccionesMenu';
+import type { Product } from './types';
 import { ComandasMonitor } from './components/ComandasMonitor';
 
 // Ruta privada del personal. Acepta /delpuntodeventa y #/delpuntodeventa
@@ -100,7 +102,16 @@ function MainApp() {
         const serverHasMenu = Array.isArray(data?.products) && data.products.length > 0;
         if (!cancelled && products.length === 0 && serverHasMenu) {
           replaceProducts(data.products);
-        } else if (!cancelled && products.length === 0 && !serverHasMenu) {
+        }
+        // Corrección única del menú (nombres, categorías y opciones como en el menú impreso).
+        if (!cancelled && !localStorage.getItem(CORRECCION_MENU_KEY)) {
+          const base: Product[] = products.length > 0 ? products : serverHasMenu ? data.products : [];
+          if (base.length > 0) {
+            replaceProducts(corregirMenu(base));
+            localStorage.setItem(CORRECCION_MENU_KEY, new Date().toISOString());
+          }
+        }
+        if (!cancelled && products.length === 0 && !serverHasMenu) {
           // Primer uso: ni el dispositivo ni el servidor tienen menú. Se carga el
           // menú de la casa (el mismo que ve el público) y se publica al guardarse.
           replaceProducts(INITIAL_PRODUCTS);
