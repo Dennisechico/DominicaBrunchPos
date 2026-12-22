@@ -343,6 +343,8 @@ async function saveReportsStart(at: string | null) {
 // Se guardan en orders_state (filas 'cortes' y 'gastos').
 let cortes: any[] = [];
 let gastos: any[] = [];
+// Fondo inicial de caja por día: [{ fecha, monto, responsable, guardadoEn }]
+let fondos: any[] = [];
 
 async function loadRow(id: string): Promise<any[]> {
   if (!SUPABASE_URL || !SUPABASE_KEY) return [];
@@ -792,7 +794,7 @@ app.put('/api/pos/reports-start', requireJson, async (_req, res) => {
 
 app.get('/api/pos/cortes', (_req, res) => {
   res.setHeader('Cache-Control', 'no-store');
-  res.json({ cortes, gastos });
+  res.json({ cortes, gastos, fondos });
 });
 
 app.post('/api/pos/cortes', requireJson, async (req, res) => {
@@ -810,6 +812,23 @@ app.delete('/api/pos/cortes/:id', requireJson, async (req, res) => {
   cortes = cortes.filter((c) => c.id !== req.params.id);
   await saveRow('cortes', cortes);
   res.json({ ok: true, cortes });
+});
+
+app.post('/api/pos/fondos', requireJson, async (req, res) => {
+  const f = req.body?.fondo;
+  if (!f || !isFecha(f.fecha) || !isNum(f.monto)) {
+    res.status(400).json({ error: 'Escribe el fondo inicial.' });
+    return;
+  }
+  const limpio = {
+    fecha: f.fecha,
+    monto: f.monto,
+    responsable: String(f.responsable ?? '').trim().slice(0, 80),
+    guardadoEn: new Date().toISOString()
+  };
+  fondos = [limpio, ...fondos.filter((x) => x.fecha !== limpio.fecha)].slice(0, 2000);
+  await saveRow('fondos', fondos);
+  res.json({ ok: true, fondos });
 });
 
 app.post('/api/pos/gastos', requireJson, async (req, res) => {
@@ -873,6 +892,7 @@ async function start() {
   await loadPromos();
   cortes = await loadRow('cortes');
   gastos = await loadRow('gastos');
+  fondos = await loadRow('fondos');
   const savedOrders = await loadOrdersFromSupabase();
   if (savedOrders) {
     posOrders = savedOrders;

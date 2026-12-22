@@ -17,6 +17,13 @@ export interface CorteSistema {
   totalPropinas: number;
 }
 
+export interface FondoDia {
+  fecha: string; // YYYY-MM-DD
+  monto: number;
+  responsable: string;
+  guardadoEn: string;
+}
+
 export interface Gasto {
   id: string;
   fecha: string; // YYYY-MM-DD
@@ -172,6 +179,8 @@ export const CorteCaja: React.FC<{ orders: Order[] }> = ({ orders }) => {
   const [comisionOtra, setComisionOtra] = useState('');
   const [cortes, setCortes] = useState<Corte[]>([]);
   const [gastos, setGastos] = useState<Gasto[]>([]);
+  const [fondos, setFondos] = useState<FondoDia[]>([]);
+  const [estadoFondo, setEstadoFondo] = useState<string | null>(null);
   const [gastoConcepto, setGastoConcepto] = useState('');
   const [gastoMonto, setGastoMonto] = useState('');
   const [estado, setEstado] = useState<string | null>(null);
@@ -181,12 +190,36 @@ export const CorteCaja: React.FC<{ orders: Order[] }> = ({ orders }) => {
   useEffect(() => {
     fetch('/api/pos/cortes', { credentials: 'same-origin', cache: 'no-store' })
       .then((r) => (r.ok ? r.json() : {}))
-      .then((d: { cortes?: Corte[]; gastos?: Gasto[] }) => {
+      .then((d: { cortes?: Corte[]; gastos?: Gasto[]; fondos?: FondoDia[] }) => {
         setCortes(Array.isArray(d.cortes) ? d.cortes : []);
         setGastos(Array.isArray(d.gastos) ? d.gastos : []);
+        setFondos(Array.isArray(d.fondos) ? d.fondos : []);
       })
       .catch(() => setEstado('No se pudieron cargar los cortes anteriores.'));
   }, []);
+
+  // Fondo guardado del día: se llena solo al abrir el corte o cambiar de fecha.
+  const fondoGuardado = fondos.find((f) => f.fecha === fecha) ?? null;
+  useEffect(() => {
+    setFondo(fondoGuardado ? String(fondoGuardado.monto) : '');
+    setEstadoFondo(null);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [fecha, fondoGuardado?.guardadoEn]);
+
+  const guardarFondo = async () => {
+    const monto = numOrNull(fondo);
+    if (monto === null || monto < 0) {
+      setEstadoFondo('Escribe el fondo inicial.');
+      return;
+    }
+    try {
+      const d = await pedir('/api/pos/fondos', 'POST', { fondo: { fecha, monto, responsable } });
+      setFondos(d.fondos);
+      setEstadoFondo(null);
+    } catch (e) {
+      setEstadoFondo(e instanceof Error ? e.message : 'No se pudo guardar.');
+    }
+  };
 
   const sistema = useMemo(() => calcularSistema(orders, fecha), [orders, fecha]);
   const gastosDia = useMemo(() => gastos.filter((g) => g.fecha === fecha), [gastos, fecha]);
@@ -425,7 +458,39 @@ export const CorteCaja: React.FC<{ orders: Order[] }> = ({ orders }) => {
             </div>
             <div>
               <label className={label}>Fondo inicial de caja</label>
-              <input inputMode="decimal" value={fondo} onChange={(e) => setFondo(e.target.value)} className={input} placeholder="0.00" />
+              <div className="flex gap-2">
+                <input
+                  inputMode="decimal"
+                  value={fondo}
+                  onChange={(e) => {
+                    setFondo(e.target.value);
+                    setEstadoFondo(null);
+                  }}
+                  onKeyDown={(e) => e.key === 'Enter' && guardarFondo()}
+                  className={input + ' min-w-0'}
+                  placeholder="0.00"
+                />
+                <button
+                  type="button"
+                  onClick={guardarFondo}
+                  disabled={fondoGuardado !== null && numOrNull(fondo) === fondoGuardado.monto}
+                  className="shrink-0 px-3 rounded-xl bg-[#1400B9] text-white text-xs font-bold disabled:bg-emerald-600 disabled:opacity-100"
+                >
+                  {fondoGuardado !== null && numOrNull(fondo) === fondoGuardado.monto ? '✓ Guardado' : 'Guardar'}
+                </button>
+              </div>
+              {estadoFondo ? (
+                <p className="text-[11px] text-rose-700 mt-1">{estadoFondo}</p>
+              ) : fondoGuardado ? (
+                <p className="text-[11px] text-stone-500 mt-1">
+                  Guardado a las{' '}
+                  {new Date(fondoGuardado.guardadoEn).toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' })}
+                  {fondoGuardado.responsable ? ` por ${fondoGuardado.responsable}` : ''}
+                  {numOrNull(fondo) !== fondoGuardado.monto ? ` (${money(fondoGuardado.monto)}). Toca Guardar para cambiarlo.` : '.'}
+                </p>
+              ) : (
+                <p className="text-[11px] text-stone-500 mt-1">Guárdalo al abrir la caja; se queda para el corte del día.</p>
+              )}
             </div>
           </div>
           <div>
