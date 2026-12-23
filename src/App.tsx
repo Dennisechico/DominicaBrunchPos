@@ -22,6 +22,7 @@ import { INITIAL_PRODUCTS } from './data/initialData';
 import { corregirMenu, CORRECCION_MENU_KEY } from './utils/correccionesMenu';
 import type { Product } from './types';
 import { ComandasMonitor } from './components/ComandasMonitor';
+import { HistorialVentas } from './components/HistorialVentas';
 
 // Ruta privada del personal. Acepta /delpuntodeventa y #/delpuntodeventa
 // (por si el hosting no redirige rutas a index.html).
@@ -54,6 +55,7 @@ function MainApp() {
     createOrder,
     cobrarCuenta,
     eliminarCuenta,
+    editarVenta,
     updateOrderStatus,
     applyRemoteOrders,
     toggleOrderItem,
@@ -482,6 +484,8 @@ function MainApp() {
             categories={categories}
           />
         )}
+
+        {activeTab === 'ventas' && <HistorialVentas orders={orders} onEditarVenta={editarVenta} />}
 
         {activeTab === 'corte' && <CorteCaja orders={orders} />}
 

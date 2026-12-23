@@ -18,6 +18,7 @@ import {
 import { calculateDishCostSummary } from '../utils/costingCalculator';
 import { aplicarRecetario } from '../utils/importRecetario';
 import type { Recetario } from '../recetario/recetarioDominica';
+import type { CambiosVenta } from '../components/HistorialVentas';
 
 const STORAGE_KEYS = {
   ORDERS: 'domenica_real_orders_v3',
@@ -224,7 +225,7 @@ const SAMPLE_INITIAL_ORDERS: Order[] = [
 
 export function useDomenicaStore() {
   // Navigation mode
-  const [activeTab, setActiveTab] = useState<'client' | 'pos' | 'kds' | 'patio' | 'inventory' | 'reports' | 'corte' | 'promos' | 'timeclock' | 'tribute'>('client');
+  const [activeTab, setActiveTab] = useState<'client' | 'pos' | 'kds' | 'patio' | 'inventory' | 'reports' | 'ventas' | 'corte' | 'promos' | 'timeclock' | 'tribute'>('client');
 
   // Orders State (Empty for real production orders)
   const [orders, setOrders] = useState<Order[]>(() => {
@@ -475,6 +476,36 @@ export function useDomenicaStore() {
     });
   }, []);
 
+  // Corregir una venta ya cobrada (precios, método de pago, propina) o cancelarla.
+  const editarVenta = useCallback((orderId: string, c: CambiosVenta) => {
+    setOrders((prev) => {
+      const now = new Date().toISOString();
+      const updated = prev.map((o) => {
+        if (o.id !== orderId) return o;
+        if (c.cancelar) return { ...o, status: 'cancelled' as const, motivoCancelacion: c.nota?.trim() || 'Cancelada desde historial', updatedAt: now };
+        if (c.metodosPersonas && o.splitBill?.persons?.length) {
+          const persons = o.splitBill.persons.map((p, k) => ({ ...p, paymentMethod: c.metodosPersonas![k] ?? p.paymentMethod }));
+          return { ...o, splitBill: { ...o.splitBill, persons }, paymentMethod: persons[0].paymentMethod, updatedAt: now };
+        }
+        const items = c.items ?? o.items;
+        const subtotal = Math.round(items.reduce((a, i) => a + i.unitPrice * i.quantity, 0) * 100) / 100;
+        const tipAmount = c.tipAmount ?? o.tipAmount ?? 0;
+        return {
+          ...o,
+          items,
+          subtotal,
+          tipAmount,
+          tipPercentage: subtotal > 0 ? Math.round((tipAmount / subtotal) * 1000) / 10 : 0,
+          total: Math.round((subtotal + tipAmount) * 100) / 100,
+          paymentMethod: c.paymentMethod ?? o.paymentMethod,
+          updatedAt: now
+        };
+      });
+      broadcastSync(updated);
+      return updated;
+    });
+  }, []);
+
   // Update order status (KDS or Admin)
   const updateOrderStatus = useCallback((orderId: string, newStatus: OrderStatus) => {
     setOrders((prev) => {
@@ -533,7 +564,13 @@ export function useDomenicaStore() {
             (r.readyAreas ?? []).slice().sort().join() !== (o.readyAreas ?? []).slice().sort().join();
           const pagoChanged =
             r.paymentStatus !== o.paymentStatus || r.paymentMethod !== o.paymentMethod || (r.tipAmount ?? 0) !== (o.tipAmount ?? 0);
-          if (r.status === o.status && !itemsChanged && !areasChanged && !pagoChanged) return o;
+          // Venta corregida desde el historial en otra caja (precios, productos, cuenta dividida).
+          const ventaEditada =
+            (r.subtotal ?? 0) !== (o.subtotal ?? 0) ||
+            r.items.length !== o.items.length ||
+            JSON.stringify(r.splitBill?.persons?.map((x) => x.paymentMethod) ?? []) !==
+              JSON.stringify(o.splitBill?.persons?.map((x) => x.paymentMethod) ?? []);
+          if (r.status === o.status && !itemsChanged && !areasChanged && !pagoChanged && !ventaEditada) return o;
           changed = true;
 
           return {
@@ -547,7 +584,10 @@ export function useDomenicaStore() {
             updatedAt: r.updatedAt,
             readyAt: r.readyAt,
             readyAreas: r.readyAreas,
-            items: o.items.map((i) => ({
+            ...(ventaEditada
+              ? { subtotal: r.subtotal, splitBill: r.splitBill, motivoCancelacion: r.motivoCancelacion }
+              : { motivoCancelacion: r.motivoCancelacion ?? o.motivoCancelacion }),
+            items: ventaEditada ? r.items : o.items.map((i) => ({
               ...i,
               isCompleted: doneById.has(i.id) ? doneById.get(i.id) : i.isCompleted
             }))
@@ -799,6 +839,7 @@ export function useDomenicaStore() {
     createOrder,
     cobrarCuenta,
     eliminarCuenta,
+    editarVenta,
     updateOrderStatus,
     applyRemoteOrders,
     toggleOrderItem,
