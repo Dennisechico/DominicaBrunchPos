@@ -853,7 +853,9 @@ app.delete('/api/pos/gastos/:id', requireJson, async (req, res) => {
 
 app.get('/api/pos/promos', async (_req, res) => {
   res.setHeader('Cache-Control', 'no-store');
-  if (!promosCargadas) await loadPromos();
+  // Siempre se relee lo guardado: así un cambio hecho directo en la base
+  // (o desde otra instancia del servidor) se ve en caja sin reiniciar.
+  await loadPromos();
   if (!promosCargadas) {
     res.status(503).json({ error: 'No se pudieron leer las promociones guardadas.' });
     return;
