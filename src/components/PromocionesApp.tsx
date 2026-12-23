@@ -156,7 +156,18 @@ export const PromocionesApp: React.FC<{ products: Product[] }> = ({ products }) 
 
   const guardarPromo = async () => {
     if (!editPromo) return;
-    const p = { ...editPromo, nombre: editPromo.nombre.trim() || (editPromo.tipo === '2x1' ? '2x1' : `${editPromo.porcentaje}% desc.`) };
+    if (editPromo.tipo === 'combo') {
+      const vacio = (a?: Alcance) => !a || (a.categorias.length === 0 && a.productos.length === 0);
+      if (!editPromo.precioCombo || editPromo.precioCombo <= 0) return window.alert('Escribe el precio del combo.');
+      if (vacio(editPromo.alcance) || vacio(editPromo.acompanante))
+        return window.alert('Elige el platillo principal y el acompañante del combo (no "Todo el menú").');
+    }
+    const p = {
+      ...editPromo,
+      nombre:
+        editPromo.nombre.trim() ||
+        (editPromo.tipo === '2x1' ? '2x1' : editPromo.tipo === 'combo' ? `Combo $${editPromo.precioCombo}` : `${editPromo.porcentaje}% desc.`)
+    };
     const existe = data.promos.some((x) => x.id === p.id);
     const ok = await guardar({ ...data, promos: existe ? data.promos.map((x) => (x.id === p.id ? p : x)) : [...data.promos, p] });
     if (ok) setEditPromo(null);
@@ -234,11 +245,18 @@ export const PromocionesApp: React.FC<{ products: Product[] }> = ({ products }) 
                   <div className="font-bold text-sm">
                     {p.nombre}{' '}
                     <span className="text-[10px] px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800">
-                      {p.tipo === '2x1' ? '2x1 (cobra el más caro)' : `−${p.porcentaje}%`}
+                      {p.tipo === '2x1'
+                        ? '2x1 (cobra el más caro)'
+                        : p.tipo === 'combo'
+                          ? `Combo $${p.precioCombo ?? 0}`
+                          : `−${p.porcentaje}%`}
                     </span>
                   </div>
                   <div className="text-stone-500">
-                    {describirAlcance(p.alcance, products)} · {describirDias(p.dias)}
+                    {p.tipo === 'combo'
+                      ? `${describirAlcance(p.alcance, products)} + ${describirAlcance(p.acompanante ?? { categorias: [], productos: [] }, products)}`
+                      : describirAlcance(p.alcance, products)}{' '}
+                    · {describirDias(p.dias)}
                     {(p.desde || p.hasta) && ` · ${p.desde || '…'} a ${p.hasta || '…'}`}
                   </div>
                 </div>
@@ -355,6 +373,20 @@ export const PromocionesApp: React.FC<{ products: Product[] }> = ({ products }) 
                 >
                   % de descuento
                 </button>
+                <button
+                  type="button"
+                  className={chip(editPromo.tipo === 'combo')}
+                  onClick={() =>
+                    setEditPromo({
+                      ...editPromo,
+                      tipo: 'combo',
+                      acompanante: editPromo.acompanante ?? { categorias: [], productos: [] },
+                      precioCombo: editPromo.precioCombo ?? 0
+                    })
+                  }
+                >
+                  Combo a precio fijo
+                </button>
                 {editPromo.tipo === 'porcentaje' && (
                   <>
                     <input
@@ -368,7 +400,37 @@ export const PromocionesApp: React.FC<{ products: Product[] }> = ({ products }) 
                 )}
               </div>
             </div>
+            {editPromo.tipo === 'combo' && (
+              <div className="rounded-2xl bg-amber-50 border border-amber-200 p-3 space-y-1">
+                <span className={label}>Precio del combo</span>
+                <div className="flex items-center gap-2">
+                  <span className="font-bold">$</span>
+                  <input
+                    inputMode="decimal"
+                    value={editPromo.precioCombo || ''}
+                    onChange={(e) => setEditPromo({ ...editPromo, precioCombo: parseFloat(e.target.value) || 0 })}
+                    className="w-28 border border-stone-300 rounded-lg px-2 py-1 text-sm font-mono"
+                    placeholder="155"
+                  />
+                </div>
+                <p className="text-[11px] text-amber-900">
+                  Cuando en la cuenta haya un platillo principal y su acompañante, el par se cobra a este precio. Los extras
+                  (16 oz, proteína, leche vegetal…) se cobran aparte.
+                </p>
+              </div>
+            )}
+            {editPromo.tipo === 'combo' && <h4 className="text-xs font-black text-stone-800">1. Platillo principal</h4>}
             <SelectorAlcance alcance={editPromo.alcance} onChange={(a) => setEditPromo({ ...editPromo, alcance: a })} products={products} />
+            {editPromo.tipo === 'combo' && (
+              <>
+                <h4 className="text-xs font-black text-stone-800">2. Acompañante</h4>
+                <SelectorAlcance
+                  alcance={editPromo.acompanante ?? { categorias: [], productos: [] }}
+                  onChange={(a) => setEditPromo({ ...editPromo, acompanante: a })}
+                  products={products}
+                />
+              </>
+            )}
             <div>
               <span className={label}>Días</span>
               <div className="flex flex-wrap gap-1.5">
