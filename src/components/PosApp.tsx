@@ -1,6 +1,15 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { Product, Order, OrderItem, PaymentMethod, SelectedOption, OptionGroup, SplitBillData } from '../types';
-import { CodigoDescuento, PromosData, aplicarPromociones, codigoVigente, normalizarCodigo } from '../utils/promociones';
+import {
+  Alcance,
+  CodigoDescuento,
+  Promocion,
+  PromosData,
+  aplicarPromociones,
+  codigoVigente,
+  normalizarCodigo,
+  promoVigente
+} from '../utils/promociones';
 import {
   CreditCard,
   Plus,
@@ -120,6 +129,15 @@ export const PosApp: React.FC<PosAppProps> = ({ products, onCreateOrder, orders 
   const [cartItems, setCartItems] = useState<OrderItem[]>([]);
   // Promociones automáticas y código de descuento (se configuran en la pestaña Promociones).
   const [promosData, setPromosData] = useState<PromosData>({ promos: [], codigos: [] });
+  // Combos vigentes hoy: botón rápido en la comanda.
+  const combosHoy = promosData.promos.filter((p) => p.tipo === 'combo' && p.acompanante && promoVigente(p, new Date()));
+  const [comboAbierto, setComboAbierto] = useState<Promocion | null>(null);
+  const [comboPrincipal, setComboPrincipal] = useState<string | null>(null);
+  const [comboAcomp, setComboAcomp] = useState<string | null>(null);
+  const productosDe = (a: Alcance) =>
+    products.filter(
+      (p) => p.isActive !== false && (a.productos.includes(p.id) || a.categorias.includes(p.categoryId))
+    );
   const [codigoTxt, setCodigoTxt] = useState('');
   const [codigoAplicado, setCodigoAplicado] = useState<CodigoDescuento | null>(null);
   const [codigoError, setCodigoError] = useState<string | null>(null);
@@ -912,6 +930,22 @@ export const PosApp: React.FC<PosAppProps> = ({ products, onCreateOrder, orders 
                   <span className="text-xs font-bold text-stone-500 bg-stone-100 px-2.5 py-1 rounded-lg">
                     {cartItems.reduce((acc, i) => acc + (i.ajuste ? 0 : i.quantity), 0)} piezas
                   </span>
+                  {combosHoy.map((c) => (
+                    <button
+                      key={c.id}
+                      type="button"
+                      onClick={() => {
+                        const acomps = productosDe(c.acompanante!);
+                        setComboAbierto(c);
+                        setComboPrincipal(null);
+                        setComboAcomp(acomps.length === 1 ? acomps[0].id : null);
+                      }}
+                      className="text-[10px] font-bold px-2 py-1 rounded-md border border-[#1400B9]/40 text-[#1400B9] bg-[#1400B9]/5 hover:bg-[#1400B9]/10"
+                      title={c.nombre}
+                    >
+                      🥪 Combo ${c.precioCombo}
+                    </button>
+                  ))}
                   {cartItems.length > 0 && (
                     <button
                       type="button"
@@ -1917,6 +1951,73 @@ export const PosApp: React.FC<PosAppProps> = ({ products, onCreateOrder, orders 
           </div>
         </div>
       )}
+
+      {/* Agregar un combo de promoción */}
+      {comboAbierto && (() => {
+        const principales = productosDe(comboAbierto.alcance);
+        const acomps = productosDe(comboAbierto.acompanante!);
+        const listo = comboPrincipal && comboAcomp;
+        const opcion = (p: Product, sel: boolean, onClick: () => void) => (
+          <button
+            key={p.id}
+            type="button"
+            onClick={onClick}
+            className={`text-left p-2.5 rounded-xl border text-xs transition ${
+              sel ? 'bg-[#1400B9] text-white border-[#1400B9]' : 'border-stone-200 hover:bg-stone-50'
+            }`}
+          >
+            <div className="font-bold leading-tight">{p.name}</div>
+            <div className={sel ? 'text-white/80' : 'text-stone-500'}>${p.price}</div>
+          </button>
+        );
+        return (
+          <div
+            onClick={(e) => e.target === e.currentTarget && setComboAbierto(null)}
+            className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4"
+          >
+            <div className="bg-white rounded-2xl p-5 w-full max-w-md space-y-3 shadow-xl max-h-[90vh] overflow-y-auto">
+              <h3 className="font-black text-lg text-[#1400B9]">
+                🥪 {comboAbierto.nombre} · ${comboAbierto.precioCombo}
+              </h3>
+              <div>
+                <span className="text-[10px] font-bold text-stone-500 uppercase block mb-1">1. Elige el platillo</span>
+                <div className="grid grid-cols-2 gap-1.5">
+                  {principales.map((p) => opcion(p, comboPrincipal === p.id, () => setComboPrincipal(p.id)))}
+                </div>
+              </div>
+              <div>
+                <span className="text-[10px] font-bold text-stone-500 uppercase block mb-1">2. Acompañante</span>
+                <div className="grid grid-cols-2 gap-1.5">
+                  {acomps.map((p) => opcion(p, comboAcomp === p.id, () => setComboAcomp(p.id)))}
+                </div>
+              </div>
+              <div className="flex gap-2 pt-1">
+                <button
+                  type="button"
+                  onClick={() => setComboAbierto(null)}
+                  className="flex-1 py-2.5 rounded-xl border border-stone-300 font-bold text-sm"
+                >
+                  Cancelar
+                </button>
+                <button
+                  type="button"
+                  disabled={!listo}
+                  onClick={() => {
+                    const pr = products.find((p) => p.id === comboPrincipal);
+                    const ac = products.find((p) => p.id === comboAcomp);
+                    if (pr) handleQuickAdd(pr);
+                    if (ac) handleQuickAdd(ac);
+                    setComboAbierto(null);
+                  }}
+                  className="flex-1 py-2.5 rounded-xl bg-[#1400B9] text-white font-bold text-sm disabled:opacity-40"
+                >
+                  Agregar combo
+                </button>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
 
       {/* Confirmar eliminar cuenta abierta */}
       {(() => {
