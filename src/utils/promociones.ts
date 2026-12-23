@@ -12,9 +12,12 @@ export interface Promocion {
   id: string;
   nombre: string;
   activa: boolean;
-  tipo: '2x1' | 'porcentaje';
+  tipo: '2x1' | 'porcentaje' | 'combo';
   porcentaje: number; // solo para tipo 'porcentaje'
-  alcance: Alcance;
+  alcance: Alcance; // en combo: el platillo principal (ej. Sandwiches)
+  // Solo combo: con qué se acompaña (ej. Americano) y el precio del combo.
+  acompanante?: Alcance;
+  precioCombo?: number;
   dias: number[]; // 0 = domingo … 6 = sábado; vacío = todos los días
   desde: string; // YYYY-MM-DD o ''
   hasta: string; // YYYY-MM-DD o ''
@@ -106,6 +109,7 @@ export function aplicarPromociones(
   ahora: Date = new Date()
 ): { items: OrderItem[]; descuentos: DescuentoAplicado[]; totalDescuento: number } {
   const catDe = new Map(products.map((p) => [p.id, p.categoryId]));
+  const precioDe = new Map(products.map((p) => [p.id, p.price]));
   const unidades: Unidad[] = [];
   items.forEach((it, lineIdx) => {
     for (let k = 0; k < it.quantity; k++) {
@@ -122,7 +126,36 @@ export function aplicarPromociones(
       (u) => libre(u) && enAlcance(promo.alcance, items[u.lineIdx].productId, catDe.get(items[u.lineIdx].productId))
     );
     let monto = 0;
-    if (promo.tipo === '2x1') {
+    if (promo.tipo === 'combo') {
+      // Cada principal se junta con un acompañante; el par se cobra al precio del combo.
+      // Los extras (tamaño 16 oz, proteína, etc.) se siguen cobrando aparte.
+      const precioCombo = Math.max(0, promo.precioCombo ?? 0);
+      if (!promo.acompanante || precioCombo <= 0) continue;
+      const acomp = unidades.filter(
+        (u) =>
+          libre(u) &&
+          !elegibles.includes(u) &&
+          enAlcance(promo.acompanante!, items[u.lineIdx].productId, catDe.get(items[u.lineIdx].productId))
+      );
+      elegibles.sort((a, b) => b.precio - a.precio);
+      acomp.sort((a, b) => b.precio - a.precio);
+      const base = (u: Unidad) => Math.min(u.precio, precioDe.get(items[u.lineIdx].productId) ?? u.precio);
+      const pares = Math.min(elegibles.length, acomp.length);
+      for (let i = 0; i < pares; i++) {
+        const pr = elegibles[i];
+        const ac = acomp[i];
+        let ahorro = r2(base(pr) + base(ac) - precioCombo);
+        if (ahorro <= 0) continue;
+        // El ahorro sale primero del acompañante y, si no alcanza, del principal.
+        const delAcomp = Math.min(ahorro, base(ac));
+        ac.precio = r2(ac.precio - delAcomp);
+        ahorro = r2(ahorro - delAcomp);
+        pr.precio = r2(pr.precio - ahorro);
+        pr.etiqueta = promo.nombre;
+        ac.etiqueta = promo.nombre;
+        monto += delAcomp + ahorro;
+      }
+    } else if (promo.tipo === '2x1') {
       if (elegibles.length < 2) continue;
       elegibles.sort((a, b) => b.precio - a.precio);
       elegibles.forEach((u, i) => {

@@ -495,7 +495,10 @@ function limpiarPromos(body: any) {
       id: String(p.id).slice(0, 80),
       nombre: String(p.nombre ?? '').trim().slice(0, 80) || 'Promoción',
       activa: !!p.activa,
-      tipo: p.tipo === 'porcentaje' ? 'porcentaje' : '2x1',
+      tipo: p.tipo === 'porcentaje' || p.tipo === 'combo' ? p.tipo : '2x1',
+      ...(p.tipo === 'combo'
+        ? { acompanante: alcanceLimpio(p.acompanante), precioCombo: Math.max(0, Math.min(100000, Number(p.precioCombo) || 0)) }
+        : {}),
       porcentaje: pct(p.porcentaje),
       alcance: alcanceLimpio(p.alcance),
       dias: Array.isArray(p.dias)
