@@ -17,6 +17,30 @@ const WAFFLES = new Set(['prod-1796844775340-687', 'prod-1796844868311-727']);
 const SHOT_GRATIS = new Set(['prod-rec-ESP-06', 'prod-rec-ESP-07']);
 const ADELITAS = 'prod-1796845256683-754';
 
+// Productos nuevos que se agregan una sola vez a cada caja (si no existen ya).
+export const PRODUCTOS_NUEVOS_KEY = 'dominica_menu_nuevos_v1';
+const PRODUCTOS_NUEVOS: Product[] = [
+  {
+    id: 'prod-paleta-endulzante',
+    categoryId: 'cat-dulces',
+    name: 'Paleta (con endulzante natural)',
+    description: 'Paleta endulzada con endulzante natural.',
+    price: 28,
+    cost: 0,
+    imageUrl: '',
+    isActive: true,
+    station: 'bar',
+    area_destino: 'barra',
+    optionGroups: []
+  }
+];
+
+export function agregarProductosNuevos(products: Product[]): Product[] {
+  const ids = new Set(products.map((p) => p.id));
+  const faltan = PRODUCTOS_NUEVOS.filter((p) => !ids.has(p.id));
+  return faltan.length ? [...products, ...faltan] : products;
+}
+
 export function corregirMenu(products: Product[]): Product[] {
   return products.map((p) => {
     let q: Product = { ...p, isActive: true };
