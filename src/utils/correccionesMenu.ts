@@ -32,6 +32,19 @@ const PRODUCTOS_NUEVOS: Product[] = [
     station: 'bar',
     area_destino: 'barra',
     optionGroups: []
+  },
+  {
+    id: 'prod-cafe-refill',
+    categoryId: 'cat-cafeteria',
+    name: 'Café de refill',
+    description: 'Café americano de la casa con refill.',
+    price: 55,
+    cost: 0,
+    imageUrl: '',
+    isActive: true,
+    station: 'bar',
+    area_destino: 'barra',
+    optionGroups: []
   }
 ];
 
@@ -76,7 +89,9 @@ export function agregarExtraGuisado(products: Product[]): Product[] {
 export const CAMBIOS_MENU: { clave: string; aplicar: (p: Product[]) => Product[] }[] = [
   { clave: CORRECCION_MENU_KEY, aplicar: (p) => corregirMenu(p) },
   { clave: PRODUCTOS_NUEVOS_KEY, aplicar: (p) => agregarProductosNuevos(p) },
-  { clave: 'dominica_menu_extra_guisado_v1', aplicar: (p) => agregarExtraGuisado(p) }
+  { clave: 'dominica_menu_extra_guisado_v1', aplicar: (p) => agregarExtraGuisado(p) },
+  // Agrega los productos nuevos que falten (ej. café de refill) a las cajas que ya tenían la paleta.
+  { clave: 'dominica_menu_nuevos_v2', aplicar: (p) => agregarProductosNuevos(p) }
 ];
 
 export function corregirMenu(products: Product[]): Product[] {
