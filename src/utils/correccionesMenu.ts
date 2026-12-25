@@ -79,6 +79,19 @@ const PRODUCTOS_NUEVOS: Product[] = [
         options: [{ id: 'opt-omelette-birria', name: 'Birria', priceExtra: 35 }]
       }
     ]
+  },
+  {
+    id: 'prod-rusa',
+    categoryId: 'cat-bebidas-frescas',
+    name: 'Amalia Hernández (rusa)',
+    description: 'Alegre como el Ballet Folklórico. Agua mineral con limón recién exprimido y sal, escarchada.',
+    price: 45,
+    cost: 0,
+    imageUrl: '',
+    isActive: true,
+    station: 'bar',
+    area_destino: 'barra',
+    optionGroups: []
   }
 ];
 
@@ -127,7 +140,8 @@ export const CAMBIOS_MENU: { clave: string; aplicar: (p: Product[]) => Product[]
   // Agrega los productos nuevos que falten (ej. café de refill) a las cajas que ya tenían la paleta.
   { clave: 'dominica_menu_nuevos_v2', aplicar: (p) => agregarProductosNuevos(p) },
   { clave: 'dominica_menu_nuevos_v3', aplicar: (p) => agregarProductosNuevos(p) },
-  { clave: 'dominica_menu_nuevos_v4', aplicar: (p) => agregarProductosNuevos(p) }
+  { clave: 'dominica_menu_nuevos_v4', aplicar: (p) => agregarProductosNuevos(p) },
+  { clave: 'dominica_menu_nuevos_v5', aplicar: (p) => agregarProductosNuevos(p) }
 ];
 
 export function corregirMenu(products: Product[]): Product[] {
