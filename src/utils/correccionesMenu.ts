@@ -58,6 +58,27 @@ const PRODUCTOS_NUEVOS: Product[] = [
     station: 'kitchen',
     area_destino: 'cocina',
     optionGroups: []
+  },
+  {
+    id: 'prod-omelette',
+    categoryId: 'cat-especiales',
+    name: 'Omelette',
+    description: 'Omelette de huevo con queso.\nExtra: Birria +$35',
+    price: 95,
+    cost: 0,
+    imageUrl: '',
+    isActive: true,
+    station: 'kitchen',
+    area_destino: 'cocina',
+    optionGroups: [
+      {
+        id: 'og-omelette-extra',
+        name: 'Extra',
+        required: false,
+        maxSelection: 1,
+        options: [{ id: 'opt-omelette-birria', name: 'Birria', priceExtra: 35 }]
+      }
+    ]
   }
 ];
 
@@ -105,7 +126,8 @@ export const CAMBIOS_MENU: { clave: string; aplicar: (p: Product[]) => Product[]
   { clave: 'dominica_menu_extra_guisado_v1', aplicar: (p) => agregarExtraGuisado(p) },
   // Agrega los productos nuevos que falten (ej. café de refill) a las cajas que ya tenían la paleta.
   { clave: 'dominica_menu_nuevos_v2', aplicar: (p) => agregarProductosNuevos(p) },
-  { clave: 'dominica_menu_nuevos_v3', aplicar: (p) => agregarProductosNuevos(p) }
+  { clave: 'dominica_menu_nuevos_v3', aplicar: (p) => agregarProductosNuevos(p) },
+  { clave: 'dominica_menu_nuevos_v4', aplicar: (p) => agregarProductosNuevos(p) }
 ];
 
 export function corregirMenu(products: Product[]): Product[] {
