@@ -19,7 +19,7 @@ import { ShieldAlert, FileQuestion } from 'lucide-react';
 import { StaffLogin, fetchStaffSession, logoutStaff } from './components/StaffLogin';
 import { PublicMenu } from './components/PublicMenu';
 import { INITIAL_PRODUCTS } from './data/initialData';
-import { corregirMenu, CORRECCION_MENU_KEY, agregarProductosNuevos, PRODUCTOS_NUEVOS_KEY } from './utils/correccionesMenu';
+import { CAMBIOS_MENU } from './utils/correccionesMenu';
 import type { Product } from './types';
 import { ComandasMonitor } from './components/ComandasMonitor';
 import { HistorialVentas } from './components/HistorialVentas';
@@ -109,15 +109,12 @@ function MainApp() {
         if (!cancelled) {
           let menu: Product[] = products.length > 0 ? products : serverHasMenu ? data.products : [];
           let cambio = false;
-          if (menu.length > 0 && !localStorage.getItem(CORRECCION_MENU_KEY)) {
-            menu = corregirMenu(menu);
-            localStorage.setItem(CORRECCION_MENU_KEY, new Date().toISOString());
-            cambio = true;
-          }
-          if (menu.length > 0 && !localStorage.getItem(PRODUCTOS_NUEVOS_KEY)) {
-            menu = agregarProductosNuevos(menu);
-            localStorage.setItem(PRODUCTOS_NUEVOS_KEY, new Date().toISOString());
-            cambio = true;
+          for (const c of CAMBIOS_MENU) {
+            if (menu.length > 0 && !localStorage.getItem(c.clave)) {
+              menu = c.aplicar(menu);
+              localStorage.setItem(c.clave, new Date().toISOString());
+              cambio = true;
+            }
           }
           if (cambio) replaceProducts(menu);
         }

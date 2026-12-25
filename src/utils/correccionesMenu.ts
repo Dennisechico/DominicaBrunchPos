@@ -41,6 +41,44 @@ export function agregarProductosNuevos(products: Product[]): Product[] {
   return faltan.length ? [...products, ...faltan] : products;
 }
 
+// Chilaquiles: extra de guisado (+$25) en el grupo de proteína extra.
+const CHILAQUILES = new Set([
+  'prod-1796836814949-234', // Josefa Ortiz de Domínguez
+  'prod-1796836956557-268', // Leona Vicario
+  'prod-1796837247790-156', // Sor Juana Inés de la Cruz
+  'prod-1796837361616-901' // Carmen Serdán
+]);
+
+export function agregarExtraGuisado(products: Product[]): Product[] {
+  return products.map((p) => {
+    if (!CHILAQUILES.has(p.id) && p.categoryId !== 'cat-chilaquiles') return p;
+    const grupos = p.optionGroups ?? [];
+    const idx = grupos.findIndex((g) => /prote/i.test(g.name));
+    if (idx === -1 || grupos[idx].options.some((o) => /guisado/i.test(o.name))) return p;
+    const g = grupos[idx];
+    const optionGroups = grupos.map((x, i) =>
+      i === idx
+        ? {
+            ...g,
+            maxSelection: Math.max(g.maxSelection ?? 1, g.options.length + 1),
+            options: [...g.options, { id: 'opt-extra-guisado', name: 'Guisado', priceExtra: 25 }]
+          }
+        : x
+    );
+    const description = p.description.includes('Guisado +$25')
+      ? p.description
+      : p.description.replace(/(Proteína extra:[^\n]*)/, '$1 · Guisado +$25');
+    return { ...p, optionGroups, description };
+  });
+}
+
+// Cambios únicos del menú, en orden. Cada uno se aplica una vez por caja.
+export const CAMBIOS_MENU: { clave: string; aplicar: (p: Product[]) => Product[] }[] = [
+  { clave: CORRECCION_MENU_KEY, aplicar: (p) => corregirMenu(p) },
+  { clave: PRODUCTOS_NUEVOS_KEY, aplicar: (p) => agregarProductosNuevos(p) },
+  { clave: 'dominica_menu_extra_guisado_v1', aplicar: (p) => agregarExtraGuisado(p) }
+];
+
 export function corregirMenu(products: Product[]): Product[] {
   return products.map((p) => {
     let q: Product = { ...p, isActive: true };
