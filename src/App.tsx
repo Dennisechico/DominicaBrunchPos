@@ -20,6 +20,11 @@ import { StaffLogin, fetchStaffSession, logoutStaff } from './components/StaffLo
 import { PublicMenu } from './components/PublicMenu';
 import { INITIAL_PRODUCTS } from './data/initialData';
 import { CAMBIOS_MENU } from './utils/correccionesMenu';
+
+// Versión del menú del servidor que tiene esta caja.
+const MENU_VERSION_KEY = 'dominica_menu_version';
+const leerVersionMenu = () => Number(localStorage.getItem(MENU_VERSION_KEY)) || 0;
+const guardarVersionMenu = (v: number) => localStorage.setItem(MENU_VERSION_KEY, String(v));
 import type { Product } from './types';
 import { ComandasMonitor } from './components/ComandasMonitor';
 import { HistorialVentas } from './components/HistorialVentas';
@@ -81,6 +86,8 @@ function MainApp() {
   // null = todavía preguntando al servidor si hay sesión
   const [staffAuthed, setStaffAuthed] = useState<boolean | null>(null);
   const menuSyncReady = useRef(false);
+  // Último menú que llegó del servidor: no se vuelve a subir.
+  const menuDelServidor = useRef<Product[] | null>(null);
 
   useEffect(() => {
     if (staffRoute) fetchStaffSession().then(setStaffAuthed);
@@ -102,12 +109,15 @@ function MainApp() {
         }
         const data = await res.json();
         const serverHasMenu = Array.isArray(data?.products) && data.products.length > 0;
-        if (!cancelled && products.length === 0 && serverHasMenu) {
-          replaceProducts(data.products);
+        const versionServidor = Number(data?.version) || 0;
+        // El menú del servidor manda si es más nuevo que el que tiene esta caja.
+        const tomarServidor = serverHasMenu && (products.length === 0 || versionServidor > leerVersionMenu());
+        if (!cancelled && tomarServidor) {
+          guardarVersionMenu(versionServidor);
         }
         // Correcciones únicas del menú: nombres/categorías como el menú impreso y productos nuevos.
         if (!cancelled) {
-          let menu: Product[] = products.length > 0 ? products : serverHasMenu ? data.products : [];
+          let menu: Product[] = tomarServidor ? data.products : products.length > 0 ? products : [];
           let cambio = false;
           for (const c of CAMBIOS_MENU) {
             if (menu.length > 0 && !localStorage.getItem(c.clave)) {
@@ -116,7 +126,13 @@ function MainApp() {
               cambio = true;
             }
           }
-          if (cambio) replaceProducts(menu);
+          if (cambio) {
+            replaceProducts(menu);
+          } else if (tomarServidor) {
+            // Igual al del servidor: no hace falta volver a subirlo.
+            menuDelServidor.current = menu;
+            replaceProducts(menu);
+          }
         }
         if (!cancelled && products.length === 0 && !serverHasMenu) {
           // Primer uso: ni el dispositivo ni el servidor tienen menú. Se carga el
@@ -146,15 +162,24 @@ function MainApp() {
   // Cada cambio de platillos en el punto de venta se publica al menú público.
   useEffect(() => {
     if (!staffRoute || !staffAuthed || !menuSyncReady.current) return;
+    if (products === menuDelServidor.current) return; // vino del servidor
     const t = setTimeout(() => {
       fetch('/api/pos/menu', {
         method: 'PUT',
         credentials: 'same-origin',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ products })
+        body: JSON.stringify({ products, baseVersion: leerVersionMenu() })
       })
-        .then((res) => {
+        .then(async (res) => {
           if (res.status === 401) setStaffAuthed(false);
+          const d = await res.json().catch(() => ({}));
+          if (res.ok && d?.version) guardarVersionMenu(d.version);
+          if (res.status === 409 && Array.isArray(d?.products)) {
+            // Otra caja cambió el menú: se toma el del servidor.
+            guardarVersionMenu(d.version);
+            menuDelServidor.current = d.products;
+            replaceProducts(d.products);
+          }
         })
         .catch(() => {
           /* se reintenta con el siguiente cambio */
@@ -162,6 +187,29 @@ function MainApp() {
     }, 800);
     return () => clearTimeout(t);
   }, [products, staffRoute, staffAuthed]);
+
+  // Cada 30 s: si otra caja cambió el menú, se baja aquí.
+  useEffect(() => {
+    if (!staffRoute || !staffAuthed) return;
+    const revisar = async () => {
+      if (!menuSyncReady.current) return;
+      try {
+        const v = await fetch('/api/pos/menu/version', { credentials: 'same-origin', cache: 'no-store' }).then((r) => r.json());
+        if (!(Number(v?.version) > leerVersionMenu())) return;
+        const d = await fetch('/api/pos/menu', { credentials: 'same-origin', cache: 'no-store' }).then((r) => r.json());
+        if (Array.isArray(d?.products) && d.products.length > 0) {
+          guardarVersionMenu(Number(d.version) || 0);
+          menuDelServidor.current = d.products;
+          replaceProducts(d.products);
+        }
+      } catch {
+        /* sin conexión */
+      }
+    };
+    const t = setInterval(revisar, 30000);
+    return () => clearInterval(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [staffRoute, staffAuthed]);
 
   // Fecha desde la que cuentan las estadísticas (compartida entre cajas).
   const [reportsStartAt, setReportsStartAt] = useState<string | null>(null);

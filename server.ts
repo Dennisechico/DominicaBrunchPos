@@ -163,9 +163,13 @@ function loadSavedProducts(): Product[] | null {
 }
 
 let posProducts: Product[] | null = loadSavedProducts();
+// Versión del menú (ms). Cambia con cada guardado; las cajas la usan para
+// bajar el menú cuando otra caja lo cambió.
+let menuVersion = Date.now();
 
 async function saveProducts(products: Product[]) {
   posProducts = products;
+  menuVersion = Math.max(Date.now(), menuVersion + 1);
   try {
     fs.mkdirSync(DATA_DIR, { recursive: true });
     fs.writeFileSync(
@@ -735,7 +739,12 @@ app.use('/api/pos', requireSession);
 
 app.get('/api/pos/menu', (_req, res) => {
   res.setHeader('Cache-Control', 'no-store');
-  res.json({ products: posProducts });
+  res.json({ products: posProducts, version: menuVersion });
+});
+
+app.get('/api/pos/menu/version', (_req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  res.json({ version: menuVersion });
 });
 
 app.put('/api/pos/menu', requireJson, async (req, res) => {
@@ -744,8 +753,15 @@ app.put('/api/pos/menu', requireJson, async (req, res) => {
     res.status(400).json({ error: 'Menú inválido.' });
     return;
   }
+  // Si la caja editó sobre un menú viejo (otra caja ya lo cambió), no se pisa:
+  // se le regresa el menú actual para que lo tome.
+  const base = Number(req.body?.baseVersion);
+  if (Number.isFinite(base) && base > 0 && base < menuVersion && posProducts) {
+    res.status(409).json({ error: 'El menú cambió en otra caja.', products: posProducts, version: menuVersion });
+    return;
+  }
   await saveProducts(products);
-  res.json({ ok: true, count: products.length });
+  res.json({ ok: true, count: products.length, version: menuVersion });
 });
 
 app.put('/api/pos/orders', requireJson, async (req, res) => {
