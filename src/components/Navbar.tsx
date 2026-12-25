@@ -18,8 +18,8 @@ import {
 import { DominicaLogo } from './DominicaLogo';
 
 interface NavbarProps {
-  activeTab: 'client' | 'pos' | 'kds' | 'patio' | 'inventory' | 'reports' | 'ventas' | 'corte' | 'promos' | 'timeclock' | 'tribute';
-  setActiveTab: (tab: 'client' | 'pos' | 'kds' | 'patio' | 'inventory' | 'reports' | 'ventas' | 'corte' | 'promos' | 'timeclock' | 'tribute') => void;
+  activeTab: 'client' | 'pos' | 'kds' | 'patio' | 'inventory' | 'reports' | 'ventas' | 'propinas' | 'corte' | 'promos' | 'timeclock' | 'tribute';
+  setActiveTab: (tab: 'client' | 'pos' | 'kds' | 'patio' | 'inventory' | 'reports' | 'ventas' | 'propinas' | 'corte' | 'promos' | 'timeclock' | 'tribute') => void;
   activeOrdersCount: number;
   readyOrdersCount: number;
   onReset: () => void;
@@ -171,6 +171,17 @@ export const Navbar: React.FC<NavbarProps> = ({
               }`}
             >
               <span>🧾 Historial de Ventas</span>
+            </button>
+
+            <button
+              onClick={() => setActiveTab('propinas')}
+              className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all ${
+                activeTab === 'propinas'
+                  ? 'bg-[#1400B9] text-white shadow-sm ring-1 ring-[#1400B9]'
+                  : 'text-[#403F3F] hover:bg-stone-200/80 hover:text-stone-900'
+              }`}
+            >
+              <span>🙌 Propinas</span>
             </button>
 
             <button
