@@ -9,6 +9,7 @@ import { InventoryApp } from './components/InventoryApp';
 import { CulturalTribute } from './components/CulturalTribute';
 import { BiometricTimeclock } from './components/BiometricTimeclock';
 import { ReportsApp } from './components/ReportsApp';
+import { ResumenPropinas } from './components/ResumenPropinas';
 import { CorteCaja } from './components/CorteCaja';
 import { PromocionesApp } from './components/PromocionesApp';
 import { DigitalReceiptViewer } from './components/DigitalReceiptViewer';
@@ -540,6 +541,7 @@ function MainApp() {
 
         {activeTab === 'ventas' && <HistorialVentas orders={orders} onEditarVenta={editarVenta} />}
 
+        {activeTab === 'propinas' && <ResumenPropinas orders={orders} />}
         {activeTab === 'corte' && <CorteCaja orders={orders} />}
 
         {activeTab === 'promos' && <PromocionesApp products={products} />}
