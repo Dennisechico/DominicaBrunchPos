@@ -45,6 +45,19 @@ const PRODUCTOS_NUEVOS: Product[] = [
     station: 'bar',
     area_destino: 'barra',
     optionGroups: []
+  },
+  {
+    id: 'prod-quesadilla-guisado',
+    categoryId: 'cat-tacos',
+    name: 'Juana Belén Gutiérrez (quesadilla de guisado)',
+    description: 'Quesadilla de queso con el guisado del día en tortilla de maíz. Pregunta por el guisado de hoy.',
+    price: 30,
+    cost: 0,
+    imageUrl: '',
+    isActive: true,
+    station: 'kitchen',
+    area_destino: 'cocina',
+    optionGroups: []
   }
 ];
 
@@ -91,7 +104,8 @@ export const CAMBIOS_MENU: { clave: string; aplicar: (p: Product[]) => Product[]
   { clave: PRODUCTOS_NUEVOS_KEY, aplicar: (p) => agregarProductosNuevos(p) },
   { clave: 'dominica_menu_extra_guisado_v1', aplicar: (p) => agregarExtraGuisado(p) },
   // Agrega los productos nuevos que falten (ej. café de refill) a las cajas que ya tenían la paleta.
-  { clave: 'dominica_menu_nuevos_v2', aplicar: (p) => agregarProductosNuevos(p) }
+  { clave: 'dominica_menu_nuevos_v2', aplicar: (p) => agregarProductosNuevos(p) },
+  { clave: 'dominica_menu_nuevos_v3', aplicar: (p) => agregarProductosNuevos(p) }
 ];
 
 export function corregirMenu(products: Product[]): Product[] {
