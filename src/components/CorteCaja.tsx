@@ -119,6 +119,107 @@ export function calcularSistema(orders: Order[], fecha: string): CorteSistema {
   return s;
 }
 
+// Cada propina cobrada en el día, para ir sumando lo exacto.
+interface PropinaCobro {
+  hora: string;
+  quien: string;
+  monto: number;
+  grupo: 'efectivo' | 'tarjeta' | 'otros';
+}
+export function listarPropinas(orders: Order[], fecha: string): PropinaCobro[] {
+  const out: PropinaCobro[] = [];
+  for (const o of orders) {
+    if (o.status === 'cancelled' || o.paymentStatus !== 'paid') continue;
+    const d = new Date(o.createdAt);
+    if (fechaLocal(d) !== fecha) continue;
+    const hora = d.toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' });
+    const base = [o.tableNumber, o.customerName].filter(Boolean).join(' · ') || 'Venta';
+    const personas = o.splitBill?.persons ?? [];
+    if (personas.length > 0) {
+      personas.forEach((pe) => {
+        if ((pe.tipAmount || 0) > 0)
+          out.push({ hora, quien: `${base} · ${pe.personName || 'persona'}`, monto: pe.tipAmount, grupo: grupo(pe.paymentMethod) });
+      });
+    } else if ((o.tipAmount || 0) > 0) {
+      out.push({ hora, quien: base, monto: o.tipAmount, grupo: grupo(o.paymentMethod) });
+    }
+  }
+  return out.sort((a, b) => b.hora.localeCompare(a.hora));
+}
+
+// Debajo de cada campo de propinas: cuánto va en el sistema, botón para usarlo,
+// un "+ sumar" para ir agregando propinas a mano y la lista una por una.
+const AcumuladoPropinas: React.FC<{
+  lista: PropinaCobro[];
+  valor: string;
+  onCambiar: (v: string) => void;
+}> = ({ lista, valor, onCambiar }) => {
+  const [mas, setMas] = useState('');
+  const [verLista, setVerLista] = useState(false);
+  const total = Math.round(lista.reduce((a, x) => a + x.monto, 0) * 100) / 100;
+  const sumar = () => {
+    const n = num(mas);
+    if (n <= 0) return;
+    onCambiar(String(Math.round((num(valor) + n) * 100) / 100));
+    setMas('');
+  };
+  return (
+    <div className="mt-1.5 space-y-1.5 text-[11px]">
+      <div className="flex items-center gap-1.5">
+        <input
+          inputMode="decimal"
+          value={mas}
+          onChange={(e) => setMas(e.target.value)}
+          onKeyDown={(e) => e.key === 'Enter' && sumar()}
+          className="w-24 rounded-lg border border-stone-300 px-2 py-1 text-xs"
+          placeholder="+ propina"
+          aria-label="Propina a sumar"
+        />
+        <button type="button" onClick={sumar} className="rounded-lg bg-stone-800 px-2.5 py-1 text-xs font-bold text-white">
+          + Sumar
+        </button>
+        {valor.trim() !== '' && (
+          <button type="button" onClick={() => onCambiar('')} className="text-stone-400 underline">
+            Borrar
+          </button>
+        )}
+      </div>
+      <div className="flex flex-wrap items-center gap-1.5 text-stone-600">
+        <span>
+          Van <b className="font-mono text-stone-900">{money(total)}</b> en {lista.length}{' '}
+          {lista.length === 1 ? 'propina' : 'propinas'} cobradas
+        </span>
+        {total > 0 && num(valor) !== total && (
+          <button
+            type="button"
+            onClick={() => onCambiar(String(total))}
+            className="rounded-lg border border-emerald-300 bg-emerald-50 px-2 py-0.5 font-bold text-emerald-800"
+          >
+            Usar {money(total)}
+          </button>
+        )}
+        {lista.length > 0 && (
+          <button type="button" onClick={() => setVerLista((v) => !v)} className="text-indigo-700 underline">
+            {verLista ? 'Ocultar' : 'Ver una por una'}
+          </button>
+        )}
+      </div>
+      {verLista && (
+        <ul className="max-h-40 overflow-auto rounded-lg border border-stone-200 divide-y divide-stone-100">
+          {lista.map((x, i) => (
+            <li key={i} className="flex justify-between px-2 py-1">
+              <span className="text-stone-500">
+                {x.hora} · {x.quien}
+              </span>
+              <span className="font-mono">{money(x.monto)}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+};
+
 const Diferencia: React.FC<{ contado: number | null; esperado: number }> = ({ contado, esperado }) => {
   if (contado === null) return <span className="text-stone-400">Sin capturar</span>;
   const d = Math.round((contado - esperado) * 100) / 100;
@@ -221,7 +322,35 @@ export const CorteCaja: React.FC<{ orders: Order[] }> = ({ orders }) => {
     }
   };
 
+  // Las propinas que se van capturando en el día se guardan en esta caja
+  // (por fecha), para no perderlas si se recarga la página.
+  const propinasKey = `dominica_propinas_${fecha}`;
+  useEffect(() => {
+    try {
+      const g = JSON.parse(localStorage.getItem(propinasKey) || '{}');
+      setPropinasEf(typeof g.ef === 'string' ? g.ef : '');
+      setTermPropinas(typeof g.term === 'string' ? g.term : '');
+    } catch {
+      /* nada guardado */
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [propinasKey]);
+  // Se guarda solo cuando alguien cambia el monto (no al abrir la pantalla).
+  const guardarPropinas = (ef: string, term: string) => {
+    if (ef === '' && term === '') localStorage.removeItem(propinasKey);
+    else localStorage.setItem(propinasKey, JSON.stringify({ ef, term }));
+  };
+  const cambiarPropinasEf = (v: string) => {
+    setPropinasEf(v);
+    guardarPropinas(v, termPropinas);
+  };
+  const cambiarTermPropinas = (v: string) => {
+    setTermPropinas(v);
+    guardarPropinas(propinasEf, v);
+  };
+
   const sistema = useMemo(() => calcularSistema(orders, fecha), [orders, fecha]);
+  const propinasDia = useMemo(() => listarPropinas(orders, fecha), [orders, fecha]);
   const gastosDia = useMemo(() => gastos.filter((g) => g.fecha === fecha), [gastos, fecha]);
   const totalGastos = gastosDia.reduce((a, g) => a + g.monto, 0);
 
@@ -526,7 +655,8 @@ export const CorteCaja: React.FC<{ orders: Order[] }> = ({ orders }) => {
           </div>
           <div>
             <label className={label}>Propinas en efectivo</label>
-            <input inputMode="decimal" value={propinasEf} onChange={(e) => setPropinasEf(e.target.value)} className={input} placeholder="0.00" />
+            <input inputMode="decimal" value={propinasEf} onChange={(e) => cambiarPropinasEf(e.target.value)} className={input} placeholder="0.00" />
+            <AcumuladoPropinas lista={propinasDia.filter((x) => x.grupo === 'efectivo')} valor={propinasEf} onCambiar={cambiarPropinasEf} />
           </div>
         </div>
 
@@ -541,7 +671,8 @@ export const CorteCaja: React.FC<{ orders: Order[] }> = ({ orders }) => {
             </div>
             <div>
               <label className={label}>Propinas en terminal</label>
-              <input inputMode="decimal" value={termPropinas} onChange={(e) => setTermPropinas(e.target.value)} className={input} placeholder="0.00" />
+              <input inputMode="decimal" value={termPropinas} onChange={(e) => cambiarTermPropinas(e.target.value)} className={input} placeholder="0.00" />
+              <AcumuladoPropinas lista={propinasDia.filter((x) => x.grupo === 'tarjeta')} valor={termPropinas} onCambiar={cambiarTermPropinas} />
             </div>
           </div>
           <div className="text-xs text-stone-600">
