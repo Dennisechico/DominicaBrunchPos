@@ -105,6 +105,19 @@ const PRODUCTOS_NUEVOS: Product[] = [
     station: 'kitchen',
     area_destino: 'cocina',
     optionGroups: []
+  },
+  {
+    id: 'prod-jugo-naranja',
+    categoryId: 'cat-bebidas-frescas',
+    name: 'Elvia Carrillo Puerto (jugo de naranja)',
+    description: 'Jugo de naranja recién exprimido.',
+    price: 45,
+    cost: 0,
+    imageUrl: '',
+    isActive: true,
+    station: 'bar',
+    area_destino: 'barra',
+    optionGroups: []
   }
 ];
 
@@ -155,7 +168,8 @@ export const CAMBIOS_MENU: { clave: string; aplicar: (p: Product[]) => Product[]
   { clave: 'dominica_menu_nuevos_v3', aplicar: (p) => agregarProductosNuevos(p) },
   { clave: 'dominica_menu_nuevos_v4', aplicar: (p) => agregarProductosNuevos(p) },
   { clave: 'dominica_menu_nuevos_v5', aplicar: (p) => agregarProductosNuevos(p) },
-  { clave: 'dominica_menu_nuevos_v6', aplicar: (p) => agregarProductosNuevos(p) }
+  { clave: 'dominica_menu_nuevos_v6', aplicar: (p) => agregarProductosNuevos(p) },
+  { clave: 'dominica_menu_nuevos_v7', aplicar: (p) => agregarProductosNuevos(p) }
 ];
 
 export function corregirMenu(products: Product[]): Product[] {
