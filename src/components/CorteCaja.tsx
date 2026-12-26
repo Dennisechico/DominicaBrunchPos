@@ -831,6 +831,7 @@ export const CorteCaja: React.FC<{ orders: Order[] }> = ({ orders }) => {
                   <th className="py-1 text-right pl-3">Propinas ef.</th>
                   <th className="py-1 text-right pl-3">Terminal ventas</th>
                   <th className="py-1 text-right pl-3">Terminal propinas</th>
+                  <th className="py-1 text-right pl-3">Total propinas</th>
                   <th className="py-1 pl-4">Notas</th>
                   <th />
                 </tr>
@@ -852,13 +853,22 @@ export const CorteCaja: React.FC<{ orders: Order[] }> = ({ orders }) => {
                         <Diferencia contado={c.efectivoContado} esperado={c.fondo + c.sistema.ventasEfectivo - gastosC} />
                       </td>
                       <td className="text-right pl-3">
-                        <Diferencia contado={propEf} esperado={propEsperada} />
+                        <div className="font-mono">{money(propEf)}</div>
+                        <div className="text-[10px]">
+                          <Diferencia contado={propEf} esperado={propEsperada} />
+                        </div>
                       </td>
                       <td className="text-right pl-3">
                         <Diferencia contado={c.terminalVentas ?? null} esperado={c.sistema.ventasTarjeta} />
                       </td>
                       <td className="text-right pl-3">
-                        <Diferencia contado={c.terminalPropinas ?? null} esperado={c.sistema.propinasTarjeta} />
+                        {c.terminalPropinas != null && <div className="font-mono">{money(c.terminalPropinas)}</div>}
+                        <div className="text-[10px]">
+                          <Diferencia contado={c.terminalPropinas ?? null} esperado={c.sistema.propinasTarjeta} />
+                        </div>
+                      </td>
+                      <td className="text-right pl-3 font-mono font-bold">
+                        {money(propEf + (c.terminalPropinas ?? c.sistema.propinasTarjeta) + (c.sistema.propinasOtros || 0))}
                       </td>
                       <td className="text-stone-500 pl-4">
                         {c.notas}
