@@ -107,6 +107,7 @@ export function calcularSistema(orders: Order[], fecha: string): CorteSistema {
   };
   for (const o of orders) {
     if (o.status === 'cancelled' || o.paymentStatus !== 'paid') continue;
+    if (o.paymentMethod === 'plataforma') continue; // lo cobra Rappi/Uber/DiDi, no entra a caja
     if (fechaLocal(new Date(o.createdAt)) !== fecha) continue;
     s.tickets += 1;
     const personas = o.splitBill?.persons ?? [];
@@ -350,6 +351,16 @@ export const CorteCaja: React.FC<{ orders: Order[] }> = ({ orders }) => {
   };
 
   const sistema = useMemo(() => calcularSistema(orders, fecha), [orders, fecha]);
+  const plataformasDia = useMemo(() => {
+    const os = orders.filter(
+      (o) =>
+        o.paymentMethod === 'plataforma' &&
+        o.status !== 'cancelled' &&
+        o.paymentStatus === 'paid' &&
+        fechaLocal(new Date(o.createdAt)) === fecha
+    );
+    return { tickets: os.length, total: os.reduce((a, o) => a + (o.subtotal || 0), 0) };
+  }, [orders, fecha]);
   const propinasDia = useMemo(() => listarPropinas(orders, fecha), [orders, fecha]);
   const gastosDia = useMemo(() => gastos.filter((g) => g.fecha === fecha), [gastos, fecha]);
   const totalGastos = gastosDia.reduce((a, g) => a + g.monto, 0);
@@ -484,6 +495,12 @@ export const CorteCaja: React.FC<{ orders: Order[] }> = ({ orders }) => {
         <div className={card}>
           <h3 className="font-bold text-sm text-stone-900">Según el punto de venta</h3>
           <p className="text-[11px] text-stone-500">{sistema.tickets} tickets cobrados ese día</p>
+          {plataformasDia.tickets > 0 && (
+            <p className="text-[11px] text-orange-800 bg-orange-50 rounded-lg px-2 py-1">
+              🛵 Plataformas: {plataformasDia.tickets} pedidos por {money(plataformasDia.total)} (los cobra la app; no
+              entran a caja ni a la terminal).
+            </p>
+          )}
           <table className="w-full text-xs">
             <thead>
               <tr className="text-stone-500 text-left">

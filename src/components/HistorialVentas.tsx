@@ -33,10 +33,19 @@ const nombreMetodo = (pm: PaymentMethod) =>
         ? 'Tarjeta (en línea)'
         : pm === 'mercado_pago'
           ? 'Mercado Pago'
-          : 'SPEI / QR';
+          : pm === 'plataforma'
+            ? 'Plataforma'
+            : 'SPEI / QR';
 const colorMetodo = (pm: PaymentMethod) =>
-  pm === 'cash' ? 'bg-emerald-100 text-emerald-800' : pm === 'spei' ? 'bg-violet-100 text-violet-800' : 'bg-blue-100 text-blue-800';
-const grupo = (pm: PaymentMethod) => (pm === 'cash' ? 'efectivo' : pm === 'spei' ? 'otros' : 'tarjeta');
+  pm === 'cash'
+    ? 'bg-emerald-100 text-emerald-800'
+    : pm === 'spei'
+      ? 'bg-violet-100 text-violet-800'
+      : pm === 'plataforma'
+        ? 'bg-orange-100 text-orange-800'
+        : 'bg-blue-100 text-blue-800';
+const grupo = (pm: PaymentMethod) =>
+  pm === 'cash' ? 'efectivo' : pm === 'spei' ? 'otros' : pm === 'plataforma' ? 'plataformas' : 'tarjeta';
 
 const metodosDe = (o: Order): PaymentMethod[] =>
   o.splitBill?.persons?.length ? [...new Set(o.splitBill.persons.map((p) => p.paymentMethod))] : [o.paymentMethod];
@@ -50,7 +59,7 @@ export const HistorialVentas: React.FC<{
   const hoy = fechaLocal(new Date());
   const [desde, setDesde] = useState(hoy);
   const [hasta, setHasta] = useState(hoy);
-  const [filtroMetodo, setFiltroMetodo] = useState<'todos' | 'efectivo' | 'tarjeta' | 'otros'>('todos');
+  const [filtroMetodo, setFiltroMetodo] = useState<'todos' | 'efectivo' | 'tarjeta' | 'otros' | 'plataformas'>('todos');
   const [buscar, setBuscar] = useState('');
   const [verCanceladas, setVerCanceladas] = useState(false);
   const [editando, setEditando] = useState<Order | null>(null);
@@ -70,7 +79,7 @@ export const HistorialVentas: React.FC<{
   const validas = enRango.filter((o) => o.status !== 'cancelled');
 
   const resumen = useMemo(() => {
-    const r = { ventas: 0, propinas: 0, efectivo: 0, tarjeta: 0, otros: 0, tickets: validas.length, piezas: 0, descuentos: 0 };
+    const r = { ventas: 0, propinas: 0, efectivo: 0, tarjeta: 0, otros: 0, plataformas: 0, tickets: validas.length, piezas: 0, descuentos: 0 };
     const productos = new Map<string, { nombre: string; piezas: number; monto: number }>();
     for (const o of validas) {
       r.ventas += o.subtotal || 0;
@@ -149,7 +158,7 @@ export const HistorialVentas: React.FC<{
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
         {[
           ['Ventas (sin propina)', money(resumen.ventas), `${resumen.tickets} tickets · ${resumen.piezas} piezas`],
-          ['💵 Efectivo', money(resumen.efectivo), ''],
+          ['💵 Efectivo', money(resumen.efectivo), resumen.plataformas ? `🛵 Plataformas: ${money(resumen.plataformas)}` : ''],
           ['💳 Tarjeta', money(resumen.tarjeta), resumen.otros ? `SPEI / QR: ${money(resumen.otros)}` : ''],
           [
             'Ticket promedio',
@@ -186,7 +195,8 @@ export const HistorialVentas: React.FC<{
               ['todos', 'Todas'],
               ['efectivo', '💵 Efectivo'],
               ['tarjeta', '💳 Tarjeta'],
-              ['otros', 'SPEI / QR']
+              ['otros', 'SPEI / QR'],
+              ['plataformas', '🛵 Plataformas']
             ] as const
           ).map(([id, t]) => (
             <button

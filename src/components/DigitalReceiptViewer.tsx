@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { nombrePlataforma } from './PlataformasModal';
 import { Order } from '../types';
 import {
   Printer,
@@ -250,7 +251,7 @@ export const DigitalReceiptViewer: React.FC<DigitalReceiptViewerProps> = ({ orde
             <div className="flex justify-between">
               <span className="text-stone-500">Método de Pago:</span>
               <span className="font-bold uppercase text-[#1400B9]">
-                {order.paymentMethod.replace('_', ' ')}
+                {order.plataforma ? nombrePlataforma(order.plataforma) : order.paymentMethod.replace('_', ' ')}
               </span>
             </div>
           </div>
