@@ -50,6 +50,7 @@ export function propinasPorDia(
   const dias = new Map<string, Dia>();
   for (const o of orders) {
     if (o.status === 'cancelled' || o.paymentStatus !== 'paid') continue;
+    if (o.paymentMethod === 'plataforma') continue;
     const fecha = fechaLocal(new Date(o.createdAt));
     if (fecha < desde || fecha > hasta) continue;
     const d =

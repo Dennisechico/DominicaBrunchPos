@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { Product, Order, OrderItem, PaymentMethod, SelectedOption, OptionGroup, SplitBillData } from '../types';
+import { Product, Order, OrderItem, PaymentMethod, SelectedOption, OptionGroup, SplitBillData, Plataforma } from '../types';
+import { PlataformasModal, nombrePlataforma } from './PlataformasModal';
 import {
   Alcance,
   CodigoDescuento,
@@ -44,7 +45,7 @@ interface PosAppProps {
     tipPercentage?: number,
     tipAmount?: number,
     splitBill?: SplitBillData,
-    opciones?: { pendiente?: boolean; cuentaId?: string; cuentaNombre?: string }
+    opciones?: { pendiente?: boolean; cuentaId?: string; cuentaNombre?: string; plataforma?: Plataforma }
   ) => Order;
   // Cuentas abiertas: comandas enviadas a cocina que se cobran al final.
   orders?: Order[];
@@ -220,6 +221,14 @@ export const PosApp: React.FC<PosAppProps> = ({ products, onCreateOrder, orders 
   };
   const [promoIds, setPromoIds] = useState<string[]>([]);
   const [tableNumber, setTableNumber] = useState<string>('Mostrador / Caja');
+  const [plataformaAbierta, setPlataformaAbierta] = useState(false);
+  const enviarPlataforma = (plataforma: Plataforma, nombre: string, items: OrderItem[]) => {
+    const order = onCreateOrder(`🛵 ${nombrePlataforma(plataforma)}`, items, 'plataforma', nombre, 0, 0, undefined, {
+      plataforma
+    });
+    setPlataformaAbierta(false);
+    setCompletedOrderForReceipt(order);
+  };
   const [customerName, setCustomerName] = useState<string>('');
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('cash');
   const [searchTerm, setSearchTerm] = useState<string>('');
@@ -714,6 +723,9 @@ export const PosApp: React.FC<PosAppProps> = ({ products, onCreateOrder, orders 
 
   return (
     <div className="min-h-[calc(100vh-80px)] bg-[#FAF8F5] p-3 sm:p-6 text-[#403F3F]">
+      {plataformaAbierta && (
+        <PlataformasModal products={products} onCerrar={() => setPlataformaAbierta(false)} onEnviar={enviarPlataforma} />
+      )}
       <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-5">
         
         {/* LEFT COLUMN: Product Catalog (7 or 8 cols) */}
@@ -930,6 +942,14 @@ export const PosApp: React.FC<PosAppProps> = ({ products, onCreateOrder, orders 
                   <span className="text-xs font-bold text-stone-500 bg-stone-100 px-2.5 py-1 rounded-lg">
                     {cartItems.reduce((acc, i) => acc + (i.ajuste ? 0 : i.quantity), 0)} piezas
                   </span>
+                  <button
+                    type="button"
+                    onClick={() => setPlataformaAbierta(true)}
+                    className="text-[10px] font-bold px-2 py-1 rounded-md border border-orange-300 text-orange-800 bg-orange-50 hover:bg-orange-100"
+                    title="Pedido de Rappi, Uber Eats o DiDi"
+                  >
+                    🛵 Rappi / Uber / DiDi
+                  </button>
                   {combosHoy.map((c) => (
                     <button
                       key={c.id}

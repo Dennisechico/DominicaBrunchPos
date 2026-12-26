@@ -7,7 +7,8 @@ import {
   OrderItem,
   PaymentMethod,
   LuckyReward,
-  RecipeItem
+  RecipeItem,
+  Plataforma
 } from '../types';
 import {
   INITIAL_CATEGORIES,
@@ -362,7 +363,7 @@ export function useDomenicaStore() {
       tipPercentage: number = 0,
       tipAmount: number = 0,
       splitBill?: any,
-      opciones?: { pendiente?: boolean; cuentaId?: string; cuentaNombre?: string }
+      opciones?: { pendiente?: boolean; cuentaId?: string; cuentaNombre?: string; plataforma?: Plataforma }
     ): Order => {
       const nextNum = orders.length > 0 ? Math.max(...orders.map((o) => o.orderNumber)) + 1 : 101;
       const subtotal = items.reduce((acc, i) => acc + i.unitPrice * i.quantity, 0);
@@ -387,6 +388,7 @@ export function useDomenicaStore() {
         paymentMethod,
         paymentStatus: opciones?.pendiente ? 'pending' : 'paid',
         ...(opciones?.cuentaId ? { cuentaId: opciones.cuentaId, cuentaNombre: opciones.cuentaNombre } : {}),
+        ...(opciones?.plataforma ? { plataforma: opciones.plataforma } : {}),
         createdAt: new Date().toISOString(),
         updatedAt: new Date().toISOString()
       };

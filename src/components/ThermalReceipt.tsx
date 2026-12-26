@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { nombrePlataforma } from './PlataformasModal';
 import { Order, SplitBillData } from '../types';
 import QRCode from 'qrcode';
 import {
@@ -215,7 +216,7 @@ export const ThermalReceipt: React.FC<ThermalReceiptProps> = ({ order, onClose, 
                   </div>
                   <div className="flex justify-between">
                     <span>Tipo Pago:</span>
-                    <span className="uppercase font-semibold">{order.paymentMethod.replace('_', ' ')}</span>
+                    <span className="uppercase font-semibold">{order.plataforma ? nombrePlataforma(order.plataforma) : order.paymentMethod.replace('_', ' ')}</span>
                   </div>
                 </div>
 

@@ -7,7 +7,9 @@ export type TipoServicio = 'comedor' | 'para_llevar';
 
 export type OrderStatus = 'pending' | 'in_preparation' | 'ready' | 'listo_cocina' | 'completed' | 'cancelled';
 
-export type PaymentMethod = 'digital_card' | 'mercado_pago' | 'spei' | 'cash' | 'pos_card';
+export type PaymentMethod = 'digital_card' | 'mercado_pago' | 'spei' | 'cash' | 'pos_card' | 'plataforma';
+// Apps de entrega: el pedido lo cobra la plataforma y luego deposita.
+export type Plataforma = 'rappi' | 'uber' | 'didi';
 
 export interface Category {
   id: string;
@@ -135,6 +137,7 @@ export interface Order {
   cuentaNombre?: string;
   // Motivo cuando se elimina una cuenta abierta por error.
   motivoCancelacion?: string;
+  plataforma?: Plataforma;
 }
 
 // Biometric & Timeclock types

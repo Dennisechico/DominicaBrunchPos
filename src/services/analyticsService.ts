@@ -125,6 +125,7 @@ const PAYMENT_COLORS: Record<PaymentMethod, string> = {
   'mercado_pago': '#009EE3',
   'spei': '#8B5CF6',
   'cash': '#10B981',
+  'plataforma': '#F97316',
 };
 
 const PAYMENT_LABELS: Record<PaymentMethod, string> = {
@@ -133,6 +134,7 @@ const PAYMENT_LABELS: Record<PaymentMethod, string> = {
   'mercado_pago': 'Mercado Pago QR',
   'spei': 'Transferencia SPEI',
   'cash': 'Efectivo en Caja',
+  'plataforma': 'Rappi / Uber / DiDi',
 };
 
 // ---------------------------------------------------------------------------
@@ -378,7 +380,8 @@ export function generateAnalytics(
     digital_card: { amount: 0, count: 0 },
     spei: { amount: 0, count: 0 },
     cash: { amount: 0, count: 0 },
-    mercado_pago: { amount: 0, count: 0 }
+    mercado_pago: { amount: 0, count: 0 },
+    plataforma: { amount: 0, count: 0 }
   };
   inRange.forEach(o => {
     const persons = o.splitBill?.persons ?? [];
