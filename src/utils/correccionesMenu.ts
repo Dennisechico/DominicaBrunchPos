@@ -92,6 +92,19 @@ const PRODUCTOS_NUEVOS: Product[] = [
     station: 'bar',
     area_destino: 'barra',
     optionGroups: []
+  },
+  {
+    id: 'prod-quesadilla-sencilla',
+    categoryId: 'cat-tacos',
+    name: 'Juana Belén Gutiérrez (quesadilla sencilla)',
+    description: 'Quesadilla de queso en tortilla de maíz.',
+    price: 22,
+    cost: 0,
+    imageUrl: '',
+    isActive: true,
+    station: 'kitchen',
+    area_destino: 'cocina',
+    optionGroups: []
   }
 ];
 
@@ -141,7 +154,8 @@ export const CAMBIOS_MENU: { clave: string; aplicar: (p: Product[]) => Product[]
   { clave: 'dominica_menu_nuevos_v2', aplicar: (p) => agregarProductosNuevos(p) },
   { clave: 'dominica_menu_nuevos_v3', aplicar: (p) => agregarProductosNuevos(p) },
   { clave: 'dominica_menu_nuevos_v4', aplicar: (p) => agregarProductosNuevos(p) },
-  { clave: 'dominica_menu_nuevos_v5', aplicar: (p) => agregarProductosNuevos(p) }
+  { clave: 'dominica_menu_nuevos_v5', aplicar: (p) => agregarProductosNuevos(p) },
+  { clave: 'dominica_menu_nuevos_v6', aplicar: (p) => agregarProductosNuevos(p) }
 ];
 
 export function corregirMenu(products: Product[]): Product[] {
