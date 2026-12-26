@@ -18,8 +18,20 @@ const r2 = (n: number) => Math.round(n * 100) / 100;
 const grupo = (pm: PaymentMethod): 'efectivo' | 'tarjeta' | 'otros' =>
   pm === 'cash' ? 'efectivo' : pm === 'pos_card' || pm === 'digital_card' ? 'tarjeta' : 'otros';
 
+// Lo que guarda cada corte de caja (solo lo que se usa aquí).
+export interface CorteGuardado {
+  fecha: string;
+  creadoEn?: string;
+  propinasEfectivo?: number;
+  propinasContadas?: number;
+  terminalPropinas?: number | null;
+  comisionPct?: number;
+  sistema?: { tickets?: number; propinasEfectivo?: number; propinasTarjeta?: number; propinasOtros?: number };
+}
+
 interface Dia {
   fecha: string;
+  fuente: 'corte' | 'sistema';
   tickets: number;
   efectivo: number;
   tarjeta: number;
@@ -29,7 +41,12 @@ interface Dia {
   neto: number;
 }
 
-export function propinasPorDia(orders: Order[], desde: string, hasta: string): Dia[] {
+export function propinasPorDia(
+  orders: Order[],
+  desde: string,
+  hasta: string,
+  cortes: CorteGuardado[] = []
+): Dia[] {
   const dias = new Map<string, Dia>();
   for (const o of orders) {
     if (o.status === 'cancelled' || o.paymentStatus !== 'paid') continue;
@@ -37,7 +54,7 @@ export function propinasPorDia(orders: Order[], desde: string, hasta: string): D
     if (fecha < desde || fecha > hasta) continue;
     const d =
       dias.get(fecha) ??
-      { fecha, tickets: 0, efectivo: 0, tarjeta: 0, otros: 0, total: 0, comision: 0, neto: 0 };
+      { fecha, fuente: 'sistema', tickets: 0, efectivo: 0, tarjeta: 0, otros: 0, total: 0, comision: 0, neto: 0 };
     d.tickets += 1;
     const partes =
       o.splitBill?.persons && o.splitBill.persons.length > 0
@@ -46,11 +63,36 @@ export function propinasPorDia(orders: Order[], desde: string, hasta: string): D
     for (const [pm, tip] of partes) d[grupo(pm)] += tip;
     dias.set(fecha, d);
   }
+  // Si el día tiene corte de caja guardado, mandan las propinas que se contaron
+  // ahí (efectivo y voucher de la terminal). Se toma el corte más reciente.
+  const ultimoCorte = new Map<string, CorteGuardado>();
+  for (const c of cortes) {
+    if (!c?.fecha || c.fecha < desde || c.fecha > hasta) continue;
+    const prev = ultimoCorte.get(c.fecha);
+    if (!prev || (c.creadoEn ?? '') >= (prev.creadoEn ?? '')) ultimoCorte.set(c.fecha, c);
+  }
+  const tasaDe = new Map<string, number>();
+  for (const [fecha, c] of ultimoCorte) {
+    const prev = dias.get(fecha);
+    const s = c.sistema ?? {};
+    dias.set(fecha, {
+      fecha,
+      fuente: 'corte',
+      tickets: prev?.tickets ?? s.tickets ?? 0,
+      efectivo: c.propinasEfectivo ?? c.propinasContadas ?? prev?.efectivo ?? 0,
+      tarjeta: c.terminalPropinas ?? prev?.tarjeta ?? s.propinasTarjeta ?? 0,
+      otros: prev?.otros ?? s.propinasOtros ?? 0,
+      total: 0,
+      comision: 0,
+      neto: 0
+    });
+    if (typeof c.comisionPct === 'number') tasaDe.set(fecha, c.comisionPct);
+  }
   return [...dias.values()]
     .map((d) => {
       const total = r2(d.efectivo + d.tarjeta + d.otros);
       // Mercado Pago cobra comisión también sobre la propina pagada con terminal.
-      const comision = r2((d.tarjeta * tasaPorFecha(d.fecha)) / 100);
+      const comision = r2((d.tarjeta * (tasaDe.get(d.fecha) ?? tasaPorFecha(d.fecha))) / 100);
       return { ...d, efectivo: r2(d.efectivo), tarjeta: r2(d.tarjeta), otros: r2(d.otros), total, comision, neto: r2(total - comision) };
     })
     .sort((a, b) => b.fecha.localeCompare(a.fecha));
@@ -102,7 +144,23 @@ export const ResumenPropinas: React.FC<{ orders: Order[] }> = ({ orders }) => {
     if (rango !== 'otro') setFechas(rangoDe(rango, new Date()));
   }, [rango]);
 
-  const dias = useMemo(() => propinasPorDia(orders, desde, hasta), [orders, desde, hasta]);
+  const [cortes, setCortes] = useState<CorteGuardado[]>([]);
+  useEffect(() => {
+    const cargar = () =>
+      fetch('/api/pos/cortes', { credentials: 'same-origin', cache: 'no-store' })
+        .then((r) => (r.ok ? r.json() : {}))
+        .then((d: { cortes?: CorteGuardado[] }) => {
+          if (Array.isArray(d.cortes)) setCortes(d.cortes);
+        })
+        .catch(() => {
+          /* sin conexión: solo lo del sistema */
+        });
+    cargar();
+    const t = setInterval(cargar, 60000);
+    return () => clearInterval(t);
+  }, []);
+
+  const dias = useMemo(() => propinasPorDia(orders, desde, hasta, cortes), [orders, desde, hasta, cortes]);
   const t = dias.reduce(
     (a, d) => ({
       tickets: a.tickets + d.tickets,
@@ -131,7 +189,8 @@ export const ResumenPropinas: React.FC<{ orders: Order[] }> = ({ orders }) => {
       <div>
         <h2 className="text-xl font-black text-stone-900 font-serif">🙌 Propinas</h2>
         <p className="text-xs text-stone-500">
-          Se suma solo con cada cobro. Elige el periodo y entre cuántas personas se reparte.
+          Se suma solo con cada cobro. Los días con corte de caja usan las propinas contadas en el corte. Elige el periodo
+          y entre cuántas personas se reparte.
         </p>
       </div>
 
@@ -274,7 +333,14 @@ export const ResumenPropinas: React.FC<{ orders: Order[] }> = ({ orders }) => {
                 <tbody>
                   {dias.map((d) => (
                     <tr key={d.fecha} className="border-b border-stone-100">
-                      <td className="py-1.5">{nombreDia(d.fecha)}</td>
+                      <td className="py-1.5">
+                        {nombreDia(d.fecha)}{' '}
+                        {d.fuente === 'corte' ? (
+                          <span className="ml-1 rounded bg-emerald-100 px-1 text-[9px] font-bold text-emerald-800">✓ corte</span>
+                        ) : (
+                          <span className="ml-1 rounded bg-stone-100 px-1 text-[9px] font-bold text-stone-500">sistema</span>
+                        )}
+                      </td>
                       <td className="text-right">{d.tickets}</td>
                       <td className="text-right font-mono">{money(d.efectivo)}</td>
                       <td className="text-right font-mono">{money(d.tarjeta)}</td>
