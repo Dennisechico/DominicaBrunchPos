@@ -111,8 +111,9 @@ function MainApp() {
         const data = await res.json();
         const serverHasMenu = Array.isArray(data?.products) && data.products.length > 0;
         const versionServidor = Number(data?.version) || 0;
-        // El menú del servidor manda si es más nuevo que el que tiene esta caja.
-        const tomarServidor = serverHasMenu && (products.length === 0 || versionServidor > leerVersionMenu());
+        // El menú del servidor manda si su versión es distinta a la que tiene esta caja
+        // (no solo mayor: al publicar, el servidor nuevo puede empezar con un número menor).
+        const tomarServidor = serverHasMenu && (products.length === 0 || versionServidor !== leerVersionMenu());
         if (!cancelled && tomarServidor) {
           guardarVersionMenu(versionServidor);
         }
@@ -201,7 +202,7 @@ function MainApp() {
       if (!menuSyncReady.current) return;
       try {
         const v = await fetch('/api/pos/menu/version', { credentials: 'same-origin', cache: 'no-store' }).then((r) => r.json());
-        if (!(Number(v?.version) > leerVersionMenu())) return;
+        if (!Number(v?.version) || Number(v.version) === leerVersionMenu()) return;
         const d = await fetch('/api/pos/menu', { credentials: 'same-origin', cache: 'no-store' }).then((r) => r.json());
         if (Array.isArray(d?.products) && d.products.length > 0) {
           guardarVersionMenu(Number(d.version) || 0);
