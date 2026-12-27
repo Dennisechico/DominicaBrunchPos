@@ -757,7 +757,7 @@ app.put('/api/pos/menu', requireJson, async (req, res) => {
   // Si la caja editó sobre un menú viejo (otra caja ya lo cambió), no se pisa:
   // se le regresa el menú actual para que lo tome.
   const base = Number(req.body?.baseVersion);
-  if (Number.isFinite(base) && base > 0 && base < menuVersion && posProducts) {
+  if (Number.isFinite(base) && base > 0 && base !== menuVersion && posProducts) {
     res.status(409).json({ error: 'El menú cambió en otra caja.', products: posProducts, version: menuVersion });
     return;
   }
