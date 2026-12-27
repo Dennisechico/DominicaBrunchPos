@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { Product, Order, OrderItem, PaymentMethod, SelectedOption, OptionGroup, SplitBillData, Plataforma } from '../types';
 import { PlataformasModal, nombrePlataforma } from './PlataformasModal';
+import { COMBO_SANDWICH_ID, expandirComboSandwich } from '../utils/comboSandwich';
 import {
   Alcance,
   CodigoDescuento,
@@ -395,6 +396,11 @@ export const PosApp: React.FC<PosAppProps> = ({ products, onCreateOrder, orders 
   // Instant 1-click quick add (without extra modifications)
   const handleQuickAdd = (product: Product, e?: React.MouseEvent) => {
     if (e) e.stopPropagation();
+    // El combo necesita elegir sandwich: se abre la personalización.
+    if (product.id === COMBO_SANDWICH_ID) {
+      handleOpenCustomize(product);
+      return;
+    }
     setCartItems((prev) => {
       const existingIdx = prev.findIndex(
         (i) =>
@@ -485,6 +491,19 @@ export const PosApp: React.FC<PosAppProps> = ({ products, onCreateOrder, orders 
   // Confirm custom addition to cart
   const handleConfirmCustomAdd = () => {
     if (!customizingProduct) return;
+
+    const combo = expandirComboSandwich(
+      customizingProduct,
+      customSelectedOptions,
+      customQuantity,
+      customNotes.trim(),
+      customExtraPrice
+    );
+    if (combo) {
+      setCartItems((prev) => [...prev, ...combo]);
+      setCustomizingProduct(null);
+      return;
+    }
 
     const optionsExtra = customSelectedOptions.reduce((acc, opt) => acc + (opt.priceExtra || 0), 0);
     const finalUnitPrice = customizingProduct.price + optionsExtra + customExtraPrice;

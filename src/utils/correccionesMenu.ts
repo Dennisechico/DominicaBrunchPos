@@ -118,6 +118,34 @@ const PRODUCTOS_NUEVOS: Product[] = [
     station: 'bar',
     area_destino: 'barra',
     optionGroups: []
+  },
+  {
+    id: 'prod-combo-sandwich-americano',
+    categoryId: 'cat-sandwiches',
+    name: 'Combo Sandwich + Americano',
+    description: 'El sandwich que quieras con un café americano.',
+    price: 155,
+    cost: 0,
+    imageUrl: '',
+    isActive: true,
+    station: 'kitchen',
+    area_destino: 'cocina',
+    optionGroups: [
+      {
+        id: 'og-combo-sandwich',
+        name: 'Sandwich',
+        required: true,
+        maxSelection: 1,
+        options: [
+          { id: 'opt-combo-frida', name: 'Frida Kahlo', priceExtra: 0 },
+          { id: 'opt-combo-dolores', name: 'Dolores del Río', priceExtra: 0 },
+          { id: 'opt-combo-rosario', name: 'Rosario Castellanos', priceExtra: 0 },
+          { id: 'opt-combo-maria', name: 'María Izquierdo', priceExtra: 0 },
+          { id: 'opt-combo-elena', name: 'Elena Garro', priceExtra: 0 },
+          { id: 'opt-combo-antonieta', name: 'Antonieta Rivas Mercado', priceExtra: 0 }
+        ]
+      }
+    ]
   }
 ];
 
@@ -169,7 +197,8 @@ export const CAMBIOS_MENU: { clave: string; aplicar: (p: Product[]) => Product[]
   { clave: 'dominica_menu_nuevos_v4', aplicar: (p) => agregarProductosNuevos(p) },
   { clave: 'dominica_menu_nuevos_v5', aplicar: (p) => agregarProductosNuevos(p) },
   { clave: 'dominica_menu_nuevos_v6', aplicar: (p) => agregarProductosNuevos(p) },
-  { clave: 'dominica_menu_nuevos_v7', aplicar: (p) => agregarProductosNuevos(p) }
+  { clave: 'dominica_menu_nuevos_v7', aplicar: (p) => agregarProductosNuevos(p) },
+  { clave: 'dominica_menu_nuevos_v8', aplicar: (p) => agregarProductosNuevos(p) }
 ];
 
 export function corregirMenu(products: Product[]): Product[] {
