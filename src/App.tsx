@@ -175,6 +175,11 @@ function MainApp() {
           if (res.status === 401) setStaffAuthed(false);
           const d = await res.json().catch(() => ({}));
           if (res.ok && d?.version) guardarVersionMenu(d.version);
+          if (res.ok && Array.isArray(d?.products)) {
+            // El servidor completó el menú (productos nuevos que faltaban): se toma.
+            menuDelServidor.current = d.products;
+            replaceProducts(d.products);
+          }
           if (res.status === 409 && Array.isArray(d?.products)) {
             // Otra caja cambió el menú: se toma el del servidor.
             guardarVersionMenu(d.version);

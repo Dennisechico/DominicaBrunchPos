@@ -269,3 +269,12 @@ export function corregirMenu(products: Product[]): Product[] {
     return q;
   });
 }
+
+// El servidor asegura que el menú tenga los productos nuevos y el extra de
+// guisado de los chilaquiles, aunque una caja con una versión vieja suba su menú.
+// Si se quiere quitar uno de estos productos, desactívalo en lugar de borrarlo.
+export function asegurarMenu(products: Product[]): { products: Product[]; cambio: boolean } {
+  const nuevo = agregarExtraGuisado(agregarProductosNuevos(products));
+  const cambio = JSON.stringify(nuevo) !== JSON.stringify(products);
+  return { products: cambio ? nuevo : products, cambio };
+}
