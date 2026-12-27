@@ -14,6 +14,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { INITIAL_CATEGORIES, INITIAL_PRODUCTS } from './src/data/initialData';
 import type { Product } from './src/types';
+import { asegurarMenu } from './src/utils/correccionesMenu';
 
 const PORT = Number(process.env.PORT) || 3000;
 const IS_PROD = process.env.NODE_ENV === 'production';
@@ -760,8 +761,15 @@ app.put('/api/pos/menu', requireJson, async (req, res) => {
     res.status(409).json({ error: 'El menú cambió en otra caja.', products: posProducts, version: menuVersion });
     return;
   }
-  await saveProducts(products);
-  res.json({ ok: true, count: products.length, version: menuVersion });
+  // Se completan los productos nuevos que falten (cajas con versión vieja).
+  const asegurado = asegurarMenu(products);
+  await saveProducts(asegurado.products);
+  res.json({
+    ok: true,
+    count: asegurado.products.length,
+    version: menuVersion,
+    ...(asegurado.cambio ? { products: asegurado.products } : {})
+  });
 });
 
 app.put('/api/pos/orders', requireJson, async (req, res) => {
@@ -909,6 +917,13 @@ app.use('/api', (_req, res) => {
 async function start() {
   const fromSupabase = await loadFromSupabase();
   if (fromSupabase) posProducts = fromSupabase;
+  if (posProducts && posProducts.length > 0) {
+    const asegurado = asegurarMenu(posProducts);
+    if (asegurado.cambio) {
+      console.log('Menú: se agregaron productos nuevos que faltaban.');
+      await saveProducts(asegurado.products);
+    }
+  }
   reportsStartAt = await loadReportsStart();
   await loadPromos();
   cortes = await loadRow('cortes');
