@@ -1015,6 +1015,7 @@ export const PosApp: React.FC<PosAppProps> = ({ products, onCreateOrder, orders 
                     <option value="Mesa 4">Mesa 4 (Boutique)</option>
                     <option value="Mesa 5">Mesa 5 (Pergola)</option>
                     <option value="Mesa 6">Mesa 6 (Pergola)</option>
+                    <option value="Mesa 7">Mesa 7</option>
                   </select>
                 </div>
 
