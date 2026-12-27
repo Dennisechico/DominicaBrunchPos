@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { OrderItem, Plataforma, Product, SelectedOption } from '../types';
+import { expandirComboSandwich } from '../utils/comboSandwich';
 
 // Comandas de Rappi, Uber Eats y DiDi Food. Los precios suben un % (la comisión
 // de la plataforma) y la comanda va a cocina/barra como cualquier otra.
@@ -107,9 +108,12 @@ export const PlataformasModal: React.FC<{
     if (lineas.length === 0) return setError('Agrega lo que se compró.');
     if (!(monto > 0)) return setError('El monto debe ser mayor a 0.');
     const ahora = Date.now();
-    const items: OrderItem[] = lineas.map((l, i) => {
+    const items: OrderItem[] = lineas.flatMap((l, i) => {
       const p = porId.get(l.productId)!;
-      return {
+      // Combo sandwich + americano: el sandwich a cocina y el café a barra.
+      const combo = expandirComboSandwich(p, l.opciones, l.qty, l.notas.trim());
+      if (combo) return combo.map((c) => ({ ...c, unitPrice: precioPlataforma(c.unitPrice, pct) }));
+      return [{
         id: `plat-${ahora}-${i}`,
         productId: p.id,
         productName: p.name,
@@ -119,9 +123,10 @@ export const PlataformasModal: React.FC<{
         station: p.station,
         area_destino: p.area_destino || (p.station === 'kitchen' ? 'cocina' : 'barra'),
         notes: l.notas.trim()
-      } as OrderItem;
+      } as OrderItem];
     });
-    const dif = Math.round((monto - calculado) * 100) / 100;
+    const sumaItems = items.reduce((acc, it) => acc + it.unitPrice * it.quantity, 0);
+    const dif = Math.round((monto - sumaItems) * 100) / 100;
     if (Math.abs(dif) >= 0.01) {
       items.push({
         id: `plat-${ahora}-ajuste`,
