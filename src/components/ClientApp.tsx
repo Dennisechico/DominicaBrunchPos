@@ -267,6 +267,7 @@ export const ClientApp: React.FC<ClientAppProps> = ({
                   <option value="Mesa 4">Mesa 4 (Sombra Ratán)</option>
                   <option value="Mesa 5">Mesa 5 (Pergola)</option>
                   <option value="Mesa 6">Mesa 6 (Pergola)</option>
+                  <option value="Mesa 7">Mesa 7</option>
                   <option value="Para Llevar">Takeaway / Para Llevar</option>
                 </select>
                 <span className="text-xs text-[#1400B9] font-medium hidden sm:inline-block">
