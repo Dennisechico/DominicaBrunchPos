@@ -20,6 +20,7 @@ import { ShieldAlert, FileQuestion } from 'lucide-react';
 import { StaffLogin, fetchStaffSession, logoutStaff } from './components/StaffLogin';
 import { PublicMenu } from './components/PublicMenu';
 import { INITIAL_PRODUCTS } from './data/initialData';
+import { leerRutaTicket } from './utils/ticketCode';
 import { CAMBIOS_MENU } from './utils/correccionesMenu';
 
 // Versión del menú del servidor que tiene esta caja.
@@ -319,6 +320,7 @@ function MainApp() {
     setStaffAuthed(false);
   };
 
+  const [ticketCargando, setTicketCargando] = useState(false);
   // Check URL query param or hash for digital receipt: ?receipt=xyz&d=...
   useEffect(() => {
     const checkUrlForReceipt = () => {
@@ -336,6 +338,21 @@ function MainApp() {
             setDecodedOrderFromUrl(decoded);
           }
         }
+        return;
+      }
+
+      const ruta = leerRutaTicket(window.location.pathname);
+      if (ruta) {
+        setIsReceiptMode(true);
+        setReceiptParamId(`ticket-${ruta.numero}`);
+        setTicketCargando(true);
+        fetch(`/api/ticket/${ruta.numero}-${ruta.codigo}`, { cache: 'no-store' })
+          .then((r) => (r.ok ? r.json() : null))
+          .then((d) => {
+            if (d?.order) setDecodedOrderFromUrl(d.order);
+          })
+          .catch(() => {})
+          .finally(() => setTicketCargando(false));
         return;
       }
 
@@ -417,6 +434,13 @@ function MainApp() {
   if (isReceiptMode) {
     if (resolvedReceiptOrder) {
       return <DigitalReceiptViewer order={resolvedReceiptOrder} />;
+    }
+    if (ticketCargando) {
+      return (
+        <div className="min-h-screen bg-[#FAF8F5] flex items-center justify-center text-sm text-stone-500">
+          Cargando tu ticket…
+        </div>
+      );
     }
 
     // If order was not found

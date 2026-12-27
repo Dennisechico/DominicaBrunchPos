@@ -15,6 +15,7 @@ import path from 'node:path';
 import { INITIAL_CATEGORIES, INITIAL_PRODUCTS } from './src/data/initialData';
 import type { Product } from './src/types';
 import { asegurarMenu } from './src/utils/correccionesMenu';
+import { codigoTicket } from './src/utils/ticketCode';
 
 const PORT = Number(process.env.PORT) || 3000;
 const IS_PROD = process.env.NODE_ENV === 'production';
@@ -733,6 +734,26 @@ app.post('/api/comandas/item', requireJson, async (req, res) => {
   posOrdersUpdatedAt = Date.now();
   await saveOrdersToSupabase(list);
   res.json({ ok: true });
+});
+
+// Ticket digital (público): solo con el número y el código del link.
+app.get('/api/ticket/:ref', (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  const m = String(req.params.ref).match(/^(\d{1,7})-([0-9a-z]{6})$/i);
+  if (!m) {
+    res.status(404).json({ error: 'Ticket no encontrado.' });
+    return;
+  }
+  const numero = Number(m[1]);
+  const codigo = m[2].toLowerCase();
+  const order = (posOrders as any[]).find(
+    (o) => o && o.orderNumber === numero && typeof o.id === 'string' && codigoTicket(o.id) === codigo
+  );
+  if (!order) {
+    res.status(404).json({ error: 'Ticket no encontrado.' });
+    return;
+  }
+  res.json({ order });
 });
 
 // ----- Punto de venta (todas exigen sesión) -----
