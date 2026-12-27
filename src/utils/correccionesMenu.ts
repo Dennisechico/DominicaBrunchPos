@@ -146,6 +146,32 @@ const PRODUCTOS_NUEVOS: Product[] = [
         ]
       }
     ]
+  },
+  {
+    id: 'prod-huevos-revueltos',
+    categoryId: 'cat-especiales',
+    name: 'Huevos revueltos',
+    description: '2 huevos revueltos.\nProteína extra: Pollo +$35 · Chistorra +$25 · Diezmillo +$35 · Guisado +$25',
+    price: 50,
+    cost: 0,
+    imageUrl: '',
+    isActive: true,
+    station: 'kitchen',
+    area_destino: 'cocina',
+    optionGroups: [
+      {
+        id: 'og-huevos-proteina',
+        name: 'Proteína extra',
+        required: false,
+        maxSelection: 4,
+        options: [
+          { id: 'opt-huevos-pollo', name: 'Pollo', priceExtra: 35 },
+          { id: 'opt-huevos-chistorra', name: 'Chistorra', priceExtra: 25 },
+          { id: 'opt-huevos-diezmillo', name: 'Diezmillo', priceExtra: 35 },
+          { id: 'opt-huevos-guisado', name: 'Guisado', priceExtra: 25 }
+        ]
+      }
+    ]
   }
 ];
 
@@ -198,7 +224,10 @@ export const CAMBIOS_MENU: { clave: string; aplicar: (p: Product[]) => Product[]
   { clave: 'dominica_menu_nuevos_v5', aplicar: (p) => agregarProductosNuevos(p) },
   { clave: 'dominica_menu_nuevos_v6', aplicar: (p) => agregarProductosNuevos(p) },
   { clave: 'dominica_menu_nuevos_v7', aplicar: (p) => agregarProductosNuevos(p) },
-  { clave: 'dominica_menu_nuevos_v8', aplicar: (p) => agregarProductosNuevos(p) }
+  { clave: 'dominica_menu_nuevos_v8', aplicar: (p) => agregarProductosNuevos(p) },
+  { clave: 'dominica_menu_nuevos_v9', aplicar: (p) => agregarProductosNuevos(p) },
+  // El extra de guisado se perdió en el servidor (otra caja subió un menú viejo): se vuelve a poner.
+  { clave: 'dominica_menu_extra_guisado_v2', aplicar: (p) => agregarExtraGuisado(p) }
 ];
 
 export function corregirMenu(products: Product[]): Product[] {
