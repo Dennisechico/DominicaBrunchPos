@@ -1363,7 +1363,7 @@ export const RECETARIO_DOMINICA: Recetario = {
       "producto": "Gertrudis Bocanegra",
       "insumo": "Mezcla de brownie (waffle)",
       "cantidad": 1,
-      "unidad": "waffle"
+      "unidad": "pz"
     },
     {
       "sku": "WAF-01",
@@ -1405,7 +1405,7 @@ export const RECETARIO_DOMINICA: Recetario = {
       "producto": "La Güera Rodríguez",
       "insumo": "Mezcla para hotcakes y waffles",
       "cantidad": 1,
-      "unidad": "porción"
+      "unidad": "pz"
     },
     {
       "sku": "WAF-02",
@@ -1440,7 +1440,7 @@ export const RECETARIO_DOMINICA: Recetario = {
       "producto": "Las Adelitas",
       "insumo": "Mezcla para hotcakes y waffles",
       "cantidad": 1,
-      "unidad": "porción"
+      "unidad": "pz"
     },
     {
       "sku": "HOT-01",
@@ -2696,31 +2696,47 @@ export const RECETARIO_DOMINICA: Recetario = {
       "cantidad": 1000,
       "precio": 90,
       "rendimiento": 100,
-      "categoria": "Panadería & Masas"
+      "categoria": "Panadería"
     },
     {
-      "insumo": "Salsa verde tatemada (preparada)",
-      "unidad": "ml",
-      "cantidad": 1000,
-      "precio": 45,
+      "insumo": "Baguette",
+      "unidad": "pz",
+      "cantidad": 1,
+      "precio": 8,
       "rendimiento": 100,
-      "categoria": "Salsas & Preparados"
+      "categoria": "Panadería"
     },
     {
-      "insumo": "Salsa cremosa de chipotle (preparada)",
-      "unidad": "ml",
-      "cantidad": 1000,
-      "precio": 75,
+      "insumo": "Pan artesanal (porción)",
+      "unidad": "pz",
+      "cantidad": 1,
+      "precio": 17.84,
       "rendimiento": 100,
-      "categoria": "Salsas & Preparados"
+      "categoria": "Panadería"
     },
     {
-      "insumo": "Salsa roja (preparada)",
-      "unidad": "ml",
-      "cantidad": 1000,
-      "precio": 55,
+      "insumo": "Tortilla de maíz",
+      "unidad": "pz",
+      "cantidad": 15,
+      "precio": 28,
       "rendimiento": 100,
-      "categoria": "Salsas & Preparados"
+      "categoria": "Panadería"
+    },
+    {
+      "insumo": "Mezcla para hotcakes y waffles",
+      "unidad": "pz",
+      "cantidad": 5,
+      "precio": 83.65,
+      "rendimiento": 100,
+      "categoria": "Harinas & Masas"
+    },
+    {
+      "insumo": "Mezcla de brownie (waffle)",
+      "unidad": "pz",
+      "cantidad": 5,
+      "precio": 95.23,
+      "rendimiento": 100,
+      "categoria": "Harinas & Masas"
     },
     {
       "insumo": "Crema",
@@ -2728,7 +2744,7 @@ export const RECETARIO_DOMINICA: Recetario = {
       "cantidad": 1000,
       "precio": 85,
       "rendimiento": 100,
-      "categoria": "Lácteos"
+      "categoria": "Lácteos & Huevos"
     },
     {
       "insumo": "Crema ligera",
@@ -2736,7 +2752,7 @@ export const RECETARIO_DOMINICA: Recetario = {
       "cantidad": 1000,
       "precio": 80,
       "rendimiento": 100,
-      "categoria": "Lácteos"
+      "categoria": "Lácteos & Huevos"
     },
     {
       "insumo": "Queso adobera",
@@ -2744,7 +2760,7 @@ export const RECETARIO_DOMINICA: Recetario = {
       "cantidad": 1000,
       "precio": 145,
       "rendimiento": 100,
-      "categoria": "Lácteos"
+      "categoria": "Lácteos & Huevos"
     },
     {
       "insumo": "Queso panela",
@@ -2752,39 +2768,15 @@ export const RECETARIO_DOMINICA: Recetario = {
       "cantidad": 1000,
       "precio": 120,
       "rendimiento": 100,
-      "categoria": "Lácteos"
+      "categoria": "Lácteos & Huevos"
     },
     {
-      "insumo": "Cebolla morada",
+      "insumo": "Mantequilla",
       "unidad": "g",
       "cantidad": 1000,
-      "precio": 24,
-      "rendimiento": 90,
-      "categoria": "Frutas, Verduras & Abarrotes"
-    },
-    {
-      "insumo": "Cebolla blanca",
-      "unidad": "g",
-      "cantidad": 1000,
-      "precio": 18,
-      "rendimiento": 90,
-      "categoria": "Frutas, Verduras & Abarrotes"
-    },
-    {
-      "insumo": "Cebolla caramelizada (preparada)",
-      "unidad": "g",
-      "cantidad": 1000,
-      "precio": 40,
+      "precio": null,
       "rendimiento": 100,
-      "categoria": "Salsas & Preparados"
-    },
-    {
-      "insumo": "Frijoles refritos",
-      "unidad": "g",
-      "cantidad": 1000,
-      "precio": 35,
-      "rendimiento": 100,
-      "categoria": "Salsas & Preparados"
+      "categoria": "Lácteos & Huevos"
     },
     {
       "insumo": "Huevo",
@@ -2792,7 +2784,375 @@ export const RECETARIO_DOMINICA: Recetario = {
       "cantidad": 16,
       "precio": 41,
       "rendimiento": 100,
-      "categoria": "Proteínas"
+      "categoria": "Lácteos & Huevos"
+    },
+    {
+      "insumo": "Leche entera",
+      "unidad": "ml",
+      "cantidad": 12000,
+      "precio": 370.32,
+      "rendimiento": 100,
+      "categoria": "Lácteos & Huevos"
+    },
+    {
+      "insumo": "Leche vegetal",
+      "unidad": "ml",
+      "cantidad": 5676,
+      "precio": 194.37,
+      "rendimiento": 100,
+      "categoria": "Lácteos & Huevos"
+    },
+    {
+      "insumo": "Leche deslactosada",
+      "unidad": "ml",
+      "cantidad": 12000,
+      "precio": 366.23,
+      "rendimiento": 100,
+      "categoria": "Lácteos & Huevos"
+    },
+    {
+      "insumo": "Lechera",
+      "unidad": "g",
+      "cantidad": 900,
+      "precio": 61.38,
+      "rendimiento": 100,
+      "categoria": "Lácteos & Huevos"
+    },
+    {
+      "insumo": "Café en grano",
+      "unidad": "g",
+      "cantidad": 8000,
+      "precio": 2341,
+      "rendimiento": 100,
+      "categoria": "Cafetería & Polvos"
+    },
+    {
+      "insumo": "Matcha",
+      "unidad": "g",
+      "cantidad": 1590,
+      "precio": 767,
+      "rendimiento": 100,
+      "categoria": "Cafetería & Polvos"
+    },
+    {
+      "insumo": "Taro en polvo",
+      "unidad": "g",
+      "cantidad": 1590,
+      "precio": 767,
+      "rendimiento": 100,
+      "categoria": "Cafetería & Polvos"
+    },
+    {
+      "insumo": "Chai en polvo",
+      "unidad": "g",
+      "cantidad": 700,
+      "precio": 419,
+      "rendimiento": 100,
+      "categoria": "Cafetería & Polvos"
+    },
+    {
+      "insumo": "Polvo chocolate blanco",
+      "unidad": "g",
+      "cantidad": 1300,
+      "precio": 314,
+      "rendimiento": 100,
+      "categoria": "Cafetería & Polvos"
+    },
+    {
+      "insumo": "Polvo chocolate mexicano",
+      "unidad": "g",
+      "cantidad": 1300,
+      "precio": 387,
+      "rendimiento": 100,
+      "categoria": "Cafetería & Polvos"
+    },
+    {
+      "insumo": "Polvo mocha",
+      "unidad": "g",
+      "cantidad": 1590,
+      "precio": 705,
+      "rendimiento": 100,
+      "categoria": "Cafetería & Polvos"
+    },
+    {
+      "insumo": "Polvo caramelo",
+      "unidad": "g",
+      "cantidad": 1590,
+      "precio": 705,
+      "rendimiento": 100,
+      "categoria": "Cafetería & Polvos"
+    },
+    {
+      "insumo": "Polvo coco",
+      "unidad": "g",
+      "cantidad": 1590,
+      "precio": 767,
+      "rendimiento": 100,
+      "categoria": "Cafetería & Polvos"
+    },
+    {
+      "insumo": "Jarabe saborizado",
+      "unidad": "ml",
+      "cantidad": 750,
+      "precio": null,
+      "rendimiento": 100,
+      "categoria": "Cafetería & Polvos"
+    },
+    {
+      "insumo": "Saborizante para agua",
+      "unidad": "ml",
+      "cantidad": 1000,
+      "precio": 140,
+      "rendimiento": 100,
+      "categoria": "Cafetería & Polvos"
+    },
+    {
+      "insumo": "Agua de horchata (concentrado)",
+      "unidad": "ml",
+      "cantidad": 3710,
+      "precio": 259,
+      "rendimiento": 100,
+      "categoria": "Cafetería & Polvos"
+    },
+    {
+      "insumo": "Agua de jamaica (concentrado)",
+      "unidad": "ml",
+      "cantidad": 5000,
+      "precio": 394.86,
+      "rendimiento": 100,
+      "categoria": "Cafetería & Polvos"
+    },
+    {
+      "insumo": "Agua purificada (garrafón)",
+      "unidad": "ml",
+      "cantidad": 20000,
+      "precio": 45,
+      "rendimiento": 100,
+      "categoria": "Cafetería & Polvos"
+    },
+    {
+      "insumo": "Agua mineral",
+      "unidad": "ml",
+      "cantidad": 16000,
+      "precio": 147.3,
+      "rendimiento": 100,
+      "categoria": "Cafetería & Polvos"
+    },
+    {
+      "insumo": "Coca-Cola 600 ml",
+      "unidad": "pz",
+      "cantidad": 24,
+      "precio": 472.62,
+      "rendimiento": 100,
+      "categoria": "Cafetería & Polvos"
+    },
+    {
+      "insumo": "Coca-Cola Zero 600 ml",
+      "unidad": "pz",
+      "cantidad": 12,
+      "precio": 235.28,
+      "rendimiento": 100,
+      "categoria": "Cafetería & Polvos"
+    },
+    {
+      "insumo": "Azúcar",
+      "unidad": "g",
+      "cantidad": 1000,
+      "precio": 27.5,
+      "rendimiento": 100,
+      "categoria": "Cafetería & Polvos"
+    },
+    {
+      "insumo": "Azúcar glass",
+      "unidad": "g",
+      "cantidad": 1000,
+      "precio": null,
+      "rendimiento": 100,
+      "categoria": "Cafetería & Polvos"
+    },
+    {
+      "insumo": "Canela molida",
+      "unidad": "g",
+      "cantidad": 100,
+      "precio": 15.8,
+      "rendimiento": 100,
+      "categoria": "Cafetería & Polvos"
+    },
+    {
+      "insumo": "Chocolate Hershey's (jarabe)",
+      "unidad": "g",
+      "cantidad": 3400,
+      "precio": 278.25,
+      "rendimiento": 100,
+      "categoria": "Cafetería & Polvos"
+    },
+    {
+      "insumo": "Miel de maple",
+      "unidad": "ml",
+      "cantidad": 1200,
+      "precio": 69.5,
+      "rendimiento": 100,
+      "categoria": "Cafetería & Polvos"
+    },
+    {
+      "insumo": "Cebolla morada",
+      "unidad": "g",
+      "cantidad": 1000,
+      "precio": 24,
+      "rendimiento": 90,
+      "categoria": "Frutas & Verduras"
+    },
+    {
+      "insumo": "Cebolla blanca",
+      "unidad": "g",
+      "cantidad": 1000,
+      "precio": 18,
+      "rendimiento": 90,
+      "categoria": "Frutas & Verduras"
+    },
+    {
+      "insumo": "Jitomate",
+      "unidad": "g",
+      "cantidad": 1000,
+      "precio": 67.5,
+      "rendimiento": 90,
+      "categoria": "Frutas & Verduras"
+    },
+    {
+      "insumo": "Jitomate cherry",
+      "unidad": "g",
+      "cantidad": 1000,
+      "precio": 55,
+      "rendimiento": 95,
+      "categoria": "Frutas & Verduras"
+    },
+    {
+      "insumo": "Lechuga",
+      "unidad": "g",
+      "cantidad": 454,
+      "precio": 35,
+      "rendimiento": 95,
+      "categoria": "Frutas & Verduras"
+    },
+    {
+      "insumo": "Arúgula",
+      "unidad": "g",
+      "cantidad": 200,
+      "precio": 60,
+      "rendimiento": 95,
+      "categoria": "Frutas & Verduras"
+    },
+    {
+      "insumo": "Espinaca",
+      "unidad": "g",
+      "cantidad": 1000,
+      "precio": 49,
+      "rendimiento": 95,
+      "categoria": "Frutas & Verduras"
+    },
+    {
+      "insumo": "Spring mix orgánico (Earthbound)",
+      "unidad": "g",
+      "cantidad": 454,
+      "precio": 98,
+      "rendimiento": 95,
+      "categoria": "Frutas & Verduras"
+    },
+    {
+      "insumo": "Pepino",
+      "unidad": "g",
+      "cantidad": 1000,
+      "precio": 15,
+      "rendimiento": 85,
+      "categoria": "Frutas & Verduras"
+    },
+    {
+      "insumo": "Pera",
+      "unidad": "g",
+      "cantidad": 1000,
+      "precio": 60,
+      "rendimiento": 85,
+      "categoria": "Frutas & Verduras"
+    },
+    {
+      "insumo": "Aguacate",
+      "unidad": "g",
+      "cantidad": 1000,
+      "precio": 37,
+      "rendimiento": 65,
+      "categoria": "Frutas & Verduras"
+    },
+    {
+      "insumo": "Plátano",
+      "unidad": "g",
+      "cantidad": 1000,
+      "precio": 15.5,
+      "rendimiento": 70,
+      "categoria": "Frutas & Verduras"
+    },
+    {
+      "insumo": "Fresas",
+      "unidad": "g",
+      "cantidad": 1000,
+      "precio": 55,
+      "rendimiento": 90,
+      "categoria": "Frutas & Verduras"
+    },
+    {
+      "insumo": "Kiwi",
+      "unidad": "g",
+      "cantidad": 1000,
+      "precio": 125,
+      "rendimiento": 80,
+      "categoria": "Frutas & Verduras"
+    },
+    {
+      "insumo": "Cilantro",
+      "unidad": "g",
+      "cantidad": 1000,
+      "precio": null,
+      "rendimiento": 70,
+      "categoria": "Frutas & Verduras"
+    },
+    {
+      "insumo": "Limón",
+      "unidad": "g",
+      "cantidad": 1000,
+      "precio": 20,
+      "rendimiento": 100,
+      "categoria": "Frutas & Verduras"
+    },
+    {
+      "insumo": "Naranja",
+      "unidad": "g",
+      "cantidad": 1000,
+      "precio": 13,
+      "rendimiento": 100,
+      "categoria": "Frutas & Verduras"
+    },
+    {
+      "insumo": "Nuez",
+      "unidad": "g",
+      "cantidad": 907,
+      "precio": 240,
+      "rendimiento": 100,
+      "categoria": "Frutas & Verduras"
+    },
+    {
+      "insumo": "Coco rallado",
+      "unidad": "g",
+      "cantidad": 1000,
+      "precio": 95,
+      "rendimiento": 100,
+      "categoria": "Frutas & Verduras"
+    },
+    {
+      "insumo": "Arándanos",
+      "unidad": "g",
+      "cantidad": 1200,
+      "precio": 110,
+      "rendimiento": 100,
+      "categoria": "Frutas & Verduras"
     },
     {
       "insumo": "Pechuga de pollo",
@@ -2843,230 +3203,6 @@ export const RECETARIO_DOMINICA: Recetario = {
       "categoria": "Proteínas"
     },
     {
-      "insumo": "Baguette",
-      "unidad": "pz",
-      "cantidad": 1,
-      "precio": 8,
-      "rendimiento": 100,
-      "categoria": "Panadería & Masas"
-    },
-    {
-      "insumo": "Pan artesanal (porción)",
-      "unidad": "pz",
-      "cantidad": 1,
-      "precio": 17.84,
-      "rendimiento": 100,
-      "categoria": "Panadería & Masas"
-    },
-    {
-      "insumo": "Aguacate",
-      "unidad": "g",
-      "cantidad": 1000,
-      "precio": 37,
-      "rendimiento": 65,
-      "categoria": "Barra & Bebidas"
-    },
-    {
-      "insumo": "Jitomate",
-      "unidad": "g",
-      "cantidad": 1000,
-      "precio": 67.5,
-      "rendimiento": 90,
-      "categoria": "Frutas, Verduras & Abarrotes"
-    },
-    {
-      "insumo": "Jitomate cherry",
-      "unidad": "g",
-      "cantidad": 1000,
-      "precio": 55,
-      "rendimiento": 95,
-      "categoria": "Frutas, Verduras & Abarrotes"
-    },
-    {
-      "insumo": "Lechuga",
-      "unidad": "g",
-      "cantidad": 454,
-      "precio": 35,
-      "rendimiento": 95,
-      "categoria": "Frutas, Verduras & Abarrotes"
-    },
-    {
-      "insumo": "Arúgula",
-      "unidad": "g",
-      "cantidad": 200,
-      "precio": 60,
-      "rendimiento": 95,
-      "categoria": "Frutas, Verduras & Abarrotes"
-    },
-    {
-      "insumo": "Espinaca",
-      "unidad": "g",
-      "cantidad": 1000,
-      "precio": 49,
-      "rendimiento": 95,
-      "categoria": "Frutas, Verduras & Abarrotes"
-    },
-    {
-      "insumo": "Pepino",
-      "unidad": "g",
-      "cantidad": 1000,
-      "precio": 15,
-      "rendimiento": 85,
-      "categoria": "Frutas, Verduras & Abarrotes"
-    },
-    {
-      "insumo": "Pera",
-      "unidad": "g",
-      "cantidad": 1000,
-      "precio": 60,
-      "rendimiento": 85,
-      "categoria": "Frutas, Verduras & Abarrotes"
-    },
-    {
-      "insumo": "Aceite de oliva",
-      "unidad": "ml",
-      "cantidad": 5000,
-      "precio": 550,
-      "rendimiento": 100,
-      "categoria": "Frutas, Verduras & Abarrotes"
-    },
-    {
-      "insumo": "Aderezo de la casa (preparado)",
-      "unidad": "ml",
-      "cantidad": 1000,
-      "precio": null,
-      "rendimiento": 100,
-      "categoria": "Salsas & Preparados"
-    },
-    {
-      "insumo": "Vinagreta balsámica con miel (preparada)",
-      "unidad": "ml",
-      "cantidad": 1000,
-      "precio": null,
-      "rendimiento": 100,
-      "categoria": "Salsas & Preparados"
-    },
-    {
-      "insumo": "Mezcla para hotcakes y waffles",
-      "unidad": "pz",
-      "cantidad": 5,
-      "precio": 83.65,
-      "rendimiento": 100,
-      "categoria": "Panadería & Masas"
-    },
-    {
-      "insumo": "Mezcla de brownie (waffle)",
-      "unidad": "pz",
-      "cantidad": 5,
-      "precio": 95.23,
-      "rendimiento": 100,
-      "categoria": "Panadería & Masas"
-    },
-    {
-      "insumo": "Mantequilla",
-      "unidad": "g",
-      "cantidad": 1000,
-      "precio": null,
-      "rendimiento": 100,
-      "categoria": "Lácteos"
-    },
-    {
-      "insumo": "Azúcar glass",
-      "unidad": "g",
-      "cantidad": 1000,
-      "precio": null,
-      "rendimiento": 100,
-      "categoria": "Frutas, Verduras & Abarrotes"
-    },
-    {
-      "insumo": "Canela molida",
-      "unidad": "g",
-      "cantidad": 100,
-      "precio": 15.8,
-      "rendimiento": 100,
-      "categoria": "Frutas, Verduras & Abarrotes"
-    },
-    {
-      "insumo": "Plátano",
-      "unidad": "g",
-      "cantidad": 1000,
-      "precio": 15.5,
-      "rendimiento": 70,
-      "categoria": "Frutas, Verduras & Abarrotes"
-    },
-    {
-      "insumo": "Fresas",
-      "unidad": "g",
-      "cantidad": 1000,
-      "precio": 55,
-      "rendimiento": 90,
-      "categoria": "Frutas, Verduras & Abarrotes"
-    },
-    {
-      "insumo": "Kiwi",
-      "unidad": "g",
-      "cantidad": 1000,
-      "precio": 125,
-      "rendimiento": 80,
-      "categoria": "Frutas, Verduras & Abarrotes"
-    },
-    {
-      "insumo": "Nuez",
-      "unidad": "g",
-      "cantidad": 907,
-      "precio": 240,
-      "rendimiento": 100,
-      "categoria": "Frutas, Verduras & Abarrotes"
-    },
-    {
-      "insumo": "Coco rallado",
-      "unidad": "g",
-      "cantidad": 1000,
-      "precio": 95,
-      "rendimiento": 100,
-      "categoria": "Frutas, Verduras & Abarrotes"
-    },
-    {
-      "insumo": "Arándanos",
-      "unidad": "g",
-      "cantidad": 1200,
-      "precio": 110,
-      "rendimiento": 100,
-      "categoria": "Frutas, Verduras & Abarrotes"
-    },
-    {
-      "insumo": "Lechera",
-      "unidad": "g",
-      "cantidad": 900,
-      "precio": 61.38,
-      "rendimiento": 100,
-      "categoria": "Barra & Bebidas"
-    },
-    {
-      "insumo": "Miel de maple",
-      "unidad": "ml",
-      "cantidad": 1200,
-      "precio": 69.5,
-      "rendimiento": 100,
-      "categoria": "Frutas, Verduras & Abarrotes"
-    },
-    {
-      "insumo": "Chocolate Hershey's (jarabe)",
-      "unidad": "g",
-      "cantidad": 3400,
-      "precio": 278.25,
-      "rendimiento": 100,
-      "categoria": "Barra & Bebidas"
-    },
-    {
-      "insumo": "Tortilla de maíz",
-      "unidad": "pz",
-      "cantidad": 15,
-      "precio": 28,
-      "rendimiento": 100,
-      "categoria": "Panadería & Masas"
-    },
-    {
       "insumo": "Birria de res (preparada)",
       "unidad": "g",
       "cantidad": 1000,
@@ -3083,30 +3219,6 @@ export const RECETARIO_DOMINICA: Recetario = {
       "categoria": "Proteínas"
     },
     {
-      "insumo": "Cilantro",
-      "unidad": "g",
-      "cantidad": 1000,
-      "precio": null,
-      "rendimiento": 70,
-      "categoria": "Frutas, Verduras & Abarrotes"
-    },
-    {
-      "insumo": "Limón",
-      "unidad": "g",
-      "cantidad": 1000,
-      "precio": 20,
-      "rendimiento": 100,
-      "categoria": "Frutas, Verduras & Abarrotes"
-    },
-    {
-      "insumo": "Naranja",
-      "unidad": "g",
-      "cantidad": 1000,
-      "precio": 13,
-      "rendimiento": 100,
-      "categoria": "Frutas, Verduras & Abarrotes"
-    },
-    {
       "insumo": "Guisado del día",
       "unidad": "g",
       "cantidad": 1000,
@@ -3115,164 +3227,68 @@ export const RECETARIO_DOMINICA: Recetario = {
       "categoria": "Proteínas"
     },
     {
-      "insumo": "Café en grano",
-      "unidad": "g",
-      "cantidad": 8000,
-      "precio": 2341,
-      "rendimiento": 100,
-      "categoria": "Barra & Bebidas"
-    },
-    {
-      "insumo": "Leche entera",
+      "insumo": "Salsa verde tatemada (preparada)",
       "unidad": "ml",
-      "cantidad": 12000,
-      "precio": 370.32,
+      "cantidad": 1000,
+      "precio": 45,
       "rendimiento": 100,
-      "categoria": "Barra & Bebidas"
+      "categoria": "Salsas"
     },
     {
-      "insumo": "Leche vegetal",
+      "insumo": "Salsa cremosa de chipotle (preparada)",
       "unidad": "ml",
-      "cantidad": 5676,
-      "precio": 194.37,
+      "cantidad": 1000,
+      "precio": 75,
       "rendimiento": 100,
-      "categoria": "Barra & Bebidas"
+      "categoria": "Salsas"
     },
     {
-      "insumo": "Matcha",
-      "unidad": "g",
-      "cantidad": 1590,
-      "precio": 767,
-      "rendimiento": 100,
-      "categoria": "Barra & Bebidas"
-    },
-    {
-      "insumo": "Taro en polvo",
-      "unidad": "g",
-      "cantidad": 1590,
-      "precio": 767,
-      "rendimiento": 100,
-      "categoria": "Barra & Bebidas"
-    },
-    {
-      "insumo": "Chai en polvo",
-      "unidad": "g",
-      "cantidad": 700,
-      "precio": 419,
-      "rendimiento": 100,
-      "categoria": "Barra & Bebidas"
-    },
-    {
-      "insumo": "Jarabe saborizado",
+      "insumo": "Salsa roja (preparada)",
       "unidad": "ml",
-      "cantidad": 750,
-      "precio": null,
+      "cantidad": 1000,
+      "precio": 55,
       "rendimiento": 100,
-      "categoria": "Barra & Bebidas"
+      "categoria": "Salsas"
     },
     {
-      "insumo": "Azúcar",
+      "insumo": "Cebolla caramelizada (preparada)",
       "unidad": "g",
       "cantidad": 1000,
-      "precio": 27.5,
+      "precio": 40,
       "rendimiento": 100,
-      "categoria": "Frutas, Verduras & Abarrotes"
+      "categoria": "Salsas"
     },
     {
-      "insumo": "Agua mineral",
-      "unidad": "ml",
-      "cantidad": 16000,
-      "precio": 147.3,
-      "rendimiento": 100,
-      "categoria": "Barra & Bebidas"
-    },
-    {
-      "insumo": "Spring mix orgánico (Earthbound)",
+      "insumo": "Frijoles refritos",
       "unidad": "g",
-      "cantidad": 454,
-      "precio": 98,
-      "rendimiento": 95,
-      "categoria": "Frutas, Verduras & Abarrotes"
-    },
-    {
-      "insumo": "Leche deslactosada",
-      "unidad": "ml",
-      "cantidad": 12000,
-      "precio": 366.23,
+      "cantidad": 1000,
+      "precio": 35,
       "rendimiento": 100,
-      "categoria": "Barra & Bebidas"
+      "categoria": "Salsas"
     },
     {
-      "insumo": "Agua de jamaica (concentrado)",
+      "insumo": "Aderezo de la casa (preparado)",
+      "unidad": "ml",
+      "cantidad": 1000,
+      "precio": null,
+      "rendimiento": 100,
+      "categoria": "Salsas"
+    },
+    {
+      "insumo": "Vinagreta balsámica con miel (preparada)",
+      "unidad": "ml",
+      "cantidad": 1000,
+      "precio": null,
+      "rendimiento": 100,
+      "categoria": "Salsas"
+    },
+    {
+      "insumo": "Aceite de oliva",
       "unidad": "ml",
       "cantidad": 5000,
-      "precio": 394.86,
+      "precio": 550,
       "rendimiento": 100,
-      "categoria": "Barra & Bebidas"
-    },
-    {
-      "insumo": "Agua de horchata (concentrado)",
-      "unidad": "ml",
-      "cantidad": 3710,
-      "precio": 259,
-      "rendimiento": 100,
-      "categoria": "Barra & Bebidas"
-    },
-    {
-      "insumo": "Coca-Cola Zero 600 ml",
-      "unidad": "pz",
-      "cantidad": 12,
-      "precio": 235.28,
-      "rendimiento": 100,
-      "categoria": "Barra & Bebidas"
-    },
-    {
-      "insumo": "Coca-Cola 600 ml",
-      "unidad": "pz",
-      "cantidad": 24,
-      "precio": 472.62,
-      "rendimiento": 100,
-      "categoria": "Barra & Bebidas"
-    },
-    {
-      "insumo": "Polvo chocolate blanco",
-      "unidad": "g",
-      "cantidad": 1300,
-      "precio": 314,
-      "rendimiento": 100,
-      "categoria": "Barra & Bebidas"
-    },
-    {
-      "insumo": "Polvo chocolate mexicano",
-      "unidad": "g",
-      "cantidad": 1300,
-      "precio": 387,
-      "rendimiento": 100,
-      "categoria": "Barra & Bebidas"
-    },
-    {
-      "insumo": "Polvo mocha",
-      "unidad": "g",
-      "cantidad": 1590,
-      "precio": 705,
-      "rendimiento": 100,
-      "categoria": "Barra & Bebidas"
-    },
-    {
-      "insumo": "Polvo caramelo",
-      "unidad": "g",
-      "cantidad": 1590,
-      "precio": 705,
-      "rendimiento": 100,
-      "categoria": "Barra & Bebidas"
-    },
-    {
-      "insumo": "Polvo coco",
-      "unidad": "g",
-      "cantidad": 1590,
-      "precio": 767,
-      "rendimiento": 100,
-      "categoria": "Barra & Bebidas"
+      "categoria": "Salsas"
     },
     {
       "insumo": "Vaso papel 12 oz",
@@ -3297,22 +3313,6 @@ export const RECETARIO_DOMINICA: Recetario = {
       "precio": 48.14,
       "rendimiento": 100,
       "categoria": "Empaques"
-    },
-    {
-      "insumo": "Agua purificada (garrafón)",
-      "unidad": "ml",
-      "cantidad": 20000,
-      "precio": 45,
-      "rendimiento": 100,
-      "categoria": "Barra & Bebidas"
-    },
-    {
-      "insumo": "Saborizante para agua",
-      "unidad": "ml",
-      "cantidad": 1000,
-      "precio": 140,
-      "rendimiento": 100,
-      "categoria": "Barra & Bebidas"
     }
   ]
 };
