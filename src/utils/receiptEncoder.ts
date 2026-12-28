@@ -1,3 +1,4 @@
+import { rutaTicket } from './ticketCode';
 import { Order } from '../types';
 
 export interface CompactReceiptPayload {
@@ -200,6 +201,10 @@ export function decodeOrderReceipt(encodedPayload: string): Order | null {
  * Builds the full standalone digital receipt URL.
  */
 export function buildReceiptUrl(order: Order): string {
+  // Link corto: https://dominicabrunch.mx/ticket/<número>-<código>
+  if (order.id && Number.isFinite(order.orderNumber)) {
+    return `${window.location.origin}${rutaTicket(order.orderNumber, order.id)}`;
+  }
   const base = `${window.location.origin}${window.location.pathname}`;
   const encoded = encodeOrderReceipt(order);
   if (encoded) {
